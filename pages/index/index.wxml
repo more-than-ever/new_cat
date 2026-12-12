@@ -4,14 +4,14 @@
 <view class="homeMain">
 <view class="homeContent">
 <view wx:if="{{resumeKind}}" class="resumeBandRow">
-<button class="sdvPlank resumeBand" hover-class="sdvPressed" disabled="{{resumeKind==='checking'}}" bindtap="restore">
+<button class="sdvPlank resumeBand" hover-class="sdvPressed" disabled="{{loading || resumeKind==='checking'}}" bindtap="restore">
 <view class="resumeLeft">
 <map-icon kind="{{resumeKind==='match'?'flag':'door'}}" size="15" tone="amber" />
-<text class="resumeText">{{resumeKind==='room'?'等待中房间 · 点击返回':resumeKind==='match'?'活动进行中 · 一键回到':resumeKind==='result'?'上一场记录 · 查看汇总':resumeKind==='unavailable'?'房间暂不可用':'检查进行中活动…'}}</text>
+<text class="resumeText">{{resumeKind==='room'?'回准备区':resumeKind==='match'?'回到对局':resumeKind==='result'?'上场战报':resumeKind==='unavailable'?'暂未连上房间':'检查活动中…'}}{{resumeSuffix}}</text>
 </view>
 <view class="resumeAction"><text>{{resumeKind==='unavailable'?'重试':resumeKind==='checking'?'稍候':'继续'}}</text><map-icon wx:if="{{resumeKind!=='unavailable' && resumeKind!=='checking'}}" kind="chevronRight" size="14" tone="muted" /></view>
 </button>
-<button wx:if="{{resumeKind==='unavailable' || resumeKind==='result'}}" class="sdvIconBtn sdvIconBtnSm sdvBtnPaper resumeDismiss" hover-class="sdvPressed" bindtap="dismissResume" aria-label="清除失效房间记录"><map-icon kind="close" size="18" tone="ink" /></button>
+<button wx:if="{{resumeKind==='unavailable' || resumeKind==='result'}}" class="sdvIconBtn sdvIconBtnSm sdvBtnPaper resumeDismiss" hover-class="sdvPressed" bindtap="dismissResume" disabled="{{loading}}" aria-label="移除首页快捷入口"><map-icon kind="close" size="18" tone="ink" /></button>
 </view>
 <view class="sdvWoodCard bulletinBoard">
 <view class="boardGroundShadow" aria-hidden="true"></view>
@@ -46,17 +46,17 @@
 <map-icon kind="paste" size="28" />
 </button>
 </view>
-<text wx:if="{{inviteHint}}" class="inviteLandingHint">{{inviteHint}}</text>
+<text wx:if="{{error}}" class="sdvError homeError" role="alert">{{error}}</text>
+<text wx:elif="{{inviteHint}}" class="inviteLandingHint">{{inviteHint}}</text>
 <view class="cardAction">
-<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-home-join.png" label="{{joinLabel}}" tone="orange" dynamic="{{!code}}" loading="{{loading}}" disabled="{{loading}}" font-scale="{{fontScale}}" bindaction="joinOrScan" />
+<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-home-join.png" label="{{joinLabel}}" tone="orange" dynamic="{{!code}}" loading="{{loading && busyAction==='join'}}" disabled="{{loading}}" font-scale="{{fontScale}}" bindaction="joinOrScan" />
 </view>
 </view>
 </view>
 </view>
 <view class="secondaryActionWrap">
-<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-home-create.png" label="创建活动" tone="plain" loading="{{loading}}" disabled="{{loading}}" font-scale="{{fontScale}}" bindaction="create" />
+<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-home-create.png" label="创建活动" tone="plain" loading="{{loading && busyAction==='create'}}" disabled="{{loading}}" font-scale="{{fontScale}}" bindaction="create" />
 </view>
-<text wx:if="{{error}}" class="sdvError homeError" role="alert">{{error}}</text>
 <view class="sdvPaperCard signpostBar">
 <view class="signpostRow">
 <button class="signpostLink" hover-class="sdvPressed" bindtap="openVenue">
@@ -77,7 +77,7 @@
 </button>
 </view>
 </view>
-<button wx:if="{{!devPreview}}" class="devLink" hover-class="sdvPressed" bindtap="officialCheckIn" disabled="{{loading}}">场外裁判报到</button>
+<button wx:if="{{!devPreview}}" class="devLink" hover-class="sdvPressed" bindtap="officialCheckIn" disabled="{{loading}}" loading="{{loading && busyAction==='referee'}}">场外裁判报到</button>
 <button wx:if="{{devAvailable}}" class="devLink" bindtap="openDev">界面调试台</button>
 </view>
 <navigator id="homeSafety" class="homeSafetyLink" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>

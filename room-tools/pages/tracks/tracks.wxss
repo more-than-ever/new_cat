@@ -17,7 +17,7 @@
 }
 
 .tracksWrap .sdvMeadowFooter{
-  margin-top:8px;
+  margin-top:auto;
 }
 
 .tracksHeader{
@@ -29,6 +29,7 @@
 
 .tracksTitleRow{
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
   gap:8px;
@@ -80,6 +81,8 @@
   flex:none;
   image-rendering:pixelated;
 }
+.emptyGuide{font-size:calc(12px * var(--font-scale,1));line-height:1.5}
+.sdvNight .tracksTitle,.sdvNight .tracksSub{color:#faecd0}
 
 .sdvNight .trackEmpty{background:#4d3826;color:#faecd0}
 .sdvNight.sdvDusk .trackEmptyArt{filter:brightness(.82) saturate(.88)}

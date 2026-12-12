@@ -80,9 +80,57 @@ function project(s,offline=false) {
   // The uncalibrated v3 artwork is a public guide, never a geographic overlay.
   return {uiState:state,isReferee,venueMapId,venueName:image?.label||'场地地图',parkArt:image?.src||'',stateArt:art,roleArt:'/assets/pixel-v1/role-'+(m.myRole==='cat'?'cat':'mouse')+'.png',terminal,canScan:live&&m.myRole==='cat',canShowCode:live&&m.myRole==='mouse',canResume:!offline&&m.phase==='PAUSED'&&(!!s.owner||isReferee),canReplay:!offline&&terminal,canEmergencyControl:!offline&&!terminal&&!!s.owner&&!isReferee&&['HIDING','CHASING','PAUSED'].includes(m.phase),initialMice:mice,resultSummary:terminal&&m.phase!=='CANCELLED'?'捕获 '+m.captured+' / '+mice+' 人'+(m.outcome==='mouse_win'?'，未达目标':''):'这局记录保留，下一轮使用新的对局',cats:roster.filter(p=>p.role==='cat'),mice:roster.filter(p=>p.role==='mouse')};
 }
-function eventTime(at) {
+// Explain the adjudication carried by this snapshot. Scores never determine a winner here.
+function resultWhy(m){
+  if(m.phase==='CANCELLED'||m.outcome==='cancelled'){
+    const cause={host_cancel:'房主取消',pause_budget:'暂停时间已用完',no_active_cats:'没有在场的猫',no_active_mice:'没有在场的鼠'}[m.reason];
+    return (typeof cause==='string'?cause+' · ':'')+'不计胜负';
+  }
+  if(m.outcome==='cat_win'){
+    if(m.reason==='capture_target')return '已达抓捕目标';
+    if(m.reason==='all_mice_eliminated')return '鼠队全员出局';
+  }
+  if(m.outcome==='mouse_win'){
+    if(m.reason==='deadline')return '时间到，猫队未达目标';
+    if(m.reason==='host_finish')return '主持人提前结算，猫队未达目标';
+  }
+  return '';
+}
+function timeline({events=[],roster=[],viewerId,match}){
+  // Use only public room events. Do not pass arbitrary payloads into the view.
+  const names=new Map(roster.map(p=>[p.id,p.nickname]));
+  const who=(id,role='成员')=>!id?role:id===viewerId?'你':names.get(id)||role;
+  const labels={BECOME_REFEREE:'房主转为场外裁判',JOIN_READY:'补入定位完成',JOIN_EXPIRED:'入场定位超时',BROADCAST:'裁判广播',PAUSE:'活动暂停',RESUME:'活动恢复',CHASING:'追逐开始',START:'躲藏开始'};
+  function line({kind,payload:p={}}){
+    if(kind==='CAPTURE')return who(p.catId,'猫队')+' 核验了 '+who(p.mouseId,'鼠队')+(Number.isFinite(p.points)?' · 猫队 +'+p.points+' 分':'');
+    if(kind==='RESULT'){
+      const m=p.outcome?p:match||{};
+      const outcome={cat_win:'猫队获胜',mouse_win:'鼠队获胜',cancelled:'场次已取消'}[m.outcome];
+      return [outcome||'本场结束',resultWhy(m)].filter(Boolean).join(' · ');
+    }
+    if(kind==='JOIN')return who(p.playerId)+' 补入'+(p.role==='cat'?'猫队':p.role==='mouse'?'鼠队':'本场')+
+      (Number.isFinite(p.target)&&p.target!==p.previousTarget?' · 目标改为 '+p.target+' 人':'');
+    if(kind==='LEAVE')return who(p.playerId)+' 退出本场';
+    if(kind==='BROADCAST' && p.text)return '广播 · '+p.text;
+    if(kind==='RULE_CHANGE' && p.after)return '规则第 '+p.after.revision+' 版 · 目标 '+p.after.target+'，每次抓捕 '+p.after.capturePoints+' 分';
+    if(kind==='RULING'){
+      const action={remove:'移出本场',revive:'恢复参赛',to_cat:'转入猫队',to_mouse:'转入鼠队'}[p.action];
+      if(action)return '裁判 · '+who(p.playerId)+' '+action;
+      if(Number.isFinite(p.delta))return '裁判记录 · '+(p.team==='cat'?'猫队':'鼠队')+' '+(p.delta>0?'+':'')+p.delta+' 分';
+      return '裁判调整成员身份';
+    }
+    if(kind==='EXTEND'&&Number.isFinite(p.minutes))return (p.minutes<0?'缩短':'延长')+'追逐 '+Math.abs(p.minutes)+' 分钟';
+    return labels[kind]||'活动动态';
+  }
+  const unique=new Map();
+  for(const e of events)if(Number.isInteger(e.seq)&&e.seq>0&&(!Number.isInteger(match?.eventSeq)||e.seq<=match.eventSeq))unique.set(e.seq,e);
+  return [...unique.values()].sort((a,b)=>b.seq-a.seq).map(e=>({
+    seq:e.seq,kind:e.kind,label:line(e),timeText:eventTime(e.at,true)
+  }));
+}
+function eventTime(at,seconds=false) {
   if(!Number.isFinite(at))return '—';
-  const d=new Date(at);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const d=new Date(at);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(seconds?':'+String(d.getSeconds()).padStart(2,'0'):'');
 }
 function resize(e={}) {
   const m=metrics(),s=e.size||{};
@@ -123,5 +171,5 @@ function trackAccess(item,now=Date.now()){
     !recorded?'轨迹信息暂不可用':expired?'轨迹已过期 · 仅保留 7 天':!ended||now<item.endedAt?'轨迹时间待核实':'';
   return {trackNotice,trackValid:!trackNotice,canTrackSelf:!trackNotice&&self,canTrackAll:!trackNotice&&all};
 }
-module.exports={trackAccess,metrics,project,eventTime,resize,locationSignal,boostBrightness,restoreBrightness,readThemeMode};
+module.exports={trackAccess,metrics,project,eventTime,timeline,resultWhy,resize,locationSignal,boostBrightness,restoreBrightness,readThemeMode};
 

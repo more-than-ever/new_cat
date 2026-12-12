@@ -18,6 +18,7 @@ Page({
   },
   onHide(){
     this.active=false;
+    this.resumeRequestId=(this.resumeRequestId||0)+1;
     if(this.settingsRequest)return;
     this.checkInEpoch=(this.checkInEpoch||0)+1;
     this._locPermResolve?.(null);this._locPermResolve=null;
@@ -41,16 +42,17 @@ Page({
     const privacyRun=this.privacyRun=(this.privacyRun||0)+1;
     if(typeof wx!=='undefined'&&'getPrivacySetting' in wx){try{wx.getPrivacySetting({success:r=>{if(!this.unloaded&&this.privacyRun===privacyRun&&r)this.setData({needWxPrivacy:!!r.needAuthorization,privacyContractName:r.privacyContractName||'《猫鼠行迹小程序隐私保护指引》'});},fail:()=>{}});}catch{}}
     if(!this.loadedNickname){this.loadedNickname=true;this.setData({nickname:this.data.nickname||wx.getStorageSync('nickname')||'',editingName:false});}
-    const roomId = wx.getStorageSync('v2RoomId');
-    if (!roomId) { this.setData({resumeKind:''}); return; }
     const requestId=this.resumeRequestId=(this.resumeRequestId||0)+1;
-    this.setData({resumeKind:'checking'});
+    const roomId=wx.getStorageSync('v2RoomId');
+    if (!roomId) { this.setData({resumeKind:''}); return; }
+    const current=()=>requestId===this.resumeRequestId&&wx.getStorageSync('v2RoomId')===roomId;
+    this.setData({resumeKind:'checking',resumeSuffix:''});
     try {
       await api.session(); const s=await api.room(roomId);
-      if(requestId!==this.resumeRequestId)return;
-      this.setData({resumeKind:!s.match?'room':['FINISHED','CANCELLED'].includes(s.match.phase)?'result':'match'});
+      if(!current())return;
+      this.setData({resumeSuffix:validCode(s.code)?' · '+s.code.slice(-4):'',resumeKind:!s.match?'room':['FINISHED','CANCELLED'].includes(s.match.phase)?'result':'match'});
     } catch(e) {
-      if(requestId!==this.resumeRequestId)return;
+      if(!current())return;
       if(['ROOM_NOT_FOUND','NOT_MEMBER','HTTP_404','HTTP_410'].includes(e?.code)){
         if(typeof wx!=='undefined'&&'removeStorageSync' in wx){try{wx.removeStorageSync('v2RoomId');}catch{}}
         this.setData({resumeKind:''});
@@ -108,7 +110,7 @@ Page({
     });
   },
   fillCode(code){
-    this.setData({code,joinLabel:'加入 · '+code.slice(-4),codeFocus:false,codePulse:false,inviteHint:'请核对房间码，点击下方按钮确认加入',error:''});
+    this.setData({code,joinLabel:'加入 · '+code.slice(-4),codeFocus:false,codePulse:false,inviteHint:'核对房间码后，再点加入',error:''});
     afterRender(()=>{if(!this.unloaded&&this.data.code===code)this.setData({codePulse:true});});
   },
   codeError(message){
@@ -135,13 +137,18 @@ Page({
   },
   toggleNightMode(){tapHaptic();const cur=this.data.themeMode||(this.data.nightMode?'night':'day');const next=cur==='day'?'dusk':cur==='dusk'?'night':'day';this.setData({themeMode:next,nightMode:next!=='day'});try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('sdvTheme',next);}catch{}},
   randomNickname(){tapHaptic();const cur=(this.data.nickname||'').trim();const pool=FUN_NAMES.filter(n=>n!==cur);const next=pool[Math.floor(Math.random()*pool.length)]||FUN_NAMES[0];this.setData({nickname:next,error:''});if(!this.devPreview){try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('nickname',next);}catch{}}},
-  joinOrScan(){if(this.data.code.trim()||this.devPreview)this.join();else this.scanInvite();},
+  joinOrScan(){
+    if(this.data.loading||this._navigating)return;
+    if(!this.devPreview&&this.data.code&&!validCode(this.data.code))return this.codeError('请补全 10 位房间码，仅限数字和 A–F');
+    if(this.data.code||this.devPreview)return this.join();
+    this.scanInvite();
+  },
   async officialCheckIn(){
     if(this.devPreview||this.data.loading)return;
     if(!this.ensureConsent('officialCheckIn'))return;
     const code=this.data.code.trim().toUpperCase(),epoch=this.checkInEpoch;
     if(!/^[0-9A-F]{10}$/.test(code)){this.setData({error:'请先在上方填写活动的 10 位房间码，再点裁判报到'});return;}
-    this.setData({loading:true,error:''});
+    this.setData({loading:true,busyAction:'referee',error:''});
     try{
       const nickname=await this.prepare(),viewer=wx.getStorageSync('v2UserId');
       const current=()=>!this.unloaded&&this.checkInEpoch===epoch&&this.data.code.trim().toUpperCase()===code&&wx.getStorageSync('v2UserId')===viewer;
@@ -175,7 +182,8 @@ Page({
   nameInput(e) { this.setData({ nickname:e.detail.value, editingName:true }); },
   codeInput(e) {
     const code=e.detail.value.toUpperCase();
-    this.setData({code,joinLabel:validCode(code)?'加入 · '+code.slice(-4):code?'加入房间':'扫码加入',inviteHint:'',error:'',codePulse:false});
+    const inviteHint=!code||validCode(code)?'':/[^0-9A-F]/.test(code)?'仅限数字和 A–F':'还差 '+(10-code.length)+' 位';
+    this.setData({code,joinLabel:validCode(code)?'加入 · '+code.slice(-4):code?'加入房间':'扫码加入',inviteHint,error:'',codePulse:false});
     return code;
   },
   resolveLocation(choice){
@@ -234,21 +242,25 @@ Page({
     return null;
   },
   async prepare() { if(this.devPreview)return this.data.nickname.trim() || '演示成员';let nickname=this.data.nickname.trim(); if (!nickname){nickname=FUN_NAMES[Math.floor(Math.random()*FUN_NAMES.length)]||FUN_NAMES[0];this.setData({nickname,editingName:false});} wx.setStorageSync('nickname',nickname); await api.session(); return nickname; },
+  enter(url,message){
+    this._navigating=true;
+    const fail=()=>{this._navigating=false;if(this.active)this.setData({error:message});};
+    try{wx.navigateTo({url,fail,complete:()=>{this._navigating=false;}});}catch{fail();}
+  },
   async create() {
     if(!this.ensureConsent('create'))return;
     if(this.devPreview){wx.navigateTo({url:'/pages/room/room?devPreview=create'});return;}
     if (this.data.loading || this._navigating) return;
     const epoch=this.checkInEpoch;
-    this.setData({loading:true,error:''});
+    this.setData({loading:true,busyAction:'create',error:''});
     try {
       const permission=await this.locationPermission(epoch,'create');
       if(permission===null||this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
-      this._navigating=true;
       let nickname=this.data.nickname.trim();
       if (!nickname){nickname=FUN_NAMES[Math.floor(Math.random()*FUN_NAMES.length)]||FUN_NAMES[0];this.setData({nickname,editingName:false});}
       try{wx.setStorageSync('nickname',nickname);}catch{}
       if(typeof api.session==='function'){try{const p=api.session();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch{}}
-      wx.navigateTo({url:'/pages/room/room?mode=create'+permission,complete:()=>{this._navigating=false;}});
+      this.enter('/pages/room/room?mode=create'+permission,'未打开创建页，请重试');
     } catch(e) {
       if(this.active&&this.checkInEpoch===epoch)this.setData({error:'无法打开权限设置，请检查微信定位权限后重试'});
     } finally {
@@ -260,7 +272,7 @@ Page({
     if(this.devPreview){wx.navigateTo({url:'/pages/room/room?devPreview=ready'});return;}
     if (this.data.loading || this._navigating) return;
     const epoch=this.checkInEpoch;
-    this.setData({loading:true,error:''});
+    this.setData({loading:true,busyAction:'join',error:''});
     try {
       const code=this.data.code.trim();
       if(!validCode(code))throw Error('请输入 10 位房间码，仅限数字和 A–F');
@@ -271,9 +283,10 @@ Page({
       const joined=await api.join(code,nickname);
       if(this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
       const id=joined?.roomId||code;wx.setStorageSync('v2RoomId',id);
+      this.resumeRequestId=(this.resumeRequestId||0)+1;
+      this.setData({resumeKind:joined?.status?'match':'room',resumeSuffix:' · '+code.slice(-4),inviteHint:''});
       const target=joined?.status?'/pages/map/map?roomId=':'/pages/room/room?roomId=';
-      this._navigating=true;
-      wx.navigateTo({url:target+encodeURIComponent(id)+permission,fail:()=>{if(this.active)this.codeError('打开房间失败，可从首页继续进入');},complete:()=>{this._navigating=false;}});
+      this.enter(target+encodeURIComponent(id)+permission,'已加入，点上方「继续」重新打开');
     }
     catch(e) { if(!this.unloaded&&this.checkInEpoch===epoch){const message=e.message||'加入失败';
       this.codeError(message);
@@ -281,12 +294,12 @@ Page({
     finally { if(!this.unloaded&&this.checkInEpoch===epoch)this.setData({loading:false}); }
   },
   restore() {
-    if(this.devPreview||this._navigating||this.data.loading)return;
+    if(this.devPreview||this._navigating||this.data.loading||this.scanning||this.pasting)return;
     const id=wx.getStorageSync('v2RoomId'); if(!id || this.data.resumeKind==='checking')return;
     tapHaptic();
     if(this.data.resumeKind==='unavailable'){this.onShow();return;}
-    this._navigating=true;
-    wx.navigateTo({url:(this.data.resumeKind==='room'?'/pages/room/room?roomId=':'/pages/map/map?roomId=')+encodeURIComponent(id),complete:()=>{this._navigating=false;}});
+    this.setData({error:''});
+    this.enter((this.data.resumeKind==='room'?'/pages/room/room?roomId=':'/pages/map/map?roomId=')+encodeURIComponent(id),'暂时无法打开，请再点「继续」');
   },
   openDev(){if(preview.enabled())wx.navigateTo({url:'/pages/dev/dev'});},
   openHistory(){tapHaptic();wx.navigateTo({url:'/room-tools/pages/history/history'});},

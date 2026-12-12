@@ -1,6 +1,13 @@
-.codeBuddy{display:inline-block;width:23px;height:23px;vertical-align:middle;margin-right:6px;image-rendering:pixelated;animation:mouseWait 1.8s steps(3,end) infinite}
+.codeBuddy{display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:6px;image-rendering:pixelated;animation:mouseWait 2.3s steps(3,end) infinite}
 .scanPulse{position:relative;display:flex;align-items:center}
 .scanPulse::after{content:"";position:absolute;top:50%;left:-2px;right:-2px;height:2px;background:#faffba;box-shadow:0 1px #894514;animation:scanSweep .48s steps(8,end) infinite alternate}
-@keyframes mouseWait{0%,35%,66%,100%{transform:translateY(-1px)}45%,56%{transform:translateY(-4px)}}
+@keyframes mouseWait{0%,35%,66%,100%{transform:none}45%,56%{transform:translateY(-3px) rotate(-9deg)}}
 @keyframes scanSweep{from{transform:translateY(-9px)}to{transform:translateY(8px)}}
-@media(prefers-reduced-motion:reduce){.codeBuddy,.scanPulse::after{animation:none}}
+/* Keep the QR and its quiet zone stationary and white, even at night. */
+.mapPage .codeSheet{animation:none}
+.sdvNight.sdvDeepNight .inlineQr,.sdvNight.sdvDeepNight .qrCard{background:white}
+.sdvNight.sdvDeepNight .inlineQr>image,.sdvNight.sdvDeepNight .qr{filter:none}
+.sdvNight .codeSheet .codeFootnote{color:#eacda5}
+.codeSheetHeader{animation:cueIn .16s ease-out}
+@keyframes cueIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.codeBuddy,.scanPulse::after,.codeSheetHeader{animation:none}.scanPulse::after{opacity:0}}

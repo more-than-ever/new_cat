@@ -568,10 +568,13 @@ class Service {
     const now = this.now(), rev = s.venueRevision || 0;
     const sightKey=positionKey(room.id,actor);
     if(!m||!['HIDING','CHASING'].includes(m.phase)||me?.status!=='active'||isRef)this.seenOpponents.delete(sightKey);
+    const lobby = !m || terminal(m);
     const roster = s.members.map(p => {
       const refFlag = this.isReferee(s, p.id);
       const mp = m?.participants.find(x => x.id === p.id);
-      return { id: p.id, nickname: p.nickname, simulated:p.simulated===true, ready: p.ready, isOwner: p.id === room.owner_id, isReferee: refFlag, role: mp?.role || (refFlag ? 'referee' : null), status: mp?.status || (m && refFlag ? 'left' : null), presence: now - (this.lastSeen.get(p.id) || 0) <= 15000 ? 'online' : 'reconnecting' };
+      return { id: p.id, nickname: p.nickname, simulated:p.simulated===true, ready: p.ready,
+        ...(lobby && !refFlag ? { startReady: this.startReady(p,room.id,rev) } : {}),
+        isOwner: p.id === room.owner_id, isReferee: refFlag, role: mp?.role || (refFlag ? 'referee' : null), status: mp?.status || (m && refFlag ? 'left' : null), presence: now - (this.lastSeen.get(p.id) || 0) <= 15000 ? 'online' : 'reconnecting' };
     });
     const base = { protocolVersion: 2, viewerId: actor, serverTime: now, roomId: room.id, code: room.code, owner: room.owner_id === actor, hostMode, refereeId, isReferee: isRef, godView: false, notices: (s.notices || []).filter(n => !n.audience || n.audience === 'all' || (n.audience === 'host' && this.canManage(room, actor))).slice(-16), version: s.version, venue: s.venue, mapRevision: s.mapRevision || venueImages.find(i => i.id === (s.venue.mapId || 'xuanwu-v4'))?.sha256, rules: s.rules, mapCalibration: s.mapCalibration || null, roster, match: m ? { id: m.id, phase: m.phase, endsAt: m.endsAt, remainingMs: m.phase === 'PAUSED' ? m.remainingMs : Math.max(0, m.endsAt - now), pauseReason: m.pauseReason || null, resumePhase: m.resumePhase || null, target: m.target, captured: m.captured, outcome: m.outcome || null, reason: m.reason || null, eventSeq: m.eventSeq, myRole: me?.role || (isRef ? 'referee' : undefined), myStatus: me?.status || (isRef ? 'left' : undefined), joinPolicy: m.joinPolicy || 'reinforce-v1', targetMouseCount: m.targetMouseCount || null, initialTeams: m.initialTeams || null, joinDeadline: null } : null, visiblePositions: [], intel: [], nearbyCat: false, events: [] };
     base.organizerRole = activity.deskRole(room, actor);
@@ -821,12 +824,15 @@ class Service {
       return result;
     });
   }
+  startReady(member,roomId,revision) {
+    return !!(member.ready && this.lobbyFresh(member.id,roomId,revision));
+  }
   async start(id, actor, guard) { return this.control(id, actor, 'start', guard, async (room, db) => {
     if (room.owner_id !== actor) fail('FORBIDDEN'); const s = room.state;
     if (s.match && !terminal(s.match)) fail('IN_PROGRESS');
     const rev = room.state.venueRevision || 0;
     const participantsPool = this.nonRefereeMembers(s);
-    const readySet = new Set(participantsPool.filter(p => p.ready && this.lobbyFresh(p.id, room.id, rev)).map(p => p.id));
+    const readySet = new Set(participantsPool.filter(p => this.startReady(p,room.id,rev)).map(p => p.id));
     if (readySet.size < 2 || (!this.isReferee(s, actor) && !readySet.has(actor))) fail('NOT_READY');
     if (participantsPool.length < s.rules.total) this.resizeLobby(s, participantsPool.length);
     s.rules = nextRoundRules(s.rules);

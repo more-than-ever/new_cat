@@ -52,10 +52,11 @@ function mapSnapshot(id, me, mapId=catalog.DEFAULT_ID) {
   const eventAt=new Date(2026,9,12,9,0).getTime();
   const events=[{seq:1,kind:'START',at:eventAt}];
   if(phase!=='HIDING')events.push({seq:2,kind:'CHASING',at:eventAt+60000});
-  for(let i=0;i<captured;i++)events.push({seq:events.length+1,kind:'CAPTURE',at:eventAt+120000+i*20000});
-  if(id==='catWin')events[events.length-1].payload={catId:me,mouseId:roster.find(p=>p.role==='mouse'&&p.status==='captured').id,captured,points:1};
+  const mice=roster.filter(p=>p.role==='mouse'&&p.status==='captured'),cats=roster.filter(p=>p.role==='cat');
+  mice.forEach((mouse,i)=>events.push({seq:events.length+1,kind:'CAPTURE',at:eventAt+120000+i*20000,
+    payload:{catId:id==='catWin'&&i===mice.length-1?me:cats[i%cats.length].id,mouseId:mouse.id,captured:i+1,points:1}}));
   if(phase==='PAUSED')events.push({seq:events.length+1,kind:'PAUSE',at:eventAt+150000});
-  if(phase==='FINISHED'||phase==='CANCELLED')events.push({seq:events.length+1,kind:'RESULT',at:eventAt+420000,payload:id==='catWin'?{outcome:'cat_win',reason:'capture_target'}:{}});
+  if(phase==='FINISHED'||phase==='CANCELLED')events.push({seq:events.length+1,kind:'RESULT',at:id==='catWin'?events[events.length-1].at:eventAt+420000,payload:id==='catWin'?{outcome:'cat_win',reason:'capture_target'}:id==='mouseWin'?{outcome:'mouse_win',reason:'deadline'}:{outcome:'cancelled',reason:'host_cancel'}});
   return {version:1,serverTime:now,venue,owner:true,roster,visiblePositions,
     intel:[],nearbyCat:id==='alert',
     events,

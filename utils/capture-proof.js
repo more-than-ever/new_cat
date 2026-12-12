@@ -29,7 +29,7 @@ function finalCapture({match:m,events=[],roster=[],viewerId}){
   const p=e?.payload;
   if(!p?.catId||!p.mouseId||p.captured!=null&&p.captured!==m.captured)return '';
   const name=(id,role)=>id===viewerId?'你':roster.find(r=>r.id===id)?.nickname||role;
-  return '最后核验 · '+name(p.catId,'猫队')+' 核验了 '+name(p.mouseId,'鼠队')+' · '+m.captured+'/'+m.target;
+  return '最后核验 · '+name(p.catId,'猫队')+' 抓到 '+name(p.mouseId,'鼠队')+' · '+m.captured+'/'+m.target;
 }
 
 // Shared token image lifecycle for the standalone code view and map sheet.

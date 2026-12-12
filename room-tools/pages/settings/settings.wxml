@@ -8,9 +8,10 @@
   <view class="settingsWrap">
     <view class="settingsCenter">
       <view class="sdvWoodCard settingsPanel">
-      <text wx:if="{{supplyLocked}}" class="sdvNotice settingsBanner settingsLockBanner" role="status">活动进行中，道具开关与对局规则已锁定，仅可查看</text>
+      <text wx:if="{{supplyLocked}}" class="sdvNotice settingsBanner settingsLockBanner" role="status">活动进行中，本场规则已锁定</text>
+      <text wx:elif="{{loaded && !canEditRules && !error}}" class="sdvNotice settingsBanner" role="status">本场规则 · 仅房主可修改</text>
       <text wx:if="{{loading && !loaded && !supplySetup}}" class="sdvNotice settingsBanner">正在同步房间设置…</text>
-      <view wx:if="{{supplySetup}}" class="settingsCard supplySettings">
+      <view wx:if="{{supplySetup && canManageSupply}}" class="settingsCard supplySettings">
         <view class="supplySwitchRow">
           <view class="supplyEmblem"><map-icon kind="bag" size="26" tone="teal" /></view>
           <view class="supplySwitchLabel">
@@ -18,7 +19,7 @@
               <text class="supplyTitle">使用道具</text>
               <text class="sdvBadge sdvBadgeGreen supplyModeBadge">即时生效</text>
             </view>
-            <text class="supplyState">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):supplySetup.enabled?'主路人行道补给（点开关即保存）':'常规追逐（点开关即保存）'}}</text>
+            <text class="supplyState">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):'切换后全员需重新准备'}}</text>
           </view>
           <button class="sdvBtn sdvBtnSm sdvBtnInline supplyToggleBtn {{supplyChecked?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" disabled="{{!canManageSupply || saving || loading}}" bindtap="toggleSupplyBtn" aria-role="switch" aria-checked="{{supplySetup.enabled}}" aria-label="使用道具">
             <map-icon wx:if="{{supplyChecked}}" kind="check" size="13" tone="light" />
@@ -30,11 +31,20 @@
           <view class="supplyGuideLabels"><view><text class="guideNum">1</text><text class="guideCopy">大路人行道</text></view><view><text class="guideNum">2</text><text class="guideCopy">进圈停稳 10 秒</text></view><view><text class="guideNum">3</text><text class="guideCopy">领取阵营道具</text></view></view>
         </view>
         <text wx:if="{{canManageSupply && supplyMessage}}" class="supplyFeedback" aria-live="polite">{{supplyMessage}}</text>
-        <text wx:if="{{!canManageSupply}}" class="settingsNote">{{supplyLocked?'本局道具设置已锁定':'仅房主可更改此项'}}</text>
       </view>
 
       <view wx:if="{{error && !(dirty && canEditRules)}}" class="settingsErrorBox" role="alert"><text class="sdvError settingsError">{{error}}</text><button class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="load" disabled="{{loading||saving}}">重新读取</button></view>
 
+      <view wx:if="{{loaded && !canEditRules && !error}}" class="settingsCard ruleSummary">
+        <view><map-icon kind="clock" size="18" /><text>躲藏 {{hidingSeconds}} 秒 · 追逐 {{chaseMinutes}} 分钟</text></view>
+        <view><map-icon kind="eye" size="18" /><text>猫看 {{catVisionM}} 米 · 鼠看 {{mouseVisionM}} 米</text></view>
+        <view><map-icon kind="team" size="18" /><text>队内视野 · {{visionShareLabel}}</text></view>
+        <view wx:if="{{supplySetup}}"><map-icon kind="bag" size="18" /><text>{{supplySetup.enabled?'道具开启 · 进圈停稳 10 秒领取':'本局不使用道具'}}</text></view>
+        <view><map-icon kind="door" size="18" /><text>{{allowLateJoin?'允许中途加入':'开局后不再接受新成员'}}</text></view>
+        <view><map-icon kind="flag" size="18" /><text>{{capturedSpectate?'被抓后可观战全场':'被抓后不显示敌方位置'}}</text></view>
+        <view><map-icon kind="route" size="18" /><text>行动轨迹保留 7 天</text></view>
+      </view>
+      <block wx:elif="{{loaded && canEditRules}}">
       <view class="settingsCard">
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
         <view class="settingsCardHead">
@@ -42,7 +52,7 @@
             <map-icon kind="clock" size="18" tone="amber" />
             <text>对局时长</text>
           </view>
-          <text class="sdvBadge {{canEditRules?(dirty?'sdvBadgeAmber':'sdvBadgeGreen'):supplyLocked?'sdvBadgeGray':'sdvBadgeGray'}}">{{canEditRules?(dirty?'草稿未保存':'下方需点保存'):supplyLocked?'进行中锁定':'仅查看'}}</text>
+          <text wx:if="{{canEditRules}}" class="sdvBadge {{dirty?'sdvBadgeAmber':'sdvBadgeGreen'}}">{{dirty?'草稿未保存':'已同步'}}</text>
         </view>
 
         <view class="stepperBlock">
@@ -156,6 +166,7 @@
         </view>
       </view>
 
+      </block>
       <text wx:if="{{notice}}" class="sdvNotice settingsBanner">{{notice}}</text>
       <image class="settingsCorner settingsCornerBottom" src="/room-tools/assets/settings-floral-corner.svg" mode="aspectFit" aria-hidden="true" />
       </view>
@@ -166,11 +177,11 @@
     </view>
   </view>
 
-  <view wx:if="{{canEditRules}}" class="sdvStickyBar">
-    <text wx:if="{{dirty && error}}" class="sdvError settingsError" role="alert">{{error}}</text>
-    <button class="sdvBtn sdvBtnGreen" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading}}" loading="{{saving}}">
-      <map-icon kind="check" size="16" tone="light" />
-      <text>{{dirty?'保存并返回':'返回房间'}}</text>
+  <view wx:if="{{loaded}}" class="sdvStickyBar">
+    <text wx:if="{{canEditRules && dirty && error}}" class="sdvError settingsError" role="alert">{{error}}</text>
+    <button class="sdvBtn {{canEditRules && dirty?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading}}" loading="{{saving}}">
+      <map-icon kind="{{canEditRules && dirty?'check':'chevronLeft'}}" size="16" tone="{{canEditRules && dirty?'light':'ink'}}" />
+      <text>{{canEditRules && dirty?'保存并返回':supplyLocked?'返回对局':'返回房间'}}</text>
     </button>
   </view>
 

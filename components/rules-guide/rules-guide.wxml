@@ -14,14 +14,15 @@
     <view class="extras">
       <button id="guideVision" class="toggle" data-section="vision" bindtap="toggleSection" aria-expanded="{{section==='vision'}}"><map-icon kind="eye" size="20" tone="leaf"/><text>地图与视野</text><map-icon kind="{{section==='vision'?'chevronUp':'chevronDown'}}" size="16"/></button>
       <view wx:if="{{section==='vision'}}" class="details">
-        <text>旗帜是集合点，「我」是你。拖动看四周，点准星回到自己。</text>
+        <text>蓝色光点是你，旗帜是集合点。叹号代表视野内的对手，紫色链标代表共享的对手。点棋子看详情，点准星回到自己。</text>
         <text>躲藏时，猫看不到鼠，鼠仍能看见靠近的猫。追逐时，{{inRoom?'本场':'默认'}}猫看 {{catVision}} 米，鼠看 {{mouseVision}} 米。开启同队共享后，队友看见的对手也会出现在你的地图上。</text>
-        <text>圆形线索只标出大致区域。可见的猫距你 100 米内，鼠队地图边缘会亮红。50 米内可自动放大。定位停更时，标记停在上次的位置。</text>
+        <text>橙圈只提示大致区域。可见的猫距你 100 米内，地图边缘会亮红，50 米内可自动放大。灰色棋子可能是旧位置，点开确认。</text>
       </view>
       <button id="guideItems" class="toggle" data-section="supply" bindtap="toggleSection" aria-expanded="{{section==='supply'}}"><map-icon kind="bag" size="20" tone="amber"/><text>补给与结算</text><map-icon kind="{{section==='supply'?'chevronUp':'chevronDown'}}" size="16"/></button>
       <view wx:if="{{section==='supply'}}" class="details">
         <text>开启道具的场次会出现公共补给圈。背包留一个空位，备足 2 点，进圈连续停稳 10 秒即可领取。同一轮补给只能领一次。遇到封路，告诉房主重投。</text>
-        <text>猫有静步靴，鼠有隐身斗篷。生效期间对手暂时看不到你。一级、二级、三级分别用 2、3、4 点，等级越高，持续越久。</text>
+        <text>静步靴让猫暂时从鼠队地图和预警中消失。隐身斗篷让鼠暂时从猫队地图消失。两种道具都不影响扫码，隐身时也能被抓。</text>
+        <text>每人开局有 6 点道具点，与战绩积分分开。使用一级、二级、三级分别花 2、3、4 点，等级越高持续越久。</text>
         <text>默认抓满鼠人数的六成就赢，小数向上取整。比如 6 只鼠要抓 4 只。本场以地图上的「已抓 / 目标」为准。场次取消不计胜负。</text>
       </view>
       <button id="guideSafety" class="toggle" data-section="safety" bindtap="toggleSection" aria-expanded="{{section==='safety'}}"><map-icon kind="warning" size="20" tone="amber"/><text>户外安全与用户隐私须知</text><map-icon kind="{{section==='safety'?'chevronUp':'chevronDown'}}" size="16"/></button>

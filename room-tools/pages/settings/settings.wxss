@@ -278,3 +278,8 @@
 .settingsScreen.sdvNight .settingsPanel .supplyGuideLabels>view,.settingsScreen.sdvNight.sdvDeepNight .settingsPanel .supplyGuideLabels>view{background:transparent;border:0}
 .settingsScreen.sdvNight .settingsPanel .guideNum{background:#a87847;color:#fff4dd}
 .settingsScreen.sdvNight.sdvDeepNight .settingsPanel .guideNum{background:#956e47;color:#fff3de}
+.settingsPanel .ruleSummary{gap:0;color:#52351d}
+.ruleSummary>view{display:flex;align-items:center;gap:8px;padding:10px 2px;font-size:calc(15px * var(--font-scale,1));line-height:1.4}
+.ruleSummary>view+view{border-top:1px dashed rgba(150,108,55,.38)}
+.ruleSummary text{flex:1;min-width:0}
+.sdvNight .settingsPanel .ruleSummary{color:#ffe4b5}

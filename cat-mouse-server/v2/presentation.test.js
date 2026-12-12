@@ -4,7 +4,7 @@ const {fixtureOrRuntimePath}=require('./historical-fixtures.cjs');
 const snapshot=(phase='CHASING',role='cat',status='active',owner=false)=>({owner,rules:{mice:6},roster:[{id:'me',role,status},{id:'other',role:'mouse',status:'captured'}],match:{id:'m1',phase,myRole:role,myStatus:status,captured:4,target:4,outcome:phase==='FINISHED'?'cat_win':null}});
 test('native template expressions parse including conditional accessibility classes',()=>{
  const app=JSON.parse(fs.readFileSync(path.join(root,'app.json')));
- for(const page of [...app.pages,'components/nav-bar/nav-bar']){
+ for(const page of [...app.pages,'pages/venue/venue','components/nav-bar/nav-bar']){
   const w=fs.readFileSync(path.join(root,page+'.wxml'),'utf8');
   for(const [,expression]of w.matchAll(/{{([\s\S]*?)}}/g))assert.doesNotThrow(()=>new vm.Script('('+expression+')'),page+' '+expression);
  }
@@ -42,7 +42,7 @@ test('navigation refreshes safe-area geometry after returning and resizing',()=>
 test('native pages keep actionable controls and real map isolated from preview illustration',()=>{
  const read=f=>fs.readFileSync(path.join(root,f),'utf8'),app=JSON.parse(read('app.json'));
  assert.equal(app.window.navigationStyle,'custom');assert.equal(app.usingComponents['nav-bar'],'/components/nav-bar/nav-bar');
- for(const page of app.pages){const w=read(page+'.wxml');assert.match(w,/<nav-bar /);assert.match(w,/<(?:button|pixel-action) /);assert.doesNotMatch(w,/page-concepts-v1/);}
+ for(const page of [...app.pages,'pages/venue/venue']){const w=read(page+'.wxml');assert.match(w,/<nav-bar /);assert.match(w,/<(?:button|pixel-action) /);assert.doesNotMatch(w,/page-concepts-v1/);}
  const map=read('pages/map/map.wxml');assert.match(map,/<venue-art[^>]*wx:elif="{{artMode}}"/);assert.match(map,/<map wx:else id="gameMap" class="gameMap"/);assert.match(map,/wx:if="{{canScan}}"/);assert.match(map,/wx:if="{{canReplay}}"/);assert.match(map,/已核验 · 请前往集合点/);
  assert.match(read('pages/qrcode/qrcode.wxml'),/src="{{image}}"/);assert.match(read('pages/index/index.wxml'),/bindinput="nameInput"/);
 });

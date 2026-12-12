@@ -2,22 +2,24 @@
   <nav-bar pinned="{{true}}" title="活动轨迹记录" back="{{true}}" appearance="{{themeMode}}" />
 
   <view class="tracksWrap">
-    <view class="sdvPaperCard tracksHeader">
-      <view class="tracksTitleRow">
-        <view class="sdvIconTitle">
-          <map-icon kind="route" size="18" tone="leaf" />
-          <text class="tracksTitle">{{scope==='all'?'全员轨迹':'我的轨迹'}}</text>
-        </view>
-        <text class="sdvBadge {{settlementLabel==='已取消 · 已归档'?'sdvBadgeGray':'sdvBadgeGreen'}}">{{settlementLabel || (error?'未读取':'读取中')}}</text>
-      </view>
-      <text class="tracksSub">有效GPS · 保留7天</text>
-    </view>
-
     <view class="sdvWoodCard trackMapCard">
+      <view class="tracksHeader">
+        <view class="tracksTitleRow">
+          <view class="sdvIconTitle">
+            <map-icon kind="route" size="18" tone="leaf" />
+            <text class="tracksTitle">{{scope==='all'?'全员轨迹':'我的轨迹'}}</text>
+          </view>
+          <text wx:if="{{loaded && settlementLabel}}" class="sdvBadge {{settlementLabel==='已取消 · 已归档'?'sdvBadgeGray':'sdvBadgeGreen'}}">{{settlementLabel}}</text>
+        </view>
+        <text wx:if="{{loaded && pointCount}}" class="tracksSub">{{pointCount}} 个定位点 · 轨迹保留 7 天</text>
+      </view>
+
       <map wx:if="{{loaded && pointCount}}" class="trackMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" polyline="{{polylines}}" markers="{{markers}}" enable-zoom="{{true}}" enable-scroll="{{true}}" show-location="{{false}}" />
       <view wx:else class="trackEmpty">
         <image class="trackEmptyArt" src="/room-tools/assets/track-empty-map.svg" mode="aspectFit" aria-hidden="true" />
-        <text>{{loading?'正在读取轨迹…':error?'无法读取轨迹':'当前范围无可用轨迹点'}}</text>
+        <text wx:if="{{error && !loaded}}" role="alert">{{error}}</text>
+        <text wx:else>{{loading?'正在读取轨迹…':notice || '当前范围无可用轨迹点'}}</text>
+        <text wx:if="{{loaded && !pointCount}}" class="emptyGuide">下次参加时，请在准备后保持定位开启。</text>
       </view>
       <view wx:if="{{loaded && pointCount}}" class="trackLegendBar">
         <view class="trackLegendItem"><view class="legendDot legendDotCat"></view><text>猫队</text></view>
@@ -26,7 +28,7 @@
       </view>
     </view>
 
-    <view class="sdvPaperCard trackSummary">
+    <view wx:if="{{loaded && playerCount && (pointCount || scope==='all')}}" class="sdvPaperCard trackSummary">
       <view class="trackSummaryHead">
         <view class="sdvIconTitle">
           <map-icon kind="team" size="16" tone="leaf" />
@@ -43,9 +45,9 @@
       </view>
     </view>
 
-    <text wx:if="{{notice && (fileName || loaded && !pointCount)}}" class="sdvNotice tracksNotice">{{notice}}</text>
+    <text wx:if="{{notice && fileName}}" class="sdvNotice tracksNotice">{{notice}}</text>
 
-    <view class="sdvPaperCard trackExportCard">
+    <view wx:if="{{loaded && pointCount}}" class="sdvPaperCard trackExportCard">
       <view class="sdvIconTitle">
         <map-icon kind="download" size="16" tone="leaf" />
         <text>海报与导出</text>
@@ -67,8 +69,9 @@
       <text wx:if="{{fileName}}" class="trackFileBadge">{{fileName}}</text>
     </view>
 
-    <text wx:if="{{error}}" class="sdvError trackError" role="alert">{{error}}</text>
+    <text wx:if="{{error && loaded}}" class="sdvError trackError" role="alert">{{error}}</text>
     <button wx:if="{{error && !loaded}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="load">重新读取</button>
+    <button wx:if="{{loaded && !pointCount}}" class="sdvBtn sdvBtnWood" hover-class="sdvPressed" bindtap="backToReport">返回上一页</button>
     <image class="sdvMeadowFooter meadowBleed14" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
   </view>
 

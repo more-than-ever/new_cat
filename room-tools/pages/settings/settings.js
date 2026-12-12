@@ -21,10 +21,10 @@ Page({
   }catch{fail();}
  },
  async load(supplyOnly=false){
-  if(!this.active||this.data.loading)return;
+  if(!this.active||this.data.loading||this.data.saving&&supplyOnly!==true||this.returning)return;
   if(!this.data.roomId){this.setData({error:'缺少房间参数，请返回重进',editable:false,canEditRules:false});return;}
   const run=this.serial;
-  this.setData({loading:true,error:''});
+  this.setData({loading:true,error:'',notice:''});
   try{
    let s;
    const hasToken=typeof wx!=='undefined'&&'getStorageSync' in wx&&!!wx.getStorageSync('v2Token');
@@ -39,19 +39,6 @@ Page({
    this.version=s.version;
    const live=s.match&&!['FINISHED','CANCELLED'].includes(s.match.phase);
    const canEditRules=!!s.owner&&!live;
-   // Refresh permissions/version without replacing a draft after a conflict,
-   // retry, or round trip through the background.
-   if(supplyOnly===true||this.data.dirty){
-    this.setData({
-     supplySetup:s.supplySetup?{enabled:!!s.supplySetup.enabled}:null,
-     supplyChecked:!!s.supplySetup?.enabled,
-     canManageSupply:!!s.supplySetup&&canEditRules,
-     supplyLocked:!!live,
-     canEditRules,editable:canEditRules&&!s.rules?.vision&&typeof s.settings?.mouseTeamVision==='boolean',
-     error:''
-    });
-    return s;
-   }
    const vision=s.rules?.vision||s.rules?.customVision||null;
    const supported=typeof s.settings?.mouseTeamVision==='boolean';
    const rawHidingMs=Number.isInteger(s.rules?.customHidingMs)?s.rules.customHidingMs:(s.rules?.hidingMs===30000?60000:(s.rules?.hidingMs||60000));
@@ -64,19 +51,44 @@ Page({
    const mouseTeamShare=vision?.mouseTeamShare ?? (vision ? !!vision.teamShare : true);
    const capturedSpectate=!!s.rules?.capturedSpectate;
    const allowLateJoin=s.rules?.allowLateJoin!==false;
+   // Rebase only edited fields. An unchanged field must follow its latest value,
+   // even when a second host device saved a different rule in the meantime.
+   const next={hidingSeconds,chaseMinutes,catVisionM,mouseVisionM,catTeamShare,mouseTeamShare,capturedSpectate,allowLateJoin,mouseTeamVision:!!s.settings?.mouseTeamVision};
+   const edited=this.data.dirty&&this.baseline?this.changes():{};
+   const keys=Object.keys(edited);
+   const changed=keys.some(k=>this.baseline[k]!==next[k]&&next[k]!==edited[k]);
+   const values=canEditRules?{...next,...edited}:next;
+   const dirty=canEditRules&&keys.some(k=>next[k]!==values[k]);
+   const lost=keys.length&&!canEditRules;
+   this.baseline=next;
+   if(!dirty||this.body?.expectedVersion!==s.version)this.body=null;
    this.setData({
     supplySetup:s.supplySetup?{enabled:!!s.supplySetup.enabled}:null,supplyChecked:!!s.supplySetup?.enabled,
     canManageSupply:!!s.supplySetup&&canEditRules,supplyLocked:!!live,
-    vision,hidingSeconds,chaseMinutes,catVisionM,mouseVisionM,clueBufferM,
-    catTeamShare,mouseTeamShare,visionShareLabel:shareLabel(catTeamShare,mouseTeamShare),capturedSpectate,allowLateJoin,
-    mouseTeamVision:!!s.settings?.mouseTeamVision,loaded:supported,
-    editable:!vision&&supported&&!!s.owner&&!live,canEditRules,dirty:false,
-    notice:'',error:''
+    ...values,vision,clueBufferM,visionShareLabel:shareLabel(values.catTeamShare,values.mouseTeamShare),
+    loaded:true,editable:!vision&&supported&&canEditRules,canEditRules,dirty,
+    notice:lost?'已切换至只读，当前显示房间生效的规则':'',
+    error:dirty&&changed?'其他设备也修改了这些规则，请核对后再次保存':''
    });
-   this.syncUnloadAlert(false);
+   this.syncUnloadAlert(dirty);
    return s;
   }catch(e){if(this.active&&run===this.serial)this.setData({error:e.message||e.errMsg||'无法读取房间配置',editable:false,canEditRules:false,canManageSupply:false,supplySetup:null,supplyChecked:false});}
   finally{if(this.active&&run===this.serial)this.setData({loading:false});}
+ },
+ changes(patch={}){
+  const diff={};
+  for(const key of Object.keys(this.baseline||{})){
+   const value=patch[key]??this.data[key];
+   if(value!==this.baseline[key])diff[key]=value;
+  }
+  return diff;
+ },
+ edit(patch){
+  if(!this.active||!this.data.canEditRules||this.data.saving||this.data.loading||this.returning)return;
+  const dirty=Object.keys(this.changes(patch)).length>0;
+  this.body=null;
+  this.setData({...patch,dirty,notice:'',error:''});
+  this.syncUnloadAlert(dirty);
  },
  stepRule(e){
   if(!this.data.canEditRules||this.data.saving||this.data.loading)return;
@@ -87,17 +99,13 @@ Page({
   const cur=Number(this.data[field])||min;
   const next=Math.max(min,Math.min(max,cur+delta));
   if(next===cur)return;
-  this.body=null;
-  this.setData({[field]:next,dirty:true,notice:'',error:''});
-  this.syncUnloadAlert(true);
+  this.edit({[field]:next});
  },
  pickChaseMinutes(e){
   if(!this.data.canEditRules||this.data.saving||this.data.loading)return;
   const minutes=Number(e.currentTarget?.dataset?.minutes);
   if(!Number.isInteger(minutes)||minutes<3||minutes>60||minutes===this.data.chaseMinutes)return;
-  this.body=null;
-  this.setData({chaseMinutes:minutes,dirty:true,notice:'',error:''});
-  this.syncUnloadAlert(true);
+  this.edit({chaseMinutes:minutes});
  },
  pickVisionShare(e){
   if(!this.data.canEditRules||this.data.saving||this.data.loading)return;
@@ -106,17 +114,15 @@ Page({
   const catTeamShare=mode==='both'||mode==='cat';
   const mouseTeamShare=mode==='both'||mode==='mouse';
   if(catTeamShare===this.data.catTeamShare&&mouseTeamShare===this.data.mouseTeamShare)return;
-  this.body=null;
-  this.setData({catTeamShare,mouseTeamShare,visionShareLabel:shareLabel(catTeamShare,mouseTeamShare),dirty:true,notice:'',error:''});
-  this.syncUnloadAlert(true);
+  this.edit({catTeamShare,mouseTeamShare,visionShareLabel:shareLabel(catTeamShare,mouseTeamShare)});
  },
- toggleCapturedSpectate(){if(!this.data.canEditRules||this.data.saving||this.data.loading)return;this.body=null;this.setData({capturedSpectate:!this.data.capturedSpectate,dirty:true,notice:'',error:''});this.syncUnloadAlert(true);},
- toggleAllowLateJoin(){if(!this.data.canEditRules||this.data.saving||this.data.loading)return;this.body=null;this.setData({allowLateJoin:!this.data.allowLateJoin,dirty:true,notice:'',error:''});this.syncUnloadAlert(true);},
+ toggleCapturedSpectate(){this.edit({capturedSpectate:!this.data.capturedSpectate});},
+ toggleAllowLateJoin(){this.edit({allowLateJoin:!this.data.allowLateJoin});},
  toggleSupplyBtn(){return this.toggleSupply({detail:{value:!this.data.supplyChecked}});},
  toggleVisionBtn(){this.toggle({detail:{value:!this.data.mouseTeamVision}});},
  async toggleSupply(e){
   const wanted=!!e.detail.value,setup=this.data.supplySetup;
-  if(!this.active||!setup||!this.data.canManageSupply||this.data.saving||this.data.loading||wanted===setup.enabled)return;
+  if(!this.active||this.returning||!setup||!this.data.canManageSupply||this.data.saving||this.data.loading||wanted===setup.enabled)return;
   const action=wanted?'enable':'disable';
   const run=this.serial,room=this.data.roomId;
   const current=()=>this.active&&run===this.serial;
@@ -129,7 +135,7 @@ Page({
    await api.supplySettings(room,this.supplyRetry.body);
    if(!current())return;
    this.supplyRetry=null;const fresh=await this.load(true);
-   if(!current()||this.data.error)return;
+   if(!current()||!fresh)return;
    if(fresh?.supplySetup?.enabled!==wanted){this.setData({error:'道具状态已变化，请核对后重试'});return;}
    this.supplyApplied(fresh);
   }catch(e){
@@ -151,30 +157,30 @@ Page({
   this.setData({supplyMessage:'已保存并同步 · 道具已'+(supplyEnabled?'开启':'关闭')+'并生效，请全员重新准备'});
   this.channel?.emit('settingsSaved',{version:fresh.version,supplyEnabled});
  },
- toggle(e){if(!this.data.editable||this.data.saving)return;this.body=null;this.setData({mouseTeamVision:!!e.detail.value,dirty:true,error:''});},
+ toggle(e){if(this.data.editable)this.edit({mouseTeamVision:!!e.detail.value});},
  async save(){
-  if(!this.active||!this.data.canEditRules||this.data.saving||this.data.loading||this.returning)return;
+  if(!this.active||this.data.saving||this.data.loading||this.returning)return;
+  if(!this.data.canEditRules){this.onTapBack();return;}
   if(!this.data.dirty){this.navigateBackNow();return;}
-  const run=this.serial,d=this.data;
-  if(!this.body)this.body={
-   commandId:uuid(),expectedVersion:this.version,hidingSeconds:d.hidingSeconds,chaseMinutes:d.chaseMinutes,
-   catVisionM:d.catVisionM,mouseVisionM:d.mouseVisionM,catTeamShare:d.catTeamShare,mouseTeamShare:d.mouseTeamShare,
-   capturedSpectate:!!d.capturedSpectate,allowLateJoin:!!d.allowLateJoin
-  };
+  const run=this.serial;
+  if(!this.body)this.body={commandId:uuid(),expectedVersion:this.version,...this.changes()};
   this.setData({saving:true,error:''});
   try{
    const r=await api.settings(this.data.roomId,this.body);
    if(!this.active||run!==this.serial)return;
    if(!Number.isFinite(r?.version))throw Error('未收到保存结果，请重试');
-   this.version=r.version;this.body=null;
+   this.version=r.version;this.baseline={...this.baseline,...this.changes()};this.body=null;
    this.setData({dirty:false,notice:'已保存，开局将按新设置执行'});this.syncUnloadAlert(false);
    this.channel?.emit('settingsSaved',{version:r.version,rules:r.rules});
    this.navigateBackNow();
   }catch(e){
    if(!this.active||run!==this.serial)return;
-   if(e.code==='VERSION_CONFLICT'){
+   if(['VERSION_CONFLICT','FORBIDDEN','IN_PROGRESS'].includes(e.code)){
     this.body=null;const fresh=await this.load(true);
-    if(this.active&&run===this.serial&&fresh)this.setData({error:this.data.canEditRules?'房间状态已变化，草稿已保留，请核对后再次保存':'本局已开始或权限已变化，无法保存规则'});
+    if(!this.active||run!==this.serial||!fresh)return;
+    if(!this.data.canEditRules)this.setData({notice:'本局已开始或权限已变化，现显示生效规则'});
+    else if(this.data.dirty)this.setData({error:'房间已更新，保留了你的修改，请核对后再次保存'});
+    else this.setData({notice:'当前房间已采用这些规则'});
    }else this.setData({error:e.code==='HTTP_404'?'服务端需要更新到最新版本':e.message||'保存未确认，草稿已保留，请重试'});
   }finally{if(this.active&&run===this.serial)this.setData({saving:false});}
  }

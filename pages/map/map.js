@@ -33,16 +33,6 @@ function meetingGuide(a,b){
   const text=mapMarkers.board.metres(d);
   return d<10?text:text+' '+['北','东北','东','东南','南','西南','西','西北'][Math.round(mapMarkers.board.bearing(a,b)/45)%8];
 }
-function eventLabel(e){
-  const p=e.payload||{};
-  if(e.kind==='CAPTURE')return '现场核验 · 猫队 +'+(p.points||1)+' 分';
-  if(e.kind==='RULE_CHANGE' && p.after)return '规则第 '+p.after.revision+' 版 · 目标 '+p.after.target+'，每次抓捕 '+p.after.capturePoints+' 分';
-  if(e.kind==='RULING' && p.action)return p.action==='remove'?'裁判移出成员':'裁判调整成员身份';
-  if(e.kind==='RULING')return '裁判记录 · '+(p.team==='cat'?'猫队':'鼠队')+' '+(p.delta>0?'+':'')+p.delta+' 分';
-  if(e.kind==='EXTEND')return (p.minutes??0)<0?'缩短追逐时间':'延长追逐时间';
-  if(e.kind==='LEAVE'&&p.reason==='timeout')return '成员失联超时自动移出';
-  return {BROADCAST:'裁判广播',BECOME_REFEREE:'房主转为场外裁判',JOIN:'新成员补入',JOIN_READY:'补入定位完成',JOIN_EXPIRED:'入场定位超时',LEAVE:'成员退出',RESULT:'场次汇总',PAUSE:'活动暂停',RESUME:'活动恢复',CHASING:'开始行动',START:'开始准备'}[e.kind]||'活动动态';
-}
 Page({
   dataSupply(s,m){return mapMarkers.items.inventory(s,m);},
   async useItem(e){
@@ -51,7 +41,7 @@ Page({
     const epoch=this.lifecycle,viewer=wx.getStorageSync('v2UserId'),key=[viewer,roomId,match.id,supply.chargeWindow,level].join('/');
     if(this.supplyRetry?.key!==key)this.supplyRetry={key,body:{matchId:match.id,commandId:uuid(),level,chargeWindow:supply.chargeWindow}};
     const request=this.supplyRetry;this.supplyRequest=request;this.setData({supplyBusy:true,supplyError:''});
-    const current=()=>this.active&&this.lifecycle===epoch&&this.data.match?.id===match.id&&wx.getStorageSync('v2UserId')===viewer;
+    const current=()=>this.active&&this.supplyRequest===request&&this.lifecycle===epoch&&this.data.match?.id===match.id&&this.data.supply?.kind===supply.kind&&wx.getStorageSync('v2UserId')===viewer;
     try{
       await api.useSupply(roomId,request.body);
       if(current()){this.supplyRetry=null;await this.poll();}
@@ -78,6 +68,7 @@ Page({
     this.pinHistory=null;
     this.encounterTarget=null;this.noCatsSince=null;
     this.itemSession=null;
+    this.effectEndedAt=0;
     this.boardCourse=null;this.boardOrdinals=new Map();this.seenPieces=null;this.nativePieces=null;
   },
   openBoardCard(e){
@@ -97,11 +88,23 @@ Page({
   },
   animateNativePieces(now){
     const effect=mapMarkers.items.frame(this.itemSession,now),previous=this.data.geoData?.itemEffect;
-    if((effect?.seconds||0)!==(previous?.seconds||0) || effect?.kind!==previous?.kind){
-      return {'geoData.itemEffect':effect,markers:this.nativePiecesAt(this.data.geoData?.points||[],this.nativePieceScale||this.data.mapScale,now,effect)};
-    }
-    if(this.data.artMode||this.data.modelMode||!this.nativePieces)return {};
     const patch={};
+    if(previous&&!effect&&this.data.supply){
+      this.effectEndedAt=now;
+      patch.effectEnded=true;
+    }else if(this.data.effectEnded&&now-this.effectEndedAt>=3000)patch.effectEnded=false;
+    const bag=this.data.supply;
+    if(bag&&this.syncedAt){
+      const elapsed=now-this.syncedAt;
+      const cd=Math.ceil(Math.max(0,(bag.cooldownMs||0)-elapsed)/1000);
+      const wave=Math.ceil(Math.max(0,this.zoneExpiresAt-now)/1000);
+      if(cd!==bag.cooldownSeconds)patch['supply.cooldownSeconds']=cd;
+      if(wave!==bag.waveSeconds)patch['supply.waveSeconds']=wave;
+    }
+    if((effect?.seconds||0)!==(previous?.seconds||0) || effect?.kind!==previous?.kind){
+      return {...patch,'geoData.itemEffect':effect,markers:this.nativePiecesAt(this.data.geoData?.points||[],this.nativePieceScale||this.data.mapScale,now,effect)};
+    }
+    if(this.data.artMode||this.data.modelMode||!this.nativePieces)return patch;
     this.nativePieces.groups.forEach((g,i)=>{
       if(g.piece.state!=='seen')return;
       const flash=g.piece.state==='seen'&&now-this.seenPieces?.get(g.piece.key)<800;
@@ -223,7 +226,6 @@ Page({
     this.nativeFogKey=null;
     return this.data.nativePolygons?.length?{nativePolygons:[]}:{};
   },
-  dismissLegend(){this.setData({legendTip:false});if(!this.devPreview)wx.setStorageSync?.('playMapLegendSeenV1',true);},
   focusMeeting(){
     if(!this.venueCenter||this.data.offline)return;
     if(this.data.artMode||this.data.modelMode){
@@ -258,8 +260,8 @@ Page({
   onResize(e) { this.stopMapEntry();this.setData(presentation.resize(e));this.refreshNativePixels(); },
   onResultArtError(e){if(this.active && e?.currentTarget?.dataset?.artKey===this.data.resultArtKey)this.setData({resultArtFailed:true});},
   retryResultArt(){if(this.active && this.data.resultArtFailed)this.setData({resultArtFailed:false});},
-  data:{ legendTip:false,clockLabel:'剩余',navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, locationSignal:null, trackingText:'',trackingNotice:'',backgroundReady:false,fgTipDismissed:false,captureRetry:false,mapCompatible:true,fontScale:1, themeMode:'day', nightMode:false, roomId:'', match:null, roster:[], events:[], unreadEvents:0, vibeOn:true, meetingGuideText:'', supply:null, supplyBusy:false, supplyError:'', sharedEnemyCount:0, pieceCard:null, accuracyLines:[], markers:[], circles:[],nativePolygons:[],venuePolygons:[],omittedArtBoundary:false, hasVenuePreview:false, sosList:[], nearbyCat:false, offline:false, latitude:32.0584,longitude:118.7968, clock:'--:--', clockAlert:'', roleText:'', phaseText:'', pauseReasonText:'', connection:'正在连接', error:'', drawer:false, owner:false, isReferee:false, godView:false, onlineCount:0, totalParticipants:0, canEmergencyControl:false, activeNotice:null,  rulingModal:{visible:false,playerId:'',nickname:'',role:'',status:'',sosId:'',isOutside:false}, extendSheetOpen:false, extendSheetItems:[{value:-5,label:'缩短 -5 分钟',hint:'追逐时间减少 5 分钟（最少留 10 秒）'},{value:-2,label:'缩短 -2 分钟',hint:'追逐时间减少 2 分钟（最少留 10 秒）'},{value:2,label:'延长 +2 分钟',hint:'追逐时间加 2 分钟并全员广播'},{value:5,label:'延长 +5 分钟',hint:'追逐时间加 5 分钟并全员广播'},{value:10,label:'延长 +10 分钟',hint:'追逐时间加 10 分钟并全员广播'}], canManage:false, activeMiceCount:0, capturedMiceCount:0, loading:false, devPreview:false, artMode:true,modelMode:false,layerLoading:false,trayExpanded:true,trayDragging:false,trayDragY:0, drawerTab:'team', drawerClosing:false, codeOpen:false, image:'',seconds:0,codeError:'',hasSelf:false,locationText:'等待定位',mapScale:17, layerSheetOpen:false, layerOptions:[], confirmModal:{visible:false,action:'',title:'',content:'',confirmText:'确认',cancelText:'先不',confirmTone:'amber'} },
-  onLoad(o={}) { this.entryPreferenceKnown=false;this.devPreview=preview.accepts(o.devPreview);if(o.devPreview && !this.devPreview){this.previewDenied=true;wx.reLaunch({url:'/pages/index/index'});return;}this.previewCase=o.devPreview;this.previewMapId=this.devPreview&&venueCatalog.get(o.mapId)?o.mapId:venueCatalog.DEFAULT_ID;let vibeOn=true;try{if(typeof wx!=='undefined'&&'getStorageSync' in wx&&wx.getStorageSync('vibeOn')===false)vibeOn=false;}catch{}this.setData({...presentation.metrics(),foregroundDenied:o.locDenied==='1',resultArtBase:(api.config?.settlementAssetBase||'').replace(/\/+$/,''),resultArtFailed:false,resultArtKey:'',roomId:this.devPreview?'dev-preview-room':o.roomId || wx.getStorageSync('v2RoomId'),devPreview:this.devPreview,artMode:true,vibeOn,legendTip:this.devPreview||!wx.getStorageSync?.("playMapLegendSeenV1")}); },
+  data:{ clockLabel:'剩余',navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, locationSignal:null, trackingText:'',trackingNotice:'',backgroundReady:false,fgTipDismissed:false,captureRetry:false,mapCompatible:true,fontScale:1, themeMode:'day', nightMode:false, roomId:'', match:null, roster:[], events:[], unreadEvents:0, vibeOn:true, meetingGuideText:'', supply:null, supplyBusy:false, supplyError:'', sharedEnemyCount:0, pieceCard:null, accuracyLines:[], markers:[], circles:[],nativePolygons:[],venuePolygons:[],omittedArtBoundary:false, hasVenuePreview:false, sosList:[], nearbyCat:false, offline:false, latitude:32.0584,longitude:118.7968, clock:'--:--', clockAlert:'', roleText:'', phaseText:'', pauseReasonText:'', connection:'正在连接', error:'', drawer:false, owner:false, isReferee:false, godView:false, onlineCount:0, totalParticipants:0, canEmergencyControl:false, activeNotice:null,  rulingModal:{visible:false,playerId:'',nickname:'',role:'',status:'',sosId:'',isOutside:false}, extendSheetOpen:false, extendSheetItems:[{value:-5,label:'缩短 -5 分钟',hint:'追逐时间减少 5 分钟（最少留 10 秒）'},{value:-2,label:'缩短 -2 分钟',hint:'追逐时间减少 2 分钟（最少留 10 秒）'},{value:2,label:'延长 +2 分钟',hint:'追逐时间加 2 分钟并全员广播'},{value:5,label:'延长 +5 分钟',hint:'追逐时间加 5 分钟并全员广播'},{value:10,label:'延长 +10 分钟',hint:'追逐时间加 10 分钟并全员广播'}], canManage:false, activeMiceCount:0, capturedMiceCount:0, loading:false, devPreview:false, artMode:true,modelMode:false,layerLoading:false,trayExpanded:true,trayDragging:false,trayDragY:0, drawerTab:'team', drawerClosing:false, codeOpen:false, image:'',seconds:0,codeError:'',hasSelf:false,locationText:'等待定位',mapScale:17, layerSheetOpen:false, layerOptions:[], confirmModal:{visible:false,action:'',title:'',content:'',confirmText:'确认',cancelText:'先不',confirmTone:'amber'} },
+  onLoad(o={}) { this.entryPreferenceKnown=false;this.devPreview=preview.accepts(o.devPreview);if(o.devPreview && !this.devPreview){this.previewDenied=true;wx.reLaunch({url:'/pages/index/index'});return;}this.previewCase=o.devPreview;this.previewMapId=this.devPreview&&venueCatalog.get(o.mapId)?o.mapId:venueCatalog.DEFAULT_ID;let vibeOn=true;try{if(typeof wx!=='undefined'&&'getStorageSync' in wx&&wx.getStorageSync('vibeOn')===false)vibeOn=false;}catch{}this.setData({...presentation.metrics(),foregroundDenied:o.locDenied==='1',resultArtBase:(api.config?.settlementAssetBase||'').replace(/\/+$/,''),resultArtFailed:false,resultArtKey:'',roomId:this.devPreview?'dev-preview-room':o.roomId || wx.getStorageSync('v2RoomId'),devPreview:this.devPreview,artMode:true,vibeOn}); },
   toggleVibe(){const next=!this.data.vibeOn;this.setData({vibeOn:next});if(!this.devPreview){try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('vibeOn',next);}catch{}try{if(typeof wx!=='undefined'&&typeof wx.showToast==='function')wx.showToast({title:next?'已开启震动提醒':'已关闭震动提醒',icon:'none',duration:1400});}catch{}}if(next)tapHaptic('medium');},
   toggleNightMode(){tapHaptic();const cur=this.data.themeMode||(this.data.nightMode?'night':'day');const next=cur==='day'?'dusk':cur==='dusk'?'night':'day';const patch={themeMode:next,nightMode:next!=='day'};this.setData(patch,()=>this.refreshNativePixels());try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('sdvTheme',next);}catch{}},
   clearError(){this.errorExpiresAt=0;if(!this.data.captureRetry)this.captureFeedback=null;if(this.data.error)this.setData({error:''});},
@@ -307,7 +309,7 @@ Page({
     const viewer=this.devPreview?'dev-preview-me':wx.getStorageSync?.('v2UserId');
     this.clearCaptureMotion();
     const history=this.active&&connection==='重连中'&&this.pinHistory&&this.pinHistory.roomId===this.data.roomId&&this.pinHistory.viewer===viewer?this.pinHistory:null;
-    const pins=history?Array.from(history.pins.values()).filter(p=>p.tone!=='enemy'||Date.now()-p.seenAt<=30000).map(mapMarkers.board.stalePin):[];
+    const pins=history?Array.from(history.pins.values()).filter(p=>!mapMarkers.board.isEnemy(p)||Date.now()-p.seenAt<=30000).map(mapMarkers.board.stalePin):[];
     this.resetBoard();this.pinHistory=history;
     this.cameraRevision=(this.cameraRevision||0)+1;this.nativeFogKey=null;this.captureFeedback=null;this.closeCode();this.setData({...presentation.project({match:this.data.match,roster:this.data.roster,owner:this.data.owner,isReferee:this.data.isReferee,venue:{mapId:this.data.venueMapId||venueCatalog.DEFAULT_ID}},true),offline:true,sosList:[],...(['supply','control'].includes(this.data.drawerTab)?{drawerTab:'team'}:{}),connection,error,clock:'--:--',clockAlert:'',supply:null,supplyError:'',pieceCard:null,accuracyLines:[],markers:pins.length?this.nativePiecesAt(pins,this.nativePieceScale||17,Date.now(),null):[],circles:[],nativePolygons:[],venuePolygons:[],geoData:{playMap:true,points:pins,regions:[]},nearbyCat:false,sharedEnemyCount:0,hasSelf:pins.some(p=>p.tone==='self'),heldSelf:false,locationUnavailable:pins.length>0,meetingGuideText:'',locationText:pins.length?'位置信息无法更新 · 显示上次位置':'等待重连',locationSignal:presentation.locationSignal(null,{offline:true}),canEmergencyControl:false,canManage:false,extendSheetOpen:false,'rulingModal.visible':false});},
   processNotices(s){
@@ -416,9 +418,28 @@ Page({
     if(requireNative&&(this.data.artMode||this.data.modelMode))this.setData({artMode:false,modelMode:false});
     const nativePatch=requireNative||(!this.data.artMode&&!this.data.modelMode)?this.nativeFogPatch(vision,venuePolygons,firstCenter,zone):{};
     const projected=presentation.project(s);if(!projected.canScan||this.captureFeedback?.matchId!==m.id)this.captureFeedback=null;if(!projected.canShowCode)this.closeCode();
+    const legendMode=(inPlay||godView)?[m.myRole,godView,m.vision?.catTeamShare,m.vision?.mouseTeamShare,m.vision?.teamShare,m.settings?.mouseTeamVision].join('/'):'';
+    if(legendMode!==this.legendMode){
+      this.legendMode=legendMode;
+      projected.mapKey=legendMode?mapMarkers.board.legend(m,godView):[];
+    }
+    projected.sight=inPlay?board.sight:'';
+    // The private snapshot can confirm the use before the HTTP response.
+    if(itemEffect){
+      projected.supplyError='';
+      if(this.supplyRequest&&this.supplyRequest.body.level===supply.effectLevel&&this.supplyRequest.body.matchId===m.id){
+        this.supplyRequest=this.supplyRetry=null;
+        projected.supplyBusy=false;
+        if(this.data.drawerTab==='supply')this.closeDrawer();
+      }
+    }
+    if(!supply||!supply.cooldownSeconds||itemEffect)this.effectEndedAt=0;
+    else if(this.data.geoData?.itemEffect?.kind===supply.kind)this.effectEndedAt=now;
+    projected.effectEnded=!!this.effectEndedAt&&now-this.effectEndedAt<3000;
     if(done(m)){
       projected.captureMoments=[];projected.checkingCode=false;projected.captureRetry=false;
       projected.lastCaptureText=proof.finalCapture(s);
+      projected.resultWhy=presentation.resultWhy(m);
       Object.assign(projected,presentation.trackAccess({...m,owner:s.owner,isReferee},s.serverTime));
       if(previous?.id!==m.id||!done(previous)){
         if(this.drawerExitTimer){clearTimeout(this.drawerExitTimer);this.drawerExitTimer=null;}
@@ -445,7 +466,7 @@ Page({
     const resultArtKey=String(m.id||'')+':'+projected.uiState;
     projected.resultArtFailed=resultArtKey===this.data.resultArtKey&&!!this.data.resultArtFailed;
     projected.resultArtKey=resultArtKey;
-    const events=(s.events||[]).map(e=>({...e,timeText:presentation.eventTime(e.at),label:eventLabel(e)}));
+    const events=presentation.timeline(s);
     const maxSeq=events.reduce((acc,e)=>Math.max(acc,Number(e.seq)||0),0);
     let unreadEvents=0;
     if(this.seenEventSeq==null||(this.data.drawer&&!this.data.drawerClosing&&this.data.drawerTab==='events')){this.seenEventSeq=maxSeq;}else{unreadEvents=events.filter(e=>(Number(e.seq)||0)>this.seenEventSeq).length;}
@@ -494,7 +515,7 @@ Page({
       this.setData(patch);
     }
     if(this.pinHistory&&!this.devPreview&&this.pinHistory.viewer!==wx.getStorageSync('v2UserId')){this.setOffline('身份已切换','身份失效');return;}
-    if(this.data.offline&&this.data.geoData?.points?.some(p=>p.tone==='enemy'&&Date.now()-p.seenAt>30000))this.setOffline(this.data.error);
+    if(this.data.offline&&this.data.geoData?.points?.some(p=>mapMarkers.board.isEnemy(p)&&Date.now()-p.seenAt>30000))this.setOffline(this.data.error);
     this.updateLocationSignal();if(!this.data.match || this.data.offline) return; const ms=this.data.match.phase==='PAUSED'?this.serverRemaining:Math.max(0,this.serverRemaining-(Date.now()-this.syncedAt)); const sec=Math.ceil(ms/1000); const clock=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); const phase=this.data.match.phase; const clockAlert=(phase==='HIDING'||phase==='CHASING')&&sec>0&&sec<=10?(sec<=3?'urgent':'warn'):''; const patch={clock,...this.animateNativePieces(Date.now())}; if(clockAlert!==(this.data.clockAlert||''))patch.clockAlert=clockAlert; if(this.data.error&&this.errorExpiresAt&&Date.now()>=this.errorExpiresAt){this.errorExpiresAt=0;patch.error='';} this.setData(patch); if(!this.devPreview&&this.data.vibeOn&&sec>0&&sec!==this.lastTickAlertSec&&((phase==='HIDING'&&sec<=3)||(phase==='CHASING'&&(sec===10||sec<=3)))){this.lastTickAlertSec=sec;tapHaptic(sec<=3?'medium':'light');} },
   toggleDrawer(e) { if(this.data.drawer){this.closeDrawer();return;}this.openDrawer(e); },
   openDrawer(e) { tapHaptic();this.closeCode();if(this.drawerExitTimer){clearTimeout(this.drawerExitTimer);this.drawerExitTimer=null;}const tab=e?.currentTarget?.dataset?.tab||(this.data.terminal?'events':'team');this.setData({pieceCard:null,drawer:true,drawerClosing:false,...this.drawerTabPatch(tab)}); },

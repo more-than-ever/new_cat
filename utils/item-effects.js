@@ -24,10 +24,10 @@ function inventory(raw, match) {
   const item = catalog[raw?.kind];
   if (!item || item.locked || item.role !== match.myRole || match.myStatus !== 'active' ||
       !['HIDING','CHASING'].includes(match.phase) || !Array.isArray(raw.seconds)) return null;
-  const available = match.phase === 'CHASING' && raw.held && raw.cooldownMs <= 0;
+  const available = match.phase === 'CHASING' && raw.held && raw.cooldownMs <= 0 && !(raw.effectMs>0);
   let status = '等待下一处公共补给开放';
-  if (raw.held) status = '已领取，持有 1 件';
-  else if (raw.points < 2) status = '本局点数已用完';
+  if (raw.held) status = raw.cooldownMs>0?'已领取，冷却后可用':'已领取，选择等级立即使用';
+  else if (raw.points < 2) status = '不足 2 点，本场无法再领';
   else if (match.phase === 'HIDING') status = '追逐开始后开放';
   else if (raw.claimedThisWindow) status = '本轮已领，等待下一处补给';
   else if (raw.zone) status = raw.inZone ? '正在领取 · '+Math.floor(raw.confirmedMs/1000)+' / 10 秒' : '到青色圈内停稳 10 秒';
@@ -81,7 +81,7 @@ function native(nativePieces,effect) {
   const m=markers[i], content=(m.label?m.label.content+' · ':'')+effect.seconds+'s';
   markers[i]={...m,alpha:effect.kind==='quiet'?.53:1,
     ...(effect.kind==='cloak'?{iconPath:'/assets/board-pieces/fix-cloak.png',rotate:0}:{}),
-    label:{...m.label,content,color:'#3A2415',bgColor:'#FFF3D0',anchorX:7,anchorY:5,padding:2,fontSize:10}};
+    label:{color:'#3A2415',bgColor:'#FFF3D0',...m.label,content,anchorX:7,anchorY:5,padding:2,fontSize:10}};
   return markers.concat(effect.trail.map((p,j)=>({id:8101+j,latitude:p.lat,longitude:p.lng,
     iconPath:image('paw'),width:13,height:13,alpha:p.alpha,anchor:{x:.5,y:.5},zIndex:12})));
 }

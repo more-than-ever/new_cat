@@ -39,7 +39,8 @@ function shortName(name, simulated, fallback) {
   return serial ? serial[0] : Array.from(name.replace(/\s+/g,'')).slice(0,2).join('') || fallback;
 }
 
-function person(p,member,myRole,myId,godView,mine,venue,heading,ordinal) {
+function person(p,member,match,myId,godView,mine,venue,heading,ordinal) {
+  const myRole=match.myRole;
   const self = p.id === myId && !!mine, enemy = !godView && p.relation === 'enemy';
   const role = p.role || member?.role || (enemy ? (myRole==='cat'?'mouse':'cat') : myRole);
   const roleName = role === 'cat' ? '猫' : '鼠';
@@ -53,12 +54,17 @@ function person(p,member,myRole,myId,godView,mine,venue,heading,ordinal) {
   const inactive = status==='captured' || status==='left';
   const state = inactive?'out':weak?'weak':enemy?'seen':'active';
   const tag = self?'我':shortName(name,member?.simulated,roleName);
-  const relation = self?'本人':godView?'':enemy?(p.visibility==='team'?'队伍共享':'视野内'):'队友';
-  const situation = status==='captured'?'已被抓':status==='left'?'已退出':disconnected?'连接中断':p.stale?'定位过期':weak?'定位信号弱':p.masked?(p.maskKind==='quiet'?'静步中':'隐身中'):enemy?'已发现':'活动中';
   const range = self?0:distance(mine,p);
+  // Team snapshots also include my own sightings. Only distinguish the source
+  // for an already visible opponent; never reconstruct missing positions.
+  const limit=myRole==='cat'?match.vision?.catM:match.vision?.mouseM;
+  const shared=enemy&&p.visibility==='team';
+  const relay=shared&&!(range!=null&&limit>0&&range<=limit);
+  const relation=self?'我':godView?'':enemy?'对手':'队友';
+  const situation = status==='captured'?'已被抓':status==='left'?'已退出':disconnected?'连接中断':p.stale?'定位过期':weak?'定位信号弱':godView&&p.masked?(p.maskKind==='quiet'?'静步中':'隐身中'):enemy?(relay?'同队共享':'视野内'):'活动中';
   const reference = !mine && valid(venue)?'集合点':'你';
-  const piece = {key:'p/'+p.id,kind,state,name,tag,shared:enemy&&p.visibility==='team',reference,range:metres(range??distance(venue,p)),far:!self && range>FAR_METRES,
-    description:[roleName+'队',relation,situation,member?.simulated?'测试模拟':''].filter(Boolean).join(' · '),
+  const piece = {key:'p/'+p.id,kind,state,name,tag,shared,relay,reference,range:metres(range??distance(venue,p)),far:!self && range>FAR_METRES,
+    description:[relation,roleName+'队',situation,member?.simulated?'模拟':''].filter(Boolean).join('·'),
     layer:self?90:enemy?60:inactive||weak?30:45,
     chip:!self&&!godView&&!enemy?ordinal%4:-1, heading:self?heading:null};
   return {id:ordinal+1,lat:p.lat,lng:p.lng,tone,label:tag,piece};
@@ -75,6 +81,7 @@ function scene(snapshot,myId,localQuality,previous,ordinals=new Map()) {
   const members=new Map((snapshot.roster||[]).map(member=>[member.id,member]));
   if(myId && !referee)members.set(myId,{...members.get(myId),status:match.myStatus});
   const visible=(Array.isArray(source)?source:[]).filter(p=>p?.id && valid(p) &&
+    (godView || p.relation!=='enemy' || (!p.masked&&!p.stale)) &&
     (!capturedAntiCheat || p.id===myId || members.get(p.id)?.status==='captured'));
   const mine=referee?null:visible.find(p=>p.id===myId)||null;
   const now=Number.isFinite(snapshot.serverTime)?snapshot.serverTime:Date.now();
@@ -82,7 +89,7 @@ function scene(snapshot,myId,localQuality,previous,ordinals=new Map()) {
   const points=[];
   for(const p of visible){
     if(!ordinals.has(p.id))ordinals.set(p.id,ordinals.size);
-    points.push(person(p,members.get(p.id),match.myRole,myId,godView,mine,venue,course?.heading??null,ordinals.get(p.id)));
+    points.push(person(p,members.get(p.id),match,myId,godView,mine,venue,course?.heading??null,ordinals.get(p.id)));
   }
   if (valid(venue)) {
     const range=metres(distance(mine,venue));
@@ -92,14 +99,27 @@ function scene(snapshot,myId,localQuality,previous,ordinals=new Map()) {
   const accuracyRing=mine && mine.accuracy>0 && Number.isFinite(mine.accuracy) ? fog.circle(mine,mine.accuracy) : [];
   const tipRing=course && hasHeading(course.heading)?fog.circle(mine,8):[];
   const headingTip=tipRing.length?tipRing[Math.round(course.heading/(360/tipRing.length))%tipRing.length]:null;
-  return {points,mine,godView,course,accuracyRing,headingTip};
+  const enemies=points.filter(isEnemy), shared=enemies.filter(p=>p.piece.relay).length;
+  const total=enemies.length, role=match.myRole==='cat'?'鼠':'猫';
+  const sight=total?(total===shared?'同队共享 '+total+' '+role:'可见 '+total+' '+role+(shared?' · 共享 '+shared:'')):'';
+  return {points,mine,godView,course,accuracyRing,headingTip,sight};
+}
+
+function legend(m,observer){
+  const cat=m.myRole==='cat', other=cat?'mouse':'cat';
+  const pieces=observer?[['cat','猫队'],['mouse','鼠队'],['mouse-out','出局']]:
+    [['fix','本人'],[m.myRole+'-0','队友'],[other+'-seen','对手']];
+  if(!observer&&(m.vision?.[cat?'catTeamShare':'mouseTeamShare']??m.vision?.teamShare??m.settings?.mouseTeamVision))
+    pieces.push([other+'-seen-shared','共享']);
+  return [...pieces,[other+'-weak','弱信号'],['flag','集合点']].map(([icon,name])=>({icon:ROOT+icon+'.png',name}));
 }
 
 // Cache rendered pins only. Historical points never enter scene(), fog, range or item rules.
+const isEnemy=p=>p.tone==='enemy'||p.tone==='enemyMouse';
 function stalePin(p){
   if(p.piece.lastKnown)return p;
-  return {...p,piece:{...p.piece,lastKnown:true,state:'weak',heading:null,shared:false,far:false,range:'',
-    description:p.tone==='enemy'?'上次看到的对手位置':'上次确认的位置'}};
+  return {...p,piece:{...p.piece,lastKnown:true,state:'weak',heading:null,shared:false,relay:false,far:false,range:'',
+    description:(isEnemy(p)?'对手':p.tone==='self'?'我':'队友')+' · 上次位置'}};
 }
 
 function rememberPins(snapshot,viewer,roomId,points,previous){
@@ -108,7 +128,7 @@ function rememberPins(snapshot,viewer,roomId,points,previous){
       !(['HIDING','CHASING'].includes(m.phase)||m.phase==='PAUSED'&&m.pauseReason==='lost_position'))return null;
   const scope=JSON.stringify([roomId,viewer,m.id,m.myRole]);
   const current=new Map(points.filter(p=>p.piece.kind!=='flag').map(p=>[p.piece.key,p]));
-  for(const p of current.values())if(p.tone==='enemy')p.seenAt=Date.now();
+  for(const p of current.values())if(isEnemy(p))p.seenAt=Date.now();
   if(previous?.scope===scope){
     const roster=new Map((snapshot.roster||[]).map(p=>[p.id,p]));
     const retained=new Set(snapshot.retainedEnemyIds||[]);
@@ -116,7 +136,7 @@ function rememberPins(snapshot,viewer,roomId,points,previous){
       if(current.has(key))continue;
       const id=key.slice(2),member=roster.get(id);
       const ally=p.tone==='ally'&&member?.role===m.myRole&&member.status==='active';
-      const opponent=p.tone==='enemy'&&member?.role!==m.myRole&&member?.status==='active'&&retained.has(id)&&Date.now()-p.seenAt<=30000;
+      const opponent=isEnemy(p)&&member?.role!==m.myRole&&member?.status==='active'&&retained.has(id)&&Date.now()-p.seenAt<=30000;
       if(id===viewer||ally||opponent){
         const pin=stalePin(p);current.set(key,pin);points.push(pin);
       }
@@ -135,7 +155,7 @@ function sprite(piece, heading=piece.heading, flash=false) {
     if(piece.state!=='active') stem+='-'+piece.state;
     else if(piece.chip>=0) stem+='-'+piece.chip;
     if(flash && piece.state==='seen') stem+='-flash';
-    if(piece.shared && piece.state==='seen')stem+='-shared';
+    if(piece.relay && piece.state==='seen')stem+='-shared';
   }
   if(piece.far) stem+='-far';
   return ROOT+stem+'.png';
@@ -167,11 +187,12 @@ function layout(points, scale=1) {
     }
     if(nearest){
       nearest.keys.push(p.piece.key);
+      if(isEnemy(p)&&!p.piece.lastKnown)nearest.hasEnemy=true;
       if(p.piece.kind!=='flag')nearest.count++;
       continue;
     }
     const heading=p.piece.kind==='self' && 'headingTip' in p?screenHeading(p,p.headingTip):p.piece.heading;
-    groups.push({...p,...geometry(p.piece),keys:[p.piece.key],count:p.piece.kind==='flag'?0:1,
+    groups.push({...p,...geometry(p.piece),keys:[p.piece.key],count:p.piece.kind==='flag'?0:1,hasEnemy:isEnemy(p)&&!p.piece.lastKnown,
       sprite:sprite(p.piece,heading),heading:heading??null,
       rotation:p.piece.kind==='self'&&p.piece.state==='active'&&hasHeading(heading)?heading:0});
   }
@@ -187,11 +208,11 @@ function native(points,scale,now,seenAt) {
   });
   const groups=layout(projected);
   const markers=groups.map(g=>{
-    const p=g.piece, content=g.count>1?'×'+g.count:'';
+    const p=g.piece, content=g.count>1?(g.hasEnemy?'!×':'×')+g.count:'';
     const flash=p.state==='seen' && now-(seenAt?.get(p.key)??-Infinity)<800;
     return {id:g.id,latitude:g.lat,longitude:g.lng,iconPath:sprite(p,g.heading,flash),width:g.width,height:g.height,anchor:g.anchor,
       ...(p.kind==='self'?{rotate:g.rotation,title:'我的位置'}:{}),
-      zIndex:p.layer,alpha:p.far?0.7:1,...(content?{label:{content,fontSize:10,color:'#3A2415',bgColor:'#FFF0CE',borderWidth:1,borderColor:'#6E482D',
+      zIndex:p.layer,alpha:p.far?0.7:1,...(content?{label:{content,fontSize:10,color:g.hasEnemy?'#fff':'#3A2415',bgColor:g.hasEnemy?'#a4291b':'#FFF0CE',borderWidth:1,borderColor:'#6E482D',
         padding:2,borderRadius:3,anchorX:p.kind==='self'?8:-Array.from(content).length*3-3,anchorY:p.kind==='self'?-14:3,textAlign:'center'}}:{})};
   });
   return {markers,groups};
@@ -211,4 +232,4 @@ function guidePoint(fix,name) {
     tag:'我',name,description:'本人位置',layer:90,heading:null}};
 }
 
-module.exports={scene,rememberPins,stalePin,sprite,geometry,layout,native,card,guidePoint,screenHeading,metres,distance,bearing};
+module.exports={scene,legend,rememberPins,stalePin,isEnemy,sprite,geometry,layout,native,card,guidePoint,screenHeading,metres,distance,bearing};

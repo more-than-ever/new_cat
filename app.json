@@ -5,8 +5,7 @@
     "pages/room/room",
     "pages/map/map",
     "pages/qrcode/qrcode",
-    "pages/dev/dev",
-    "pages/venue/venue"
+    "pages/dev/dev"
   ],
   "window": {
     "backgroundColor": "#a8d481",
@@ -42,6 +41,11 @@
     "sdv-modal": "/components/sdv-modal/sdv-modal"
   },
   "subPackages": [
+    {
+      "name": "venue-guide",
+      "root": "pages/venue",
+      "pages": ["venue"]
+    },
     {
       "name": "calibration",
       "root": "pages/calibrate",

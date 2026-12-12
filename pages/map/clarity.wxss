@@ -1,0 +1,37 @@
+.playPage .navRolePlaque{pointer-events:auto}
+.playPage .mapStatusRegion{width:max-content}
+.playPage .mapStatus .statusTitle{white-space:normal}
+.playPage .drawerHeader{gap:6px;padding-left:10px;padding-right:10px}
+.playPage .drawerHeaderTitle{white-space:nowrap}
+.playPage .drawerTabs>button{gap:3px;white-space:nowrap;padding:4px 1px}
+.playPage.fontLarge .drawerTabs>button,.playPage.narrowCanvas .drawerTabs>button{font-size:15px}
+.playPage.narrowCanvas .drawerHeaderTitle{font-size:19px}
+.playPage.fontLarge .hostMenuButton,.playPage.narrowCanvas .hostMenuButton{display:none}
+.mapKey{padding-bottom:10px;border-bottom:1px dashed #b28753;margin-bottom:10px}
+.mapKey .legendGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 2px}
+.mapKey .legendItem{display:flex;align-items:center;gap:4px;color:#44260e;font-size:calc(12px * var(--font-scale))}
+.legendItem image{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.legendFoot{display:block;margin-top:6px;color:#67401d;font-size:calc(12px * var(--font-scale));line-height:1.5}
+.mapPage .supplyInventory{padding:0 2px;gap:10px}
+.mapPage .supplyHeading{gap:5px}
+.mapPage .supplyItemName{font-size:calc(15px * var(--font-scale))}
+.mapPage .itemGuideLink{color:#704314;font-size:calc(13px * var(--font-scale));white-space:nowrap}
+.mapPage .bagStatus{font-size:calc(15px * var(--font-scale));color:#215820}
+.mapPage .supplyInventory button{min-height:44px}
+.bagChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mapPage .bagChoices .sdvBtn{display:flex;flex-direction:column;gap:2px;line-height:1.2;font-size:calc(12px * var(--font-scale));padding:6px 2px}
+.bagTime{font-size:calc(17px * var(--font-scale))}
+.mapPage.sdvNight .itemGuideLink{color:#ffda98}
+.mapPage.sdvNight .bagStatus{color:#b8eea5}
+.mapPage.sdvNight .mapKey .legendItem,.mapPage.sdvNight .mapKey .legendFoot,.mapPage.sdvNight .mapStatus .statusTitle{color:#faecd0}
+.mapPage.sdvNight .bagChoices button[disabled]{opacity:.89}
+.mapPage .mapTools .weakFixChip{top:0}
+.mapPage.sdvNight .pieceCard{color:#ffedc4;background:#422e1f;border-color:#27190f;box-shadow:inset 0 0 0 1px #ae7648}
+.mapPage.sdvNight .pieceCard .pieceCardNav,.mapPage.sdvNight .pieceCard .pieceCardClose,.mapPage.sdvNight .pieceStatus,.mapPage.sdvNight .pieceRange{color:#ffedc4}
+.fontLarge .dockWithBag .dockBtn{flex-direction:column;gap:1px}
+.fontLarge .dockWithBag .dockBtn text{font-size:13px}
+.fontLarge .dockWithBag .dockHeroTitle{font-size:15px}
+.fontLarge .supplyHeading{flex-wrap:wrap}
+.fontLarge .mapKey .legendItem{gap:2px}
+.fontLarge .legendItem image{width:26px;height:26px}
+.fontLarge .mapStatus .statusTitle{font-size:15px}

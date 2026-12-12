@@ -1,3 +1,13 @@
 /* 全局字体只声明一次，各页面和组件继续使用原有字体族。 */
 @import "./utils/fusion-font.wxss";
 @import "./utils/pixel-font.wxss";
+/* Native navigation owns the route. Only ease in stable content, never the map or live list rows. */
+.homeContent,.createHeroCard,.readyBody .inviteCard,.settingsPanel,.historyStatsCard,
+.tracksHeader,.safetyPaper,.shareMiniNote,.bookContent,.inviteBanner{
+  animation:pageArrive .19s cubic-bezier(.2,.72,.28,1)
+}
+@keyframes pageArrive{from{opacity:.45;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .homeContent,.createHeroCard,.readyBody .inviteCard,.settingsPanel,.historyStatsCard,
+  .tracksHeader,.safetyPaper,.shareMiniNote,.bookContent,.inviteBanner{animation:none}
+}

@@ -43,6 +43,7 @@ Page({
  },
  onUnload(){this.sharing=null;this.onHide();this.raw=null;for(const p of this.files||[])try{wx.getFileSystemManager().unlinkSync(p);}catch{}this.files?.clear();},
  onResize(e){this.setData(presentation.resize(e));},
+ backToReport(){wx.navigateBack({fail:()=>wx.reLaunch({url:'/pages/index/index'})});},
  async load(){if(!this.active||this.data.loading)return;if(!this.data.matchId){this.setData({error:'缺少对局参数，请从房间或历史记录打开'});return;}const run=this.serial;this.setData({loading:true,error:''});try{await api.session();if(!this.viewer&&typeof wx!=='undefined'&&'getStorageSync' in wx){try{this.viewer=wx.getStorageSync('v2UserId');}catch{}}const r=await api.tracks(this.data.matchId,this.data.scope);if(!this.active||run!==this.serial)return;if(!this.viewer||this.viewer!==wx.getStorageSync('v2UserId'))throw Error('当前账号已更换，请重新进入');
   if(r?.matchId!==this.data.matchId||r.scope!==this.data.scope||r.schema!=='tracks-v1'||r.coordinateSystem!=='gcj02'||!Array.isArray(r.players)||r.players.some(p=>!p||!Array.isArray(p.points)))throw Error('轨迹响应不匹配');
   if(r.scope==='all'&&r.canExportAll!==true)throw Error('无权查看全员轨迹');
