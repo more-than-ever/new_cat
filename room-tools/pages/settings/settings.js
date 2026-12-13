@@ -1,12 +1,22 @@
 const api=require('../../../utils/v2'),presentation=require('../../../utils/presentation');
 const uuid=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return(c==='x'?r:r&3|8).toString(16);});
 const shareLabel=(cat,mouse)=>cat&&mouse?'猫鼠都共享':cat?'仅猫共享':mouse?'仅鼠共享':'猫鼠都不共享';
+const ranges={
+ hidingSeconds:{field:'hidingSeconds',title:'躲藏时间',unit:'秒',min:30,max:300,step:15,icon:'/room-tools/assets/settings-icon-grass.svg'},
+ chaseMinutes:{field:'chaseMinutes',title:'追逐时间',unit:'分钟',min:3,max:60,step:1,icon:'/room-tools/assets/settings-icon-flag.svg'},
+ catVisionM:{field:'catVisionM',title:'猫队视野',unit:'米',min:50,max:1000,step:50,icon:'/assets/sdv-v1/team-cat.png'},
+ mouseVisionM:{field:'mouseVisionM',title:'鼠队视野',unit:'米',min:50,max:1000,step:50,icon:'/assets/sdv-v1/team-mouse.png'}
+};
+function rangeFor(e){
+ const key=e.currentTarget?.dataset?.field;
+ return Object.prototype.hasOwnProperty.call(ranges,key)?ranges[key]:null;
+}
 Page({
  data:{roomId:'',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,mouseTeamVision:false,editable:false,canEditRules:false,hidingSeconds:60,chaseMinutes:6,catVisionM:300,mouseVisionM:200,clueBufferM:200,catTeamShare:true,mouseTeamShare:true,visionShareLabel:'猫鼠都共享',capturedSpectate:false,allowLateJoin:true,dirty:false,loading:false,saving:false,loaded:false,error:'',notice:'',
-  supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
+  ranges,drag:null,supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
  onLoad(o){this.channel=this.getOpenerEventChannel?.();this.setData({...presentation.metrics(),roomId:o.roomId||''});this.serial=0;},
  onShow(){this.active=true;this.serial++;this.returning=false;this.syncUnloadAlert(this.data.dirty);try{if(typeof wx!=='undefined'&&'getStorageSync' in wx){const raw=wx.getStorageSync('sdvTheme'),mode=raw==='night'||raw==='dusk'?raw:'day',n=mode!=='day';if(mode!==this.data.themeMode||n!==!!this.data.nightMode)this.setData({themeMode:mode,nightMode:n});}}catch{}this.load();},
- onHide(){this.active=false;this.serial++;this.syncUnloadAlert(false);this.setData({loading:false,saving:false,unsavedModalOpen:false,supplySetup:null,supplyChecked:false,supplyMessage:'',canManageSupply:false});},onUnload(){this.onHide();},onResize(e){this.setData(presentation.resize(e));},
+ onHide(){this.active=false;this.serial++;this.syncUnloadAlert(false);this.setData({drag:null,loading:false,saving:false,unsavedModalOpen:false,supplySetup:null,supplyChecked:false,supplyMessage:'',canManageSupply:false});},onUnload(){this.onHide();},onResize(e){this.setData(presentation.resize(e));},
  syncUnloadAlert(dirty){if(typeof wx==='undefined')return;try{if(dirty&&typeof wx.enableAlertBeforeUnload==='function')wx.enableAlertBeforeUnload({message:'规则修改尚未保存，确认放弃并返回？'});else if(!dirty&&typeof wx.disableAlertBeforeUnload==='function')wx.disableAlertBeforeUnload();}catch{}},
  onTapBack(){if(this.data.saving||this.returning)return;if(this.data.dirty){this.setData({unsavedModalOpen:true});return;}this.navigateBackNow();},
  closeUnsavedModal(){this.setData({unsavedModalOpen:false});},
@@ -24,7 +34,7 @@ Page({
   if(!this.active||this.data.loading||this.data.saving&&supplyOnly!==true||this.returning)return;
   if(!this.data.roomId){this.setData({error:'缺少房间参数，请返回重进',editable:false,canEditRules:false});return;}
   const run=this.serial;
-  this.setData({loading:true,error:'',notice:''});
+  this.setData({loading:true,error:'',notice:'',drag:null});
   try{
    let s;
    const hasToken=typeof wx!=='undefined'&&'getStorageSync' in wx&&!!wx.getStorageSync('v2Token');
@@ -87,33 +97,38 @@ Page({
   if(!this.active||!this.data.canEditRules||this.data.saving||this.data.loading||this.returning)return;
   const dirty=Object.keys(this.changes(patch)).length>0;
   this.body=null;
-  this.setData({...patch,dirty,notice:'',error:''});
+  this.setData({...patch,dirty,notice:'',error:'',drag:null});
   this.syncUnloadAlert(dirty);
  },
+ // Preview the square thumb and number together. Commit the draft only on release.
+ previewRule(e){this.slideRule(e,true);},
+ commitRule(e){this.slideRule(e,false);},
+ cancelDrag(){if(this.data.drag)this.setData({drag:null});},
+ slideRule(e,preview){
+  if(!this.active||this.returning||!this.data.canEditRules||this.data.loading||this.data.saving)return;
+  const cfg=rangeFor(e),value=e.detail?.value;
+  if(!cfg||!Number.isInteger(value)||value<cfg.min||value>cfg.max||(value-cfg.min)%cfg.step){
+   if(!preview)this.cancelDrag();
+   return;
+  }
+  const field=cfg.field;
+  if(preview){
+   if(this.data.drag?.field!==field||this.data.drag.value!==value)this.setData({drag:{field,value}});
+  }else if(value===this.data[field])this.cancelDrag();
+  else this.edit({[field]:value});
+ },
  stepRule(e){
-  if(!this.data.canEditRules||this.data.saving||this.data.loading)return;
-  const d=e.currentTarget?.dataset||{};
-  const field=d.field;
-  if(!['hidingSeconds','chaseMinutes','catVisionM','mouseVisionM'].includes(field))return;
-  const delta=Number(d.delta)||0,min=Number(d.min)||0,max=Number(d.max)||1000;
-  const cur=Number(this.data[field])||min;
-  const next=Math.max(min,Math.min(max,cur+delta));
-  if(next===cur)return;
-  this.edit({[field]:next});
+  const cfg=rangeFor(e),direction=Number(e.currentTarget?.dataset?.direction);
+  if(!cfg||Math.abs(direction)!==1)return;
+  const {field,min,max,step}=cfg,cur=this.data[field];
+  const next=Math.max(min,Math.min(max,cur+direction*step));
+  if(next!==cur)this.edit({[field]:next});
  },
- pickChaseMinutes(e){
-  if(!this.data.canEditRules||this.data.saving||this.data.loading)return;
-  const minutes=Number(e.currentTarget?.dataset?.minutes);
-  if(!Number.isInteger(minutes)||minutes<3||minutes>60||minutes===this.data.chaseMinutes)return;
-  this.edit({chaseMinutes:minutes});
- },
- pickVisionShare(e){
-  if(!this.data.canEditRules||this.data.saving||this.data.loading)return;
-  const mode=e.currentTarget?.dataset?.mode;
-  if(!['both','cat','mouse','none'].includes(mode))return;
-  const catTeamShare=mode==='both'||mode==='cat';
-  const mouseTeamShare=mode==='both'||mode==='mouse';
-  if(catTeamShare===this.data.catTeamShare&&mouseTeamShare===this.data.mouseTeamShare)return;
+ toggleShare(e){
+  const team=e.currentTarget?.dataset?.team;
+  if(team!=='cat'&&team!=='mouse')return;
+  const catTeamShare=team==='cat'?!this.data.catTeamShare:this.data.catTeamShare;
+  const mouseTeamShare=team==='mouse'?!this.data.mouseTeamShare:this.data.mouseTeamShare;
   this.edit({catTeamShare,mouseTeamShare,visionShareLabel:shareLabel(catTeamShare,mouseTeamShare)});
  },
  toggleCapturedSpectate(){this.edit({capturedSpectate:!this.data.capturedSpectate});},
@@ -122,7 +137,7 @@ Page({
  toggleVisionBtn(){this.toggle({detail:{value:!this.data.mouseTeamVision}});},
  async toggleSupply(e){
   const wanted=!!e.detail.value,setup=this.data.supplySetup;
-  if(!this.active||this.returning||!setup||!this.data.canManageSupply||this.data.saving||this.data.loading||wanted===setup.enabled)return;
+  if(!this.active||this.returning||this.data.drag||!setup||!this.data.canManageSupply||this.data.saving||this.data.loading||wanted===setup.enabled)return;
   const action=wanted?'enable':'disable';
   const run=this.serial,room=this.data.roomId;
   const current=()=>this.active&&run===this.serial;
@@ -154,12 +169,12 @@ Page({
  supplyApplied(fresh){
   this.body=null;
   const supplyEnabled=fresh.supplySetup.enabled;
-  this.setData({supplyMessage:'已保存并同步 · 道具已'+(supplyEnabled?'开启':'关闭')+'并生效，请全员重新准备'});
+  this.setData({supplyMessage:'道具已保存并同步，请全员重新准备'});
   this.channel?.emit('settingsSaved',{version:fresh.version,supplyEnabled});
  },
  toggle(e){if(this.data.editable)this.edit({mouseTeamVision:!!e.detail.value});},
  async save(){
-  if(!this.active||this.data.saving||this.data.loading||this.returning)return;
+  if(!this.active||this.data.saving||this.data.loading||this.data.drag||this.returning)return;
   if(!this.data.canEditRules){this.onTapBack();return;}
   if(!this.data.dirty){this.navigateBackNow();return;}
   const run=this.serial;

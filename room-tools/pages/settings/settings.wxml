@@ -1,3 +1,33 @@
+<template name="rangeControl">
+  <view class="ruleRange">
+    <view class="rangeTop">
+      <image class="rangeIcon" src="{{cfg.icon}}" mode="aspectFit" aria-hidden="true" />
+      <text class="settingTitle">{{cfg.title}}</text>
+      <view class="rangeValue {{drag && drag.field===cfg.field?'isChanging':''}}">
+        <text class="rangeNumber">{{drag && drag.field===cfg.field?drag.value:value}}</text>
+        <text>{{cfg.unit}}</text>
+      </view>
+    </view>
+    <view class="rangeLine">
+      <button class="nudge" hover-class="nudgePressed" data-field="{{cfg.field}}" data-direction="-1" disabled="{{locked || value<=cfg.min}}" bindtap="stepRule" aria-label="减少{{cfg.title}} {{cfg.step}}{{cfg.unit}}"><map-icon kind="minus" size="18" /></button>
+      <view class="rangeTrack {{locked?'isLocked':''}} {{drag && drag.field===cfg.field?'isDragging':''}}">
+        <view class="pixelRail" aria-hidden="true">
+          <view class="pixelFill" style="width:{{((drag && drag.field===cfg.field?drag.value:value)-cfg.min)*100/(cfg.max-cfg.min)}}%">
+            <view class="pixelThumb"></view>
+          </view>
+        </view>
+        <slider class="rangeInput" min="{{cfg.min}}" max="{{cfg.max}}" step="{{cfg.step}}" value="{{value}}" data-field="{{cfg.field}}" disabled="{{locked}}" bindchanging="previewRule" bindchange="commitRule" bindtouchcancel="cancelDrag" block-size="24" aria-label="{{cfg.title}}，{{value}}{{cfg.unit}}" />
+      </view>
+      <button class="nudge" hover-class="nudgePressed" data-field="{{cfg.field}}" data-direction="1" disabled="{{locked || value>=cfg.max}}" bindtap="stepRule" aria-label="增加{{cfg.title}} {{cfg.step}}{{cfg.unit}}"><map-icon kind="plus" size="18" /></button>
+    </view>
+    <view class="rangeEnds" aria-hidden="true"><text>{{cfg.min}} {{cfg.unit}}</text><text>{{cfg.max}} {{cfg.unit}}</text></view>
+  </view>
+</template>
+
+<template name="knob">
+  <view class="switchRail {{on?'isOn':''}}" aria-hidden="true"><view class="switchThumb"></view></view>
+</template>
+
 <view class="screen settingsScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
   <nav-bar wx:if="{{!dirty}}" pinned="{{true}}" title="详细设置" back="{{true}}" appearance="{{themeMode}}" />
   <nav-bar wx:else pinned="{{true}}" custom="{{true}}" back="{{false}}" appearance="{{themeMode}}">
@@ -12,25 +42,18 @@
       <text wx:elif="{{loaded && !canEditRules && !error}}" class="sdvNotice settingsBanner" role="status">本场规则 · 仅房主可修改</text>
       <text wx:if="{{loading && !loaded && !supplySetup}}" class="sdvNotice settingsBanner">正在同步房间设置…</text>
       <view wx:if="{{supplySetup && canManageSupply}}" class="settingsCard supplySettings">
-        <view class="supplySwitchRow">
-          <view class="supplyEmblem"><map-icon kind="bag" size="26" tone="teal" /></view>
-          <view class="supplySwitchLabel">
-            <view class="supplyTitleRow">
-              <text class="supplyTitle">使用道具</text>
-              <text class="sdvBadge sdvBadgeGreen supplyModeBadge">即时生效</text>
-            </view>
-            <text class="supplyState">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):'切换后全员需重新准备'}}</text>
-          </view>
-          <button class="sdvBtn sdvBtnSm sdvBtnInline supplyToggleBtn {{supplyChecked?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" disabled="{{!canManageSupply || saving || loading}}" bindtap="toggleSupplyBtn" aria-role="switch" aria-checked="{{supplySetup.enabled}}" aria-label="使用道具">
-            <map-icon wx:if="{{supplyChecked}}" kind="check" size="13" tone="light" />
-            <text>{{supplyChecked?'已开启':'未开启'}}</text>
+        <view class="switchRow">
+          <map-icon kind="bag" size="23" tone="teal" />
+          <text class="sectionTitle">使用道具</text>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canManageSupply || saving || loading}}" bindtap="toggleSupplyBtn" aria-role="switch" aria-checked="{{supplySetup.enabled}}" aria-label="使用道具，修改立即生效">
+            <template is="knob" data="{{on:supplyChecked}}" />
           </button>
         </view>
-        <view class="supplyGuide" aria-label="补给圈沿公共主路旁已标注的人行道自动生成。追逐中进圈停稳 10 秒，领取阵营道具。">
+        <text class="supplyState" aria-live="polite">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):supplyMessage || '立即生效，切换后全员需重新准备'}}</text>
+        <view wx:if="{{supplySetup.enabled}}" class="supplyGuide" aria-label="补给圈沿公共主路旁已标注的人行道自动生成。追逐中进圈停稳 10 秒，领取阵营道具。">
           <image class="supplyGuideArt" src="/room-tools/assets/settings-scene-pixel-transparent-v1.png" mode="widthFix" aria-hidden="true" />
-          <view class="supplyGuideLabels"><view><text class="guideNum">1</text><text class="guideCopy">大路人行道</text></view><view><text class="guideNum">2</text><text class="guideCopy">进圈停稳 10 秒</text></view><view><text class="guideNum">3</text><text class="guideCopy">领取阵营道具</text></view></view>
+          <view class="supplyGuideLabels"><view><text class="guideNum">1</text><text class="guideCopy">进入补给圈</text></view><view><text class="guideNum">2</text><text class="guideCopy">停稳 10 秒</text></view><view><text class="guideNum">3</text><text class="guideCopy">领取道具</text></view></view>
         </view>
-        <text wx:if="{{canManageSupply && supplyMessage}}" class="supplyFeedback" aria-live="polite">{{supplyMessage}}</text>
       </view>
 
       <view wx:if="{{error && !(dirty && canEditRules)}}" class="settingsErrorBox" role="alert"><text class="sdvError settingsError">{{error}}</text><button class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="load" disabled="{{loading||saving}}">重新读取</button></view>
@@ -48,121 +71,54 @@
       <view class="settingsCard">
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
         <view class="settingsCardHead">
-          <view class="sdvIconTitle">
-            <map-icon kind="clock" size="18" tone="amber" />
-            <text>对局时长</text>
-          </view>
-          <text wx:if="{{canEditRules}}" class="sdvBadge {{dirty?'sdvBadgeAmber':'sdvBadgeGreen'}}">{{dirty?'草稿未保存':'已同步'}}</text>
+          <map-icon kind="clock" size="19" tone="amber" />
+          <text class="sectionTitle">对局时长</text>
+          <text class="ruleState {{dirty?'pending':''}}">{{dirty?'规则待保存':'已同步'}}</text>
         </view>
-
-        <view class="stepperBlock">
-          <view class="stepperRow">
-            <view class="stepperMeta stepperIconMeta">
-              <image class="settingsMetaIcon" src="/room-tools/assets/settings-icon-grass.svg" mode="aspectFit" aria-hidden="true" />
-              <view class="stepperMetaCopy"><text class="stepperTitle">躲藏时间</text><view class="stepperSub stepperSubSplit"><text>30–300 秒</text><text>鼠队躲藏</text></view></view>
-            </view>
-            <view class="stepperCtrl">
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="hidingSeconds" data-delta="-15" data-min="30" data-max="300" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || hidingSeconds<=30}}" aria-label="减少躲藏时间"><map-icon kind="minus" size="15" tone="ink" /></button>
-              <view class="stepperValueBox"><text class="stepperValue">{{hidingSeconds}} 秒</text></view>
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="hidingSeconds" data-delta="15" data-min="30" data-max="300" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || hidingSeconds>=300}}" aria-label="增加躲藏时间"><map-icon kind="plus" size="15" tone="ink" /></button>
-            </view>
-          </view>
-        </view>
-
-        <view class="stepperBlock">
-          <view class="stepperRow">
-            <view class="stepperMeta stepperIconMeta">
-              <image class="settingsMetaIcon" src="/room-tools/assets/settings-icon-flag.svg" mode="aspectFit" aria-hidden="true" />
-              <view class="stepperMetaCopy"><text class="stepperTitle">抓人时间</text><view class="stepperSub stepperSubSplit"><text>3–60 分钟</text><text>追逐阶段</text></view></view>
-            </view>
-            <view class="stepperCtrl">
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="chaseMinutes" data-delta="-1" data-min="3" data-max="60" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || chaseMinutes<=3}}" aria-label="减少抓人时间"><map-icon kind="minus" size="15" tone="ink" /></button>
-              <view class="stepperValueBox"><text class="stepperValue">{{chaseMinutes}} 分</text></view>
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="chaseMinutes" data-delta="1" data-min="3" data-max="60" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || chaseMinutes>=60}}" aria-label="增加抓人时间"><map-icon kind="plus" size="15" tone="ink" /></button>
-            </view>
-          </view>
-          <view wx:if="{{canEditRules}}" class="quickPresetRow">
-            <button wx:for="{{[3,6,10,15,20]}}" wx:key="*this" class="sdvBtn sdvBtnSm sdvBtnInline quickPresetBtn {{chaseMinutes===item?'sdvBtnAmber':'sdvBtnPaper'}}" hover-class="sdvPressed" data-minutes="{{item}}" bindtap="pickChaseMinutes" disabled="{{saving || loading}}">{{item}}分</button>
-          </view>
-        </view>
+        <template is="rangeControl" data="{{cfg:ranges.hidingSeconds,value:hidingSeconds,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <template is="rangeControl" data="{{cfg:ranges.chaseMinutes,value:chaseMinutes,drag:drag,locked:!canEditRules || saving || loading}}" />
       </view>
 
       <view class="settingsCard">
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
         <view class="settingsCardHead">
-          <view class="sdvIconTitle">
-            <image class="settingsHeadingIcon" src="/room-tools/assets/settings-icon-eye.svg" mode="aspectFit" aria-hidden="true" />
-            <text>视野范围与共享</text>
-          </view>
-          <text class="sdvBadge {{(catTeamShare || mouseTeamShare)?'sdvBadgeGreen':'sdvBadgeGray'}}">{{visionShareLabel}}</text>
+          <image class="rangeIcon" src="/room-tools/assets/settings-icon-eye.svg" mode="aspectFit" aria-hidden="true" />
+          <text class="sectionTitle">视野范围与共享</text>
         </view>
-
-        <view class="stepperBlock">
-          <text class="stepperTitle">队友共享模式</text>
-          <text class="stepperSub">控制视野内敌方位置是否共享给同队队友</text>
-          <view class="shareModeGrid">
-            <button class="sdvBtn sdvBtnSm sdvBtnInline shareModeBtn {{(catTeamShare && mouseTeamShare)?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" data-mode="both" bindtap="pickVisionShare" disabled="{{!canEditRules || saving || loading}}">猫鼠都共享</button>
-            <button class="sdvBtn sdvBtnSm sdvBtnInline shareModeBtn {{(catTeamShare && !mouseTeamShare)?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" data-mode="cat" bindtap="pickVisionShare" disabled="{{!canEditRules || saving || loading}}">仅猫共享</button>
-            <button class="sdvBtn sdvBtnSm sdvBtnInline shareModeBtn {{(!catTeamShare && mouseTeamShare)?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" data-mode="mouse" bindtap="pickVisionShare" disabled="{{!canEditRules || saving || loading}}">仅鼠共享</button>
-            <button class="sdvBtn sdvBtnSm sdvBtnInline shareModeBtn {{(!catTeamShare && !mouseTeamShare)?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" data-mode="none" bindtap="pickVisionShare" disabled="{{!canEditRules || saving || loading}}">猫鼠都不共享</button>
-          </view>
+        <template is="rangeControl" data="{{cfg:ranges.catVisionM,value:catVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <template is="rangeControl" data="{{cfg:ranges.mouseVisionM,value:mouseVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <text class="settingSub">开启后，队友发现的对手会同步到本队地图。</text>
+        <view class="switchRow">
+          <view class="switchText"><text class="settingTitle">猫队共享视野</text></view>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="cat" bindtap="toggleShare" aria-role="switch" aria-checked="{{catTeamShare}}" aria-label="猫队共享视野">
+            <template is="knob" data="{{on:catTeamShare}}" />
+          </button>
         </view>
-
-        <view class="stepperBlock">
-          <view class="stepperRow">
-            <view class="stepperMeta">
-              <text class="stepperTitle">猫队视野</text>
-              <text class="stepperSub">50–1000 米 · 看到鼠的位置</text>
-            </view>
-            <view class="stepperCtrl">
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="catVisionM" data-delta="-50" data-min="50" data-max="1000" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || catVisionM<=50}}" aria-label="缩小猫队视野"><map-icon kind="minus" size="15" tone="ink" /></button>
-              <view class="stepperValueBox"><text class="stepperValue">{{catVisionM}}m</text></view>
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="catVisionM" data-delta="50" data-min="50" data-max="1000" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || catVisionM>=1000}}" aria-label="扩大猫队视野"><map-icon kind="plus" size="15" tone="ink" /></button>
-            </view>
-          </view>
-        </view>
-
-        <view class="stepperBlock">
-          <view class="stepperRow">
-            <view class="stepperMeta">
-              <text class="stepperTitle">鼠队视野</text>
-              <text class="stepperSub">50–1000 米 · 发现猫并预警</text>
-            </view>
-            <view class="stepperCtrl">
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="mouseVisionM" data-delta="-50" data-min="50" data-max="1000" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || mouseVisionM<=50}}" aria-label="缩小鼠队视野"><map-icon kind="minus" size="15" tone="ink" /></button>
-              <view class="stepperValueBox"><text class="stepperValue">{{mouseVisionM}}m</text></view>
-              <button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnPaper stepSquareBtn" hover-class="sdvPressed" data-field="mouseVisionM" data-delta="50" data-min="50" data-max="1000" bindtap="stepRule" disabled="{{!canEditRules || saving || loading || mouseVisionM>=1000}}" aria-label="扩大鼠队视野"><map-icon kind="plus" size="15" tone="ink" /></button>
-            </view>
-          </view>
-        </view>
-
-        <view class="settingRuleRow">
-          <map-icon kind="route" size="14" tone="leaf" />
-          <view class="settingsRuleDetails"><text class="settingsCopy ruleDetail">每 2 秒记录有效 GPS</text><text class="settingsCopy ruleDetail">保留 7 天</text></view>
+        <view class="switchRow">
+          <view class="switchText"><text class="settingTitle">鼠队共享视野</text></view>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="mouse" bindtap="toggleShare" aria-role="switch" aria-checked="{{mouseTeamShare}}" aria-label="鼠队共享视野">
+            <template is="knob" data="{{on:mouseTeamShare}}" />
+          </button>
         </view>
       </view>
 
       <view class="settingsCard">
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
-        <view class="spectateRow">
-          <view class="stepperMeta">
-            <text class="stepperTitle">被抓后允许观战</text>
-            <text class="stepperSub">关闭时防报点，被抓后仅见本人与已抓队友；开启后可上帝视角观战</text>
-          </view>
-          <button class="sdvBtn sdvBtnSm sdvBtnInline supplyToggleBtn {{capturedSpectate?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleCapturedSpectate" aria-label="被抓后允许观战">
-            <map-icon wx:if="{{capturedSpectate}}" kind="check" size="13" tone="light" />
-            <text>{{capturedSpectate?'已开启':'已关闭'}}</text>
+        <view class="switchRow">
+          <view class="switchText"><text class="settingTitle">被抓后观战全场</text><text class="settingSub">关闭后只看本人和已被抓的队友，避免报点。</text></view>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleCapturedSpectate" aria-role="switch" aria-checked="{{capturedSpectate}}" aria-label="被抓后观战全场">
+            <template is="knob" data="{{on:capturedSpectate}}" />
           </button>
         </view>
-        <view class="spectateRow">
-          <view class="stepperMeta">
-            <text class="stepperTitle">允许中途补入</text>
-            <text class="stepperSub">关闭后开局不再接受新成员扫码或输码加入</text>
-          </view>
-          <button class="sdvBtn sdvBtnSm sdvBtnInline supplyToggleBtn {{allowLateJoin?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleAllowLateJoin" aria-label="允许中途补入">
-            <map-icon wx:if="{{allowLateJoin}}" kind="check" size="13" tone="light" />
-            <text>{{allowLateJoin?'已开启':'已关闭'}}</text>
+        <view class="switchRow">
+          <view class="switchText"><text class="settingTitle">允许中途加入</text><text class="settingSub">关闭后，开局不再接受新成员。</text></view>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleAllowLateJoin" aria-role="switch" aria-checked="{{allowLateJoin}}" aria-label="允许中途加入">
+            <template is="knob" data="{{on:allowLateJoin}}" />
           </button>
+        </view>
+        <view class="settingRuleRow">
+          <map-icon kind="route" size="15" tone="leaf" />
+          <text class="settingSub">每 2 秒记录有效定位，轨迹保留 7 天。</text>
         </view>
       </view>
 
@@ -179,7 +135,7 @@
 
   <view wx:if="{{loaded}}" class="sdvStickyBar">
     <text wx:if="{{canEditRules && dirty && error}}" class="sdvError settingsError" role="alert">{{error}}</text>
-    <button class="sdvBtn {{canEditRules && dirty?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading}}" loading="{{saving}}">
+    <button class="sdvBtn {{canEditRules && dirty?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading || !!drag}}" loading="{{saving}}">
       <map-icon kind="{{canEditRules && dirty?'check':'chevronLeft'}}" size="16" tone="{{canEditRules && dirty?'light':'ink'}}" />
       <text>{{canEditRules && dirty?'保存并返回':supplyLocked?'返回对局':'返回房间'}}</text>
     </button>

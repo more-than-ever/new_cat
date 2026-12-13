@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128" shape-rendering="crispEdges">
+  <!-- The cat's cheeks lift into a wide smile. -->
+  <path fill="#1a1014" d="M62 87h5v2h14v-2h5v6h-3v4h-3v4H68v-4h-3v-4h-3z"/>
+  <path fill="#9e3033" d="M66 92h16v2h-3v4H69v-4h-3z"/>
+  <path fill="#ff8580" d="M69 95h10v3H69z"/>
+  <path fill="#fff9e9" d="M67 92h3v3h-3zm11 0h3v3h-3z"/>
+  <!-- The mouse squeezes its eyes shut and tears well up. -->
+  <path fill="#b4b3b9" d="M166 77h18v13h-18zm27 0h18v13h-18z"/>
+  <path fill="#49454b" d="M172 78h5v-3h4v4h-4v2h-5zm33 0h-5v-3h-4v4h4v2h5z"/>
+  <path fill="#100e11" d="M166 84h15v4h-15zm30 0h15v4h-15z"/>
+  <path fill="#f4f2f3" d="M179 97h19v10h-19z"/>
+  <path fill="#19131a" d="M180 102h3v-3h11v3h3v4h-4v-3h-9v3h-4z"/>
+  <path fill="#1579bb" d="M166 88h11v5h-2v10h-8V93h-1zm34 0h11v5h-1v10h-8V93h-2z"/>
+  <path fill="#63d6ff" d="M167 88h9v3h-2v10h-6V91h-1zm34 0h9v3h-1v10h-6V91h-2z"/>
+  <path fill="#e1ffff" d="M168 88h4v4h-4zm35 0h4v4h-4z"/>
+</svg>

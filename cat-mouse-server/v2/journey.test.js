@@ -137,7 +137,7 @@ test('settings retry keeps only the edited fields and follows newer values from 
  };
  wx.navigateBack=()=>{};
  await p.load();
- const pick=minutes=>p.pickChaseMinutes({currentTarget:{dataset:{minutes}}});
+ const pick=minutes=>p.commitRule({currentTarget:{dataset:{field:'chaseMinutes'}},detail:{value:minutes}});
  pick(12);pick(6);assert.equal(p.data.dirty,false);
  pick(12);await p.save();
  assert.equal(p.data.dirty,true);assert.equal(p.data.chaseMinutes,12);assert.equal(p.data.hidingSeconds,90);
@@ -153,4 +153,79 @@ test('loss of edit privileges shows live settings and never resubmits the old dr
  owner=false;await p.load();
  assert.equal(p.data.canEditRules,false);assert.equal(p.data.dirty,false);assert.equal(p.data.capturedSpectate,false);
  p.toggleCapturedSpectate();await p.save();assert.equal(writes,0);
+});
+
+const slider=(field,value)=>({currentTarget:{dataset:{field}},detail:{value}});
+test('slider previews are local, cancel restores the readout, and release only saves edited fields',async()=>{
+ const {page:p,api,wx}=fixture(settings);
+ let submitted;
+ wx.navigateBack=()=>{};
+ api.room=async()=>lobby([]);
+ api.settings=async(_,body)=>{submitted=body;return {version:4};};
+ await p.load();
+ p.previewRule(slider('chaseMinutes',10));
+ assert.equal(p.data.drag.value,10);
+ assert.equal(p.data.chaseMinutes,6);
+ assert.equal(p.data.dirty,false);
+ await p.save();assert.equal(submitted,undefined);
+ p.cancelDrag();assert.equal(p.data.drag,null);
+ p.commitRule(slider('chaseMinutes',3));
+ p.previewRule(slider('hidingSeconds',90));
+ p.commitRule(slider('hidingSeconds',90));
+ p.commitRule(slider('catVisionM',1000));
+ p.commitRule(slider('mouseVisionM',50));
+ assert.equal(p.data.drag,null);
+ assert.ok(!submitted);
+ await p.save();
+ const {commandId,...fields}=submitted;
+ assert.ok(commandId);
+ assert.deepEqual(fields,{expectedVersion:3,chaseMinutes:3,hidingSeconds:90,catVisionM:1000,mouseVisionM:50});
+});
+
+test('sliders and fine controls enforce the field, range, step, authority and lifecycle',async()=>{
+ const {page:p,api}=fixture(settings);
+ api.room=async()=>lobby([]);
+ await p.load();
+ for(const [field,value] of [['owner',1],['__proto__',0],['catVisionM',1001],['mouseVisionM',74],['hidingSeconds',29],['hidingSeconds',31],['chaseMinutes',61],['chaseMinutes',6.5]]){
+  p.previewRule(slider(field,value));p.commitRule(slider(field,value));
+  assert.equal(p.data.drag,null);assert.equal(p.data.dirty,false);
+ }
+ const nudge=(field,direction)=>p.stepRule({currentTarget:{dataset:{field,direction}}});
+ nudge('chaseMinutes',50);assert.equal(p.data.chaseMinutes,6);
+ nudge('hidingSeconds',-1);assert.equal(p.data.hidingSeconds,45);
+ nudge('hidingSeconds',1);assert.equal(p.data.dirty,false);
+ for(const [field,min,max] of [['hidingSeconds',30,300],['chaseMinutes',3,60],['catVisionM',50,1000],['mouseVisionM',50,1000]]){
+  const initial=p.data[field];
+  p.commitRule(slider(field,min));nudge(field,-1);assert.equal(p.data[field],min);
+  p.commitRule(slider(field,max));nudge(field,1);assert.equal(p.data[field],max);
+  p.commitRule(slider(field,initial));
+ }
+ assert.equal(p.data.dirty,false);
+ for(const flag of ['loading','saving','canEditRules']){
+  const orig=p.data[flag];p.data[flag]=!orig;
+  p.previewRule(slider('chaseMinutes',20));p.commitRule(slider('chaseMinutes',20));nudge('catVisionM',1);
+  assert.equal(p.data.drag,null);assert.equal(p.data.dirty,false);p.data[flag]=orig;
+ }
+ p.previewRule(slider('chaseMinutes',15));p.onHide();
+ p.commitRule(slider('chaseMinutes',15));
+ assert.equal(p.data.drag,null);assert.equal(p.data.dirty,false);
+});
+
+test('separate vision switches retain all four modes and immediate supply does not submit the draft',async()=>{
+ const {page:p,api}=fixture(settings);
+ const s=lobby([],{supplySetup:{enabled:false}});
+ api.room=async()=>structuredClone(s);
+ const toggle=team=>p.toggleShare({currentTarget:{dataset:{team}}});
+ api.supplySettings=async(_,body)=>{
+  assert.deepEqual(Object.keys(body).sort(),['action','commandId','expectedVersion']);
+  s.supplySetup.enabled=true;s.version++;
+ };
+ await p.load();
+ for(const [team,label] of [['mouse','仅猫共享'],['cat','猫鼠都不共享'],['mouse','仅鼠共享'],['cat','猫鼠都共享']]){
+  toggle(team);assert.equal(p.data.visionShareLabel,label);
+ }
+ assert.equal(p.data.dirty,false);
+ toggle('cat');p.commitRule(slider('chaseMinutes',15));await p.toggleSupplyBtn();
+ assert.equal(p.data.supplyChecked,true);assert.equal(p.data.dirty,true);
+ assert.deepEqual({...p.changes()},{catTeamShare:false,chaseMinutes:15});
 });
