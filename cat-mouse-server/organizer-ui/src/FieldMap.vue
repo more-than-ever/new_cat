@@ -5,8 +5,8 @@ import {nativePlane,viewportTiles,localCoverage} from './native-tiles';
 import type {MapTile} from './native-tiles';
 import type {Geography} from './vector-geography';
 import {team,memberState,qualityNames,time,type Room,type Detail,type Place,type Member,type Capture} from './types';
-import catMarker from './assets/cat-marker.png';
-import mouseMarker from './assets/mouse-marker.png';
+import catMarker from './assets/hud-cat.svg';
+import mouseMarker from './assets/hud-mouse.svg';
 import lobbyMarker from './assets/lobby-marker.png';
 const props=defineProps<{room:Room;selected:string;detail:Detail|null;focusEvent:Capture|null;showTrack?:boolean}>();
 const emit=defineEmits<{pick:[id:string];clear:[]}>();
@@ -61,6 +61,26 @@ watch(()=>[viewKey.value,attempt.value,tiles.value.map(t=>t.id).join(',')].join(
 function constrain(){if(space.value)cam.cy=Math.min((1-space.value.origin.y)*space.value.span,Math.max(-space.value.origin.y*space.value.span,cam.cy));}
 const pins=computed(()=>props.room.members.filter((m):m is Member&{position:NonNullable<Member['position']>}=>!!m.position).map(m=>({m,...proj.value.project(m.position)})).filter(p=>p.x>=-25&&p.y>=-25&&p.x<=size.w+25&&p.y<=size.h+25));
 const scaleBar=computed(()=>{const raw=100/cam.scale,pow=10**Math.floor(Math.log10(raw)),step=[5,2,1].find(v=>v*pow<=raw)||1;return step*pow;});
+// Screen distance matters here: zooming in should restore the full portraits.
+const density=computed(()=>{
+ const near=new Set<string>(),hideNames=new Set<string>();
+ const visible=pins.value;
+ for(let i=0;i<visible.length;i++){
+  const a=visible[i];
+  for(let j=i+1;j<visible.length;j++){
+   const b=visible[j];
+   const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
+   if(dx<94&&dy<64){hideNames.add(a.m.id);hideNames.add(b.m.id);}
+   if(dx<39&&dy<46){
+    near.add(a.m.id);near.add(b.m.id);
+   }
+  }
+ }
+ return {near,hideNames};
+});
+function showName(m:Member){
+ return m.id===props.selected||m.outside||cam.scale>1.4&&pins.value.length<=30&&!density.value.hideNames.has(m.id);
+}
 function snapPins(){
  zooming.value=true;
  if(zoomTimer!==undefined)window.clearTimeout(zoomTimer);
@@ -233,9 +253,9 @@ onUnmounted(()=>{disposed=true;run++;observer?.disconnect();cancelTiles();if(til
    <canvas ref="base" class="map-layer"></canvas>
    <canvas v-if="vectorMode" ref="geography" class="native-tiles map-layer" aria-label="自定义场地地理底图" :data-visible="tiles.length" :data-ready="ready"></canvas>
    <canvas ref="overlay" class="map-layer"></canvas>
-   <button v-for="{m,x,y} in pins" :key="m.id" class="map-pin" :class="[m.team||'lobby',{chosen:m.id===selected,distress:!!m.sos,muted:!m.online||m.status==='captured'||m.status==='left',weak:['poor','stale'].includes(m.quality.level)||m.outside}]" :style="{left:x+'px',top:y+'px'}" :aria-label="m.name+(m.simulated?'，测试模拟':'')+'，'+team(m)+'，'+memberState(m)+'，定位'+qualityNames[m.quality.level]" :aria-pressed="m.id===selected" :data-player="m.id" @dragstart.prevent @click.stop="$event.detail===0&&emit('pick',m.id)">
-     <span class="pin-body"><img class="pin-sprite" :src="m.team==='cat'?catMarker:m.team==='mouse'?mouseMarker:lobbyMarker" alt="" draggable="false" /></span>
-     <span v-if="m.simulated||m.id===selected||m.outside||cam.scale>1.4&&pins.length<=30" class="pin-label"><span v-if="m.id===selected||m.outside||cam.scale>1.4&&pins.length<=30">{{m.name}}</span><span v-if="m.simulated" class="pin-sim" :class="{solo:!(m.id===selected||m.outside||cam.scale>1.4&&pins.length<=30)}">模拟</span></span>
+   <button v-for="{m,x,y} in pins" :key="m.id" class="map-pin" :class="[m.team||'lobby',{compact:density.near.has(m.id),chosen:m.id===selected,distress:!!m.sos,muted:!m.online||m.status==='captured'||m.status==='left',weak:['poor','stale'].includes(m.quality.level)||m.outside}]" :style="{left:x+'px',top:y+'px'}" :aria-label="m.name+(m.simulated?'，测试模拟':'')+'，'+team(m)+'，'+memberState(m)+'，定位'+qualityNames[m.quality.level]" :aria-pressed="m.id===selected" :data-player="m.id" @dragstart.prevent @click.stop="$event.detail===0&&emit('pick',m.id)">
+     <span class="pin-body"><i v-if="m.team" class="pin-tip" aria-hidden="true"></i><img class="pin-sprite" :src="m.team==='cat'?catMarker:m.team==='mouse'?mouseMarker:lobbyMarker" alt="" draggable="false" /></span>
+     <span v-if="m.simulated||showName(m)" class="pin-label"><span v-if="showName(m)">{{m.name}}</span><span v-if="m.simulated" class="pin-sim" :class="{solo:!showName(m)}">模拟</span></span>
    </button>
    <button v-if="native" type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm basemap-toggle" @click.stop="provider=vectorMode?'gaode':'vector'">{{vectorMode?'切换高德底图':'切换矢量底图'}}</button>
    <div class="map-credit">

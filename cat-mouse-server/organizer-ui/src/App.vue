@@ -471,7 +471,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
      <button v-else type="button" class="sdv-btn sdv-btn-green" :disabled="busy||pausing" @click="controlAction('resume',{},'活动已恢复')">恢复活动</button>
      <button v-if="pendingSos.length" class="sos-action" @click="find(pendingSos[0])">求助 {{pendingSos.length}}</button>
     </div>
-    <div v-if="room" class="legend"><strong>全场视野</strong><span><i class="cat"/>猫队</span><span><i class="mouse"/>鼠队</span><span><i class="lobby"/>离线</span></div>
+    <div v-if="room" class="legend"><strong>全场视野</strong><span><img :src="hudCat" alt=""/>猫队</span><span><img :src="hudMouse" alt=""/>鼠队</span><span><i class="lobby"/>离线</span></div>
     <div v-if="room" class="map-nav">
      <button aria-label="查看整个场地" title="查看整个场地" @click="map?.fit()">
       <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>

@@ -316,6 +316,7 @@ button:hover:not(:disabled),a.block:hover{filter:brightness(1.03)}
   display:flex;
   align-items:center;
 }
+.legend img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated}
 .legend span{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--wood-dark)}
 .legend i,.person-row>i{width:10px;height:10px;border-radius:0;border:1px solid #3b1c0a;display:inline-block}
 .cat{--team:#e78929}.mouse{--team:#388a62}.lobby{--team:#858f8a}
@@ -350,6 +351,20 @@ button:hover:not(:disabled),a.block:hover{filter:brightness(1.03)}
 .pin-body{position:relative;width:40px;height:40px;display:grid;place-items:center;background:transparent}
 .pin-sprite{width:38px;height:38px;display:block;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(59,29,11,.36))}
 .chosen .pin-sprite{transform:scale(1.12);filter:drop-shadow(0 0 4px #ffd269) drop-shadow(0 2px 0 rgba(59,29,11,.45))}
+/* Keep the tip at the projected coordinate and a 44px hit area at both sizes. */
+.map-pin.cat,.map-pin.mouse{width:44px;height:44px;transform:translate(-50%,-40px);--tip-color:#ff892e}
+.map-pin.mouse{--tip-color:#43e7b2}
+.map-pin:is(.cat,.mouse) .pin-body{width:44px;height:44px}
+.map-pin:is(.cat,.mouse) .pin-sprite{position:absolute;bottom:8px;width:36px;height:36px;transform-origin:50% 90%}
+.map-pin.compact:is(.cat,.mouse):not(.chosen,.distress,:hover,:focus-visible) .pin-sprite{width:28px;height:28px}
+.pin-tip{position:absolute;bottom:4px;left:14px;width:16px;height:10px;background:#35190f;clip-path:polygon(0 0,100% 0,100% 40%,87.5% 40%,87.5% 60%,75% 60%,75% 80%,62.5% 80%,62.5% 100%,37.5% 100%,37.5% 80%,25% 80%,25% 60%,12.5% 60%,12.5% 40%,0 40%)}
+.pin-tip::before{content:'';position:absolute;inset:2px;background:var(--tip-color);clip-path:inherit}
+.map-pin.muted .pin-tip{--tip-color:#b9a58a}
+.map-pin.distress{z-index:7}
+.map-pin.distress.compact::after{bottom:auto;top:0;left:calc(100% - 5px)}
+.map-pin:is(.cat,.mouse):is(.chosen,:focus-visible) .pin-label{max-width:148px;overflow:hidden;text-overflow:ellipsis}
+.map-pin.distress .pin-tip{--tip-color:#ff4532}
+.map-pin:is(.cat,.mouse):is(.chosen,:focus-visible){z-index:8}
 .small-team{width:46px;height:46px;flex:none;display:grid;place-items:center;background:var(--cream);border:8px solid transparent;border-image-source:var(--sdv-paper-bi);border-image-slice:16 fill;border-image-width:8px;border-image-repeat:round;image-rendering:pixelated;border-radius:0}
 .small-team.cat{background:#ffe5c2}
 .small-team.mouse{background:#dff0cf}
