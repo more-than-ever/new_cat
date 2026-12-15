@@ -81,7 +81,7 @@
 <button wx:if="{{devAvailable}}" class="devLink" bindtap="openDev">界面调试台</button>
 </view>
 <navigator id="homeSafety" class="homeSafetyLink" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>
-<text class="guideSourceCredit" style="margin:0 auto">v2.2.2</text>
+<text class="guideSourceCredit" style="margin:0 auto">v2.2.3</text>
 <view class="homeFenceDock meadowBleed22" aria-hidden="true">
 <image class="sdvMeadowFooter" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
 <view class="homeFenceApron"></view>

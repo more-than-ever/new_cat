@@ -315,14 +315,14 @@ test('3. Boundary matrix: polygon limits, GPS accuracy/distance thresholds, outs
     await loc(late, c.lat, c.lng, 150);
     assert.equal((await service.read(room.roomId,late)).match.myStatus, 'active');
 
-    // Capture distance threshold (>50m fails with LOCATION_REQUIRED, <=50m succeeds)
+    // Capture distance threshold (>50m fails with CAPTURE_DISTANCE, <=50m succeeds)
     const catId = afterHiding.roster.find(p => p.role === 'cat' && p.status === 'active').id;
     const mouseId = afterHiding.roster.find(p => p.role === 'mouse' && p.status === 'active' && p.id !== host).id;
     const proof = await service.token(room.roomId, mouseId);
     now += 2000;
     // Place mouse inside polygon 0.001 deg (~111m) away from cat -> wait: avoid LOCATION_JUMP (20m/s * 2 + 65 = 105m -> step 80m + 80m)
     await loc(mouseId, c.lat + 0.0007, c.lng, 150);
-    await assert.rejects(service.capture(room.roomId, catId, { commandId: crypto.randomUUID(), matchId: started.match.id, token: proof.token }), e => e.code === 'LOCATION_REQUIRED');
+    await assert.rejects(service.capture(room.roomId, catId, { commandId: crypto.randomUUID(), matchId: started.match.id, token: proof.token }), e => e.code === 'CAPTURE_DISTANCE');
 
     // Move cat close enough (<=50m) -> capture succeeds
     await loc(catId, c.lat + 0.0005, c.lng, 150);
@@ -802,7 +802,7 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     assert.ok(saved.trackValid&&saved.canPoster);
     const tap={currentTarget:{dataset:{id:matchId,scope:'self'}}};
     mouseHistory.openPoster(tap);
-    assert.equal(mice[0].client.navigations.at(-1).url,'/room-tools/pages/share/share?matchId='+matchId);
+    assert.equal(mice[0].client.navigations.at(-1).url,'/poster-tools/pages/share/share?matchId='+matchId);
     mouseHistory.openTracks(tap);
     const mouseTrackRoute=new URL(mice[0].client.navigations.at(-1).url,'https://test.invalid');
     assert.equal(mouseTrackRoute.searchParams.get('scope'),'self');

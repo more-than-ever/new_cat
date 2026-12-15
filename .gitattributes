@@ -10,7 +10,13 @@ pages/map/map.* text eol=lf
 pages/room/room.js text eol=lf
 utils/osm-art-model.js text eol=lf
 utils/track-bubble-placement.js text eol=lf
-room-tools/utils/track-bubble-placement.js text eol=lf
+poster-tools/utils/track-bubble-placement.js text eol=lf
+venue-sipailou/assets/** -text
+poster-tools/assets/*.png -text
+cat-mouse-server/v2/organizer/web/map-app/*.js text eol=lf
+cat-mouse-server/v2/organizer/web/map-app/assets/*.js text eol=lf
+cat-mouse-server/v2/organizer/web/map-app/*.css text eol=lf
+cat-mouse-server/v2/organizer/web/map-app/licenses.json text eol=lf
 utils/venue-boundary.js text eol=lf
 cat-mouse-server/shared/venue-boundary.js text eol=lf
 cat-mouse-server/balance/items-v1/supply-*.json text eol=lf

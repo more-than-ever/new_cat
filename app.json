@@ -87,6 +87,16 @@
       ]
     },
     {
+      "name": "poster-tools",
+      "root": "poster-tools",
+      "pages": ["pages/share/share"]
+    },
+    {
+      "name": "venue-sipailou",
+      "root": "venue-sipailou",
+      "pages": ["pages/open/open"]
+    },
+    {
       "name": "venue-xuanwu",
       "root": "venue-xuanwu",
       "pages": [
@@ -95,24 +105,18 @@
     }
   ],
   "preloadRule": {
-    "pages/index/index": {
-      "network": "all",
-      "packages": [
-        "field-editor",
-        "room-tools"
-      ]
-    },
     "pages/room/room": {
-      "network": "all",
+      "network": "wifi",
       "packages": [
         "field-editor",
         "room-tools"
       ]
     },
     "pages/venue/venue": {
-      "network": "all",
+      "network": "wifi",
       "packages": [
-        "venue-maps"
+        "venue-maps",
+        "venue-sipailou"
       ]
     }
   }

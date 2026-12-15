@@ -1,5 +1,5 @@
-const {gcjToWgs}=require('../../utils/osm-art-registration');
-const {usableAccuracy}=require('../../utils/location-policy');
+const {gcjToWgs}=require('./osm-art-registration');
+const {usableAccuracy}=require('./location-policy');
 function segments(points){const result=[];let last=null,part;
  for(const p of points||[]){if(!p||![p.lat,p.lng,p.sampledAt,p.recordedAt].every(Number.isFinite)||Math.abs(p.lat)>=85||Math.abs(p.lng)>180){last=null;continue;}
   if(!last||p.segment!==last.segment||p.phase!==last.phase||p.recordedAt-last.recordedAt>10000||p.recordedAt<=last.recordedAt||p.sampledAt-last.sampledAt>10000||p.sampledAt<=last.sampledAt){part=[];result.push(part);}part.push(p);last=p;
@@ -23,4 +23,5 @@ function file(data,format){
 function usableSegments(points) {
  return segments((points || []).map(p => p && usableAccuracy(p.accuracy) ? p : null));
 }
-module.exports={file,segments,usableSegments};
+const distance=(a,b)=>{const r=Math.PI/180;return Math.hypot((b.lng-a.lng)*r*Math.cos((a.lat+b.lat)*r/2),(b.lat-a.lat)*r)*6371000;};
+module.exports={distance,file,segments,usableSegments};

@@ -22,6 +22,14 @@
       "page": "venue-xuanwu/pages/open/open"
     },
     {
+      "action": "disallow",
+      "page": "venue-sipailou/pages/open/open"
+    },
+    {
+      "action": "disallow",
+      "page": "poster-tools/pages/share/share"
+    },
+    {
       "action": "allow",
       "page": "*"
     }

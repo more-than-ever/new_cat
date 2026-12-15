@@ -1,6 +1,5 @@
-const {segments}=require('./track-export');
+const {segments,distance}=require('../../utils/track-export');
 const {place}=require('./track-bubble-placement'),bubbleAssets=require('./track-bubble-assets');
-const distance=(a,b)=>{const r=Math.PI/180;return Math.hypot((b.lng-a.lng)*r*Math.cos((a.lat+b.lat)*r/2),(b.lat-a.lat)*r)*6371000;};
 const anchors={start:{u:.2926634768740032,v:.8843700159489634},finish:{u:.2926634768740032,v:.8859649122807017}};
 function flagPlacements(flags=[]){
  const together=flags.length===2&&Math.hypot(flags[0].point.x-flags[1].point.x,flags[0].point.y-flags[1].point.y)<30;

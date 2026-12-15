@@ -43,7 +43,7 @@ test('authorized AMap request uses longitude first and caps zoom at 17', async (
   assert.equal(out.provider,'amap');
   assert.equal(out.zoom,18);
   // Two real AMap level-17 images shifted by 121 px west and 142 px north.
-  const {standardProject}=require('../../room-tools/utils/track-poster');
+  const {standardProject}=require('../../poster-tools/utils/track-poster');
   const projected=standardProject({lat:31.883015,lng:118.8274},
     {...out,center:{lat:31.882368,lng:118.828049}});
   assert.ok(Math.abs((projected.u-.5)*800+121)<1);

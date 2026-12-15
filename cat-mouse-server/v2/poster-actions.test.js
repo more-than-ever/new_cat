@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'../..'),plain=x=>JSON.parse(JSON.stringify(x)
 function fixture(){
  let def,viewer='me';const calls=[],removed=[],files=new Set(['/poster.png']),wx={getStorageSync:()=>viewer,getFileSystemManager:()=>({unlinkSync:p=>{removed.push(p);files.delete(p);}})};
  for(const method of ['saveImageToPhotosAlbum','showShareImageMenu','previewImage'])wx[method]=options=>calls.push({method,options});
- vm.runInNewContext(fs.readFileSync(path.join(root,'room-tools/pages/share/share.js'),'utf8'),{Page:p=>def=p,require:n=>n.includes('presentation')?{metrics:()=>({})}:{},wx,Set,Promise,Error});
+ vm.runInNewContext(fs.readFileSync(path.join(root,'poster-tools/pages/share/share.js'),'utf8'),{Page:p=>def=p,require:n=>n.includes('presentation')?{metrics:()=>({})}:{},wx,Set,Promise,Error});
  const page={...def,data:plain(def.data),setData(d){assert.notEqual(this.disposed,true,'no UI writes after unload');Object.assign(this.data,plain(d));}};
  page.onLoad({matchId:'settled-match'});page.viewer='me';page.rawViewer='me';page.active=true;page.files.add('/poster.png');page.data.posterPath='/poster.png';page.load=()=>{page.loads=(page.loads||0)+1;};
  return {page,wx,calls,removed,files,switchIdentity:id=>viewer=id};

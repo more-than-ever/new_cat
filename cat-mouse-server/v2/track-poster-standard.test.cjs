@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const poster=require('../../room-tools/utils/track-poster'),catalog=require('../../utils/venue-catalog');
+const poster=require('../../poster-tools/utils/track-poster'),catalog=require('../../utils/venue-catalog');
 const layer={kind:'standard',path:'sample.png',center:{lat:31.88777433108612,lng:118.81920737398848},zoom:16,width:800,height:800};
 test('the 150 m precision limit is inclusive in both the backend and the poster; rejected fixes split the route',()=>{
- const client=require('../../utils/location-policy'),server=require('./rules'),{usableSegments}=require('../../room-tools/utils/track-export');
+ const client=require('../../utils/location-policy'),server=require('./rules'),{usableSegments}=require('../../utils/track-export');
  assert.equal(client.MAX_ACCURACY_M,server.MAX_ACCURACY_M);
  const points=[50,125,150,150.01,130].map((accuracy,i)=>({...layer.center,accuracy,sampledAt:1000+i*2000,recordedAt:1000+i*2000,segment:0,phase:'CHASING'}));
  assert.deepEqual(usableSegments(points).map(run=>run.map(p=>p.accuracy)),[[50,125,150],[130]]);

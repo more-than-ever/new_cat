@@ -1,5 +1,5 @@
 const areas = require('./street-map-areas');
-const {usableSegments} = require('./track-export');
+const {usableSegments} = require('../../utils/track-export');
 
 const wrap = degrees => ((degrees + 540) % 360) - 180;
 

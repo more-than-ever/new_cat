@@ -1,4 +1,4 @@
-const {usableSegments}=require('./track-export');
+const {usableSegments}=require('../../utils/track-export');
 const highlights=require('./track-highlights');
 const bubbleAssets=require('./track-bubble-assets');
 const anchors=highlights.anchors;
@@ -123,7 +123,7 @@ async function render(canvas,raw,image,layer){
  const data=prepare(raw,image,layer);
  if(!layer.path||typeof layer.path!=='string')throw Error('海报底图未就绪');
  canvas.width=WIDTH;canvas.height=data.provider==='amap'?FRAME_HEIGHT:HEIGHT;
- const load=name=>loadImage(canvas,'/room-tools/assets/'+name);
+ const load=name=>loadImage(canvas,'/poster-tools/assets/'+name);
  const [map,frame,start,finish,bubbles]=await Promise.all([
   loadImage(canvas,layer.path),
   load('track-share-frame.png'),load('start-flag.png'),load('finish-flag.png'),

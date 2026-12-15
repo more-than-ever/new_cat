@@ -29,8 +29,8 @@ test('campus overlays preserve uncertainty, ignore missing data, and fail closed
 });
 test('resource package merges concurrent campus requests and retries after failure',async()=>{
  const module={exports:{}},calls=[];vm.runInNewContext(read('utils/venue-resources.js'),{module,require:()=>catalog,wx:{navigateTo:x=>calls.push(x)},Map,Set,Promise,Error});const resources=module.exports;
- const a=resources.ensure(ids[0]),b=resources.ensure(ids[1]);assert.equal(a,b);assert.equal(calls.length,1);calls[0].fail();await assert.rejects(a,/加载失败/);await Promise.resolve();assert.equal(resources.ready(ids[0]),false);
- const c=resources.ensure(ids[0]);assert.equal(calls.length,2);resources.markLoaded('venue-maps');await c;assert.equal(resources.ready(ids[1]),true);await resources.ensure(ids[1]);assert.equal(calls.length,2);await assert.rejects(resources.ensure('unknown'),/未知/);
+ const a=resources.ensure(ids[0]),b=resources.ensure(ids[0]);assert.equal(a,b);assert.equal(calls.length,1);calls[0].fail();await assert.rejects(a,/加载失败/);await Promise.resolve();assert.equal(resources.ready(ids[0]),false);
+ const c=resources.ensure(ids[0]);assert.equal(calls.length,2);resources.markLoaded('venue-maps');await c;assert.equal(resources.ready(ids[1]),false);const d=resources.ensure(ids[1]);assert.equal(calls.length,3);resources.markLoaded('venue-sipailou');await d;assert.equal(resources.ready(ids[1]),true);await assert.rejects(resources.ensure('unknown'),/未知/);
 });
 test('late package completion cannot restore an older campus image or detached component',async()=>{
  let definition;const jobs=[],writes=[];const resources={ensure:()=>new Promise(resolve=>jobs.push(resolve))};

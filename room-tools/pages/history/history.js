@@ -105,7 +105,7 @@ Page({
     tapHaptic();
     const id=e.currentTarget.dataset.id;
     if(!this.viewer||this.viewer!==wx.getStorageSync('v2UserId')||!this.data.records.some(r=>r.matchId===id&&r.canPoster&&presentation.trackAccess(r).canTrackSelf))return;
-    wx.navigateTo({url:'/room-tools/pages/share/share?matchId='+encodeURIComponent(id)});
+    wx.navigateTo({url:'/poster-tools/pages/share/share?matchId='+encodeURIComponent(id),fail:()=>wx.showToast({title:'海报加载失败，请检查网络后重试',icon:'none'})});
   },
   promptClear(){tapHaptic();this.setData({clearModalOpen:true});},
   closeClear(){this.setData({clearModalOpen:false});},

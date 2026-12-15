@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
-const source=fs.readFileSync(path.resolve(__dirname,'../../room-tools/pages/share/share.js'),'utf8');
+const source=fs.readFileSync(path.resolve(__dirname,'../../poster-tools/pages/share/share.js'),'utf8');
 const next=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(mapId='seu-jiulonghu-v1',mapLayer){
  let def,viewer='me';
@@ -15,7 +15,7 @@ function fixture(mapId='seu-jiulonghu-v1',mapLayer){
  const wx={env:{USER_DATA_PATH:'/tmp'},getStorageSync:key=>key==='v2UserId'?viewer:'',getFileSystemManager:()=>({writeFileSync:(p,b,enc)=>{assert.equal(enc,'base64');stored.add(p);},unlinkSync:p=>{removed.push(p);stored.delete(p);}}),canvasToTempFilePath:({success})=>success({tempFilePath:'/out'+calls.length+'.png'})};
  const catalog={get:id=>id==='native-gcj02-v1'?{id,nativeOnly:true}:id==='seu-jiulonghu-v1'?{id}:null};
  const poster={render:async(c,r,i,o)=>{calls.push(o?.kind||'pixel');return {notice:'ok'};}};
- vm.runInNewContext(source,{Page:x=>def=x,wx,Set,Promise,Error,Date,Number,require:id=>id.includes('/v2')?api:id.includes('presentation')?{metrics:()=>({})}:id.includes('track-export')?require('../../room-tools/utils/track-export'):id.includes('venue-catalog')?catalog:id.includes('venue-resources')?{ensure:async()=>{}}:poster});
+ vm.runInNewContext(source,{Page:x=>def=x,wx,Set,Promise,Error,Date,Number,require:id=>id.includes('/v2')?api:id.includes('presentation')?{metrics:()=>({})}:id.includes('track-export')?require('../../utils/track-export'):id.includes('venue-catalog')?catalog:id.includes('venue-resources')?{ensure:async()=>{}}:poster});
  const p={...def,data:JSON.parse(JSON.stringify(def.data)),setData(o){Object.assign(this.data,o);}};
  p.onLoad({matchId:'m',mapLayer});p.active=true;p.viewer='me';p.canvas=async()=>({});
  return {p,api,raw,calls,stored,removed,setViewer:v=>viewer=v};

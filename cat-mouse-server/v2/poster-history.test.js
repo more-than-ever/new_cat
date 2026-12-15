@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const poster=require('../../room-tools/utils/track-poster');
+const poster=require('../../poster-tools/utils/track-poster');
 const root=path.resolve(__dirname,'../..');
 const id=randomUUID(),viewer=randomUUID(),other=randomUUID(),now=Date.now();
 const fix=(lat,lng,t=now)=>({lat,lng,sampledAt:t,recordedAt:t,accuracy:8,phase:'CHASING',segment:0});
@@ -36,7 +36,7 @@ test('native history links use the actual account and scope, hide expired record
  const old=randomUUID();const f=history([record(),record(other,{viewerId:other}),record(old,{endedAt:now-8*86400000})]);
  assert.equal(f.p.data.records.length,2);assert.ok(f.p.data.records[0].canPoster);assert.equal(f.p.data.records[1].trackValid,false);
  f.p.openTracks(click(id));f.p.openPoster(click(id));f.p.openPoster(click(other));f.p.openPoster(click(old));
- assert.deepEqual(f.urls,['/room-tools/pages/tracks/tracks?matchId='+id+'&scope=self','/room-tools/pages/share/share?matchId='+id]);
+ assert.deepEqual(f.urls,['/room-tools/pages/tracks/tracks?matchId='+id+'&scope=self','/poster-tools/pages/share/share?matchId='+id]);
  f.switchTo('');f.p.openTracks(click(id));f.p.onShow();assert.equal(f.p.data.records.length,0);assert.equal(f.urls.length,2);
 });
 test('legacy unbound records stay hidden until the current user is verified; old labels, role and owner are never inherited',async()=>{

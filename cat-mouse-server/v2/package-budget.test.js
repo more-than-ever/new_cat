@@ -20,9 +20,36 @@ test('different map packages serialize native bootstrap navigation and keep read
  const module={exports:{}},calls=[];vm.runInNewContext(fs.readFileSync(path.join(root,'utils/venue-resources.js'),'utf8'),{module,require:()=>catalog,wx:{navigateTo:o=>calls.push(o)}});const r=module.exports;
  const first=r.ensure('xuanwu-v4'),again=r.ensure('xuanwu-v4'),campus=r.ensure('seu-jiulonghu-v1');assert.equal(first,again);assert.equal(calls.length,1);assert.match(calls[0].url,/^\/venue-xuanwu\//);assert.equal(r.ready('seu-jiulonghu-v1'),false);
  r.markLoaded('unknown');assert.equal(calls.length,1);r.markLoaded('venue-xuanwu');await first;assert.equal(calls.length,2);assert.match(calls[1].url,/^\/venue-maps\//);assert.equal(r.ready('xuanwu-v4'),true);assert.equal(r.ready('seu-jiulonghu-v1'),false);calls[1].fail();await assert.rejects(campus,/加载失败/);
- const retry=r.ensure('seu-sipailou-v1');assert.equal(calls.length,3);r.markLoaded('venue-maps');await retry;assert.equal(r.ready('seu-jiulonghu-v1'),true);assert.equal(r.ready('seu-sipailou-v1'),true);
+ const retry=r.ensure('seu-sipailou-v1');assert.equal(calls.length,3);r.markLoaded('venue-sipailou');await retry;assert.equal(r.ready('seu-jiulonghu-v1'),false);assert.equal(r.ready('seu-sipailou-v1'),true);
 });
 test('bootstrap acknowledges resource availability after returning to its caller',()=>{
  let page,back,ready=0;vm.runInNewContext(fs.readFileSync(path.join(root,'venue-xuanwu/pages/open/open.js'),'utf8'),{Page:p=>page=p,require:()=>({markLoaded:n=>{assert.equal(n,'venue-xuanwu');ready++;}}),wx:{navigateBack:o=>back=o,redirectTo:()=>assert.fail('unexpected redirect')}});
  page.onLoad({resource:'1'});assert.equal(ready,0);back.success();assert.equal(ready,1);
+});
+
+test('cold home no longer downloads venue and poster packages, entry links remain safe',()=>{
+ const config=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));
+ assert.equal(config.preloadRule['pages/index/index'],undefined);
+ for(const r of Object.values(config.preloadRule)){
+   assert.equal(r.network,'wifi');
+   assert.equal(r.packages.includes('poster-tools'),false);
+ }
+ const packages=budget.check(budget.scan(root));
+ assert.ok(packages.rawLocalBytes['poster-tools']>1000000);
+ assert.ok(packages.rawLocalBytes['room-tools']<800000);
+ assert.ok(packages.rawLocalBytes['venue-sipailou']<1200000);
+ for(const p of config.subPackages){
+   for(const route of p.pages)for(const ext of ['.js','.wxml','.json']){
+     assert.ok(fs.existsSync(path.join(root,p.root,route+ext)),p.root+'/'+route+ext);
+   }
+ }
+ let def,request;
+ vm.runInNewContext(fs.readFileSync(path.join(root,'room-tools/pages/share/share.js'),'utf8'),{
+   Page:p=>def=p,wx:{redirectTo:o=>request=o}
+ });
+ const state={...def,setData:update=>Object.assign(state,update)};
+ state.onLoad({matchId:'x&scope=all',scope:'all'});
+ assert.equal(request.url,'/poster-tools/pages/share/share?matchId=x%26scope%3Dall');
+ request.fail();assert.match(state.error,/重试/);
+ state.open();assert.equal(state.error,'');
 });
