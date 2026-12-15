@@ -55,6 +55,20 @@ test('missing, duplicate and out of order patches fail closed; old clients can s
   decode(second);assert.throws(()=>decode(second),/BASELINE/);
   assert.throws(()=>decode(first),/BASELINE/);
 });
+test('a malformed patch cannot erase freshness, overwrite row identity or mutate the baseline', () => {
+  const s = snapshot(), encode = encoder(), decode = decoder();
+  decode(JSON.parse(encode(s)));
+  const next = {...s, serverTime: s.serverTime + 1};
+  const patch = JSON.parse(encode(next));
+  assert.equal(patch.type, 'ROOM_DELTA');
+  assert.throws(() => decode({...patch, unset:['version']}), /BAD_SCOPE/);
+  assert.throws(() => decode({...patch, set:{serverTime:'1234'}}), /BAD_SCOPE/);
+  assert.throws(() => decode({...patch, rows:{roster:[[1,{status:'left'},[]],[1,{},[]]]}}), /BAD_ROW/);
+  assert.throws(() => decode({...patch, rows:{roster:[[0,{id:'user2'},[]]]}}), /BAD_ID/);
+  assert.throws(() => decode({...patch, set:{roster:[]}, rows:{roster:[]}}), /BAD_LIST/);
+  assert.deepEqual(decode(patch), next);
+});
+
 test('socket gap closes the previous stream and triggers HTTP recovery once',()=>{
   const s=snapshot(), encode=encoder();
   let task,recovered=0,count=0,closed=0;
