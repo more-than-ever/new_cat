@@ -14,7 +14,7 @@ window.activityUI = (() => {
     INVALID_PAIR:'配对码已使用、过期或输入有误，请在小程序重新取得。',VERSION_CONFLICT:'活动记录已有更新，请核对最新状态后重新提交。',
     MATCH_CHANGED:'已切换场次，请核对本轮再操作。',MATCH_FINISHED:'本轮已结算。',INVALID_TARGET:'捕鼠目标须大于当前核验数，且不能超过本轮鼠队人数。',
     INVALID_POINTS:'请检查分值及阵营。',INVALID_REASON:'请填写 1 至 120 字的理由。',RULE_UNCHANGED:'规则与当前一致。',
-    NOT_READY:'请等所有席位到齐，并在小程序内刷新定位、完成准备。',LOCATION_REQUIRED:'请等在场成员刷新定位后再恢复。',
+    NOT_READY:'至少两人完成定位准备，参赛房主也需就绪。请在小程序刷新定位。',LOCATION_REQUIRED:'请等在场成员刷新定位后再恢复。',
     INVALID_TEAMS:'请检查猫鼠席位，两队均需有人，总计最多 60 人。',BELOW_ROSTER:'席位数不能少于已入场人数。',
     INVALID_PRESET:'总席位须为 2 至 60。',INVALID_MEMBER:'该成员当前不能担任裁判。',IN_PROGRESS:'当前轮次正在进行。',
     NO_ACTIVE_MATCH:'本轮已结束，请刷新。',COMMAND_CONFLICT:'指令已被使用，请刷新核对。',RESULT_NOT_FOUND:'本轮报告尚未生成。',
@@ -31,6 +31,7 @@ window.activityUI = (() => {
       error.code = result.error; error.status = res.status;
       throw error;
     }
+    options.onHeaders?.(res.headers);
     return result;
   }
   const time = ms => new Date(ms).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});

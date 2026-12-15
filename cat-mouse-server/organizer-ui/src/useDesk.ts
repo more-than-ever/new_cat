@@ -58,7 +58,7 @@ export function useDesk(){
  function accept(state:Room,run:number){
    if(run!==epoch||state.id!==current.value||unmounted)return;
    if(room.value&&room.value.at>state.at)return;
-   if(room.value?.matchId!==state.matchId||room.value?.mapScope!==state.mapScope)pick('');
+   if(room.value?.matchId!==state.matchId||room.value?.mapScope!==state.mapScope||room.value?.tracksVisible!==state.tracksVisible)pick('');
    if(selected.value&&!state.members.some(p=>p.id===selected.value))pick('');
    room.value=state;lastMessage=Date.now();offset=state.at-lastMessage;
    status.value=ws?.readyState===WebSocket.OPEN?'实时':'同步中';
@@ -66,13 +66,16 @@ export function useDesk(){
  }
  async function pullDetail(){
    const p=selected.value,s=room.value,serial=selection,run=epoch;
-   if(!p||!s?.matchId||detailBusy)return;
+   if(!p||!s?.matchId||!s.tracksVisible||detailBusy)return;
    detailBusy=true;detailSince=Date.now();
    try{const after=detail.value?.points.at(-1)?.at||0;
      const value=await api<Detail>(base+'/rooms/'+s.id+'/players/'+p+'?match='+s.matchId+'&after='+after);
-     if(run===epoch&&serial===selection&&room.value?.matchId===value.matchId&&p===value.playerId)
-       detail.value={...value,points:[...(detail.value?.points||[]),...value.points]};
-   }catch(e){if(run===epoch&&serial===selection&&e instanceof ApiError&&[401,403].includes(e.status))void directory();}
+     if(run===epoch&&serial===selection&&room.value?.matchId===value.matchId&&p===value.playerId){
+       const retained=(detail.value?.points||[]).filter(point=>point.at>=value.retainedFrom);
+       detail.value={...value,points:[...retained,...value.points]};
+       if(focusEvent.value&&!value.captures.some(c=>c.seq===focusEvent.value?.seq&&c.position))focusEvent.value=null;
+     }
+   }catch(e){if(run===epoch&&serial===selection&&e instanceof ApiError&&[401,403].includes(e.status)){pick('');void directory();}}
    finally{if(serial===selection)detailBusy=false;}
  }
  async function refresh(run=epoch){

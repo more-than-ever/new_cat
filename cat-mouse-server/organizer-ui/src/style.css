@@ -665,3 +665,30 @@ button:hover:not(:disabled),a.block:hover{filter:brightness(1.03)}
 .summary-team-badge.mouse{background:#d4ebba;color:#24451c;border-color:#2c6122}
 .summary-modal-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:none}
 .summary-modal-actions a{text-decoration:none}
+
+/* Keep safety controls visible while scrolling or inspecting a player. */
+.field-actions{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;padding:8px 10px;border-bottom:2px solid var(--wood);background:#f5dfac;flex:none}
+.field-actions.compact{position:absolute;left:10px;top:12px;z-index:6;display:flex;flex-wrap:wrap;padding:0;background:transparent;border:0}
+.field-actions>button,.inspector-pane .sos-action,.issue-list-link,.extend-grid button{min-height:44px}
+.side-scroll>.ctrl-section,.inspector-pane>.ctrl-section,.inspector-pane>.sos-action{flex:none}
+.hint{font-size:12px;line-height:1.6;margin:0;color:#633911}
+.field-priority .section-head span,.section-head span,.prep-count span{color:#6b441d}
+.prep-count,.issue-list-link{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--wood-dark);font-size:13px}
+.prep-count b{font-size:17px}
+.issue-list-link{border:2px solid #a65e21;background:#ffedc5;padding:6px 8px;text-align:left}
+.issue-list-link b{flex:none}
+.issue-list-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.end-zone{margin-top:5px}
+.end-zone .section-head h3,.end-zone .section-head span{color:#872918}
+.finish-confirm-box.end-confirm{align-items:stretch;flex-direction:column}
+.end-confirm .confirm-pair{justify-content:space-between}
+.end-confirm .confirm-pair button{min-height:40px}
+.room-mode{color:white;background:#2e643c;font-size:12px;border:2px solid #27472a;padding:2px 5px;margin-right:4px;display:inline-block;white-space:nowrap}
+.room-mode.rehearsal{background:#734183;border-color:#4e214e}
+.header-board .room-mode{margin-right:0;flex:none}
+.toast{pointer-events:none}
+@media(max-width:860px){.toast{top:94px;bottom:auto;width:max-content}}
+@media(max-width:1150px){.venue-label,.brand-compact b{display:none}.header-left,.header-board,.header-right{gap:5px}}
+@media(max-width:1000px){.meter-track{display:none}.brand-compact{display:none}.header-right{gap:4px}}
+@media(max-width:650px){.header-board .capture-meter{display:none}.header-board .room-mode{font-size:11px}.field-actions{padding:5px 8px}.field-actions button{font-size:13px}.header-clock{font-size:13px}}
+@media(max-width:400px){.console-header{gap:4px}.header-board .team-pill{display:none}.header-btn .ico,.code-pill .ico,.switch-btn .ico{display:none}.console-header .live-chip{padding:3px}.switch-btn,.code-pill{padding:3px 4px}.header-right{gap:3px}}

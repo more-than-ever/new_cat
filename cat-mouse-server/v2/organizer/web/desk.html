@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="referrer" content="no-referrer"><title>活动工作台 · 猫鼠行动</title>
+  <meta name="referrer" content="no-referrer"><title>活动工作台 · 猫鼠行迹</title>
   <link rel="stylesheet" href="./organizer.css"><script src="./common.js" defer></script><script src="./desk.js" defer></script>
 </head>
 <body>
   <main id="login" class="login">
     <div class="login-card">
-      <div class="brand"><img src="./cat.png" alt="">猫鼠行动</div>
+      <div class="brand"><img src="./cat.png" alt="">猫鼠行迹</div>
       <h1>活动工作台</h1><p>在小程序准备页的「工作台配对码」或对局抽屉「设置 / 场次」中取得配对码。</p>
       <form id="login-form"><label>一次性配对码<input id="pair" required minlength="12" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX"></label><button class="primary">进入工作台</button></form>
       <p id="login-msg" class="notice" role="status"></p><a id="practice" href="../rehearsal/" hidden>打开本机演练房</a>
@@ -17,7 +17,7 @@
   <div id="desk" class="shell" hidden>
     <header class="desk-header">
       <div class="desk-header-left">
-        <div class="brand desk-brand"><img src="./cat.png" alt="">猫鼠行动</div>
+        <div class="brand desk-brand"><img src="./cat.png" alt="">猫鼠行迹</div>
         <a class="sdv-btn sdv-btn-amber desk-back" href="./" data-host>← 返回实时地图</a>
         <nav class="desk-tabs" aria-label="工作台导航">
           <button data-tab="overview" aria-current="page">活动概览</button>
@@ -31,7 +31,7 @@
       </div>
     </header>
     <main class="workspace">
-      <header class="topline"><div><span class="muted">活动房间</span> <b id="room-code" class="digits"></b></div><span id="sync" role="status" class="sync">连接中</span></header>
+      <header class="topline"><div><span class="muted">活动房间</span> <b id="room-code" class="digits"></b> <b id="attendance" class="practice-mark"></b></div><span id="sync" role="status" class="sync">连接中</span></header>
       <div class="heading"><h1 id="page-title">主持人控制台</h1><button id="go-screen" data-host>投屏管理 ↗</button></div>
       <div id="feedback" class="notice banner" role="status" hidden></div>
       <section id="overview">
@@ -41,11 +41,11 @@
         </div>
         <div id="controls" data-host class="actions controls">
           <button id="start" data-control="start" class="primary">开始活动</button><button id="pause" data-control="pause">暂停活动</button>
-          <button id="resume" data-control="resume" class="primary">恢复活动</button><button id="cancel" data-control="cancel" class="danger">取消本轮</button>
-          <button id="add-simulated" hidden>添加模拟玩家</button>
+          <button id="resume" data-control="resume" class="primary">恢复活动</button>
+          <a id="pending-help" class="button danger" hidden href="./"></a>
         </div>
         <div class="metrics">
-          <article><span>就绪 / 席位</span><strong id="ready" class="digits"></strong></article>
+          <article><span id="ready-label">可开局人数 / 席位</span><strong id="ready" class="digits"></strong></article>
           <article><span>已核验 / 捕鼠目标</span><strong id="progress" class="digits"></strong></article>
           <article><span>每次有效抓捕</span><strong id="multiplier" class="digits"></strong></article>
         </div>
@@ -63,7 +63,13 @@
           <label>猫队席位<input name="cats" type="number" required min="1" max="59"></label>
           <label>鼠队席位<input name="mice" type="number" required min="1" max="59"></label>
           <label>捕鼠目标<input name="target" type="number" required min="1" max="59"></label><button>保存配置</button>
-        </form></section>
+        </form>
+        <p>模拟成员占用席位并参与目标和计分。加入后，本场按演练统计。</p>
+        <button id="add-simulated" hidden>添加模拟玩家</button></section>
+        <section id="end-control" class="card" data-host hidden><h2>结束本场</h2>
+          <p>取消后无法恢复，不计胜负。需要保留胜负时，请在实时地图中选择结算。</p>
+          <button id="cancel" data-control="cancel" class="danger">取消本场 · 不计胜负</button>
+        </section>
       </section>
       <section id="judge" hidden>
         <div id="judge-summary" class="strip"></div>

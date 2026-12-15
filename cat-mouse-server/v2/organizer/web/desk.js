@@ -27,18 +27,15 @@
   function renderClock(){
     if(!state)return;
     const b=state.board;
-    text('clock-label',b.phase==='LOBBY'?'已入场 / 席位':'阶段剩余');
-    text('clock',b.phase==='LOBBY'?b.joined+' / '+b.capacity:live(b.phase)?countdown(b,received,connected):'—');
+    text('clock-label',b.phase==='LOBBY'?'可开局人数 / 席位':'阶段剩余');
+    text('clock',b.phase==='LOBBY'?b.ready+' / '+b.capacity:live(b.phase)?countdown(b,received,connected):'—');
   }
   function writeEnabled(){
     if(!state)return;
     const b=state.board,locked=!connected||busy||!!retry;
     document.querySelectorAll('#desk button[data-control], #roster button, #officials button, #team-form button, #issue, #revoke').forEach(btn=>btn.disabled=locked);
-    $('start').disabled=locked||b.ready!==b.capacity||b.joined!==b.capacity||state.roster.some(p=>!p.isReferee&&!p.fresh);
+    $('start').disabled=locked||b.ready<2||state.hostMustReady;
     $('add-simulated').disabled=locked;
-    const hasFreshCat=state.roster.some(p=>!p.isReferee&&p.team==='cat'&&p.status==='active'&&p.fresh);
-    const hasFreshMouse=state.roster.some(p=>!p.isReferee&&p.team==='mouse'&&p.status==='active'&&p.fresh);
-    $('resume').disabled=locked||!(hasFreshCat&&hasFreshMouse);
     for(const id of ['ruling-form','rule-form'])for(const c of $(id).elements)c.disabled=locked||!live(b.phase);
     const ruleHint=$('rule-hint');
     if(ruleHint)ruleHint.textContent=live(b.phase)?'新规则从下一次核验起生效，已入账的积分保留。':'当前未在进行中，请在开局后或下一轮准备阶段修改。';
@@ -55,7 +52,8 @@
     $('roster').replaceChildren(...state.roster.map(p=>{
       const row=element('div'),info=element('div');row.className='roster-item';
       const teamLabel=p.isReferee?'':p.team==='cat'?'猫队':p.team==='mouse'?'鼠队':'';
-      info.append(element('strong',p.name),element('small',[p.simulated?'测试模拟':'',teamLabel,roles[p.role],live(state.board.phase)?statuses[p.status]:(p.ready?'已就绪':'未准备'),p.fresh?'定位有效':'等待定位'].filter(Boolean).join(' · ')));
+      const condition=p.isReferee?'不占席位':live(state.board.phase)?[statuses[p.status],p.fresh?'定位有效':'等待定位'].filter(Boolean).join(' · '):p.startReady?'可开局':p.ready?'已准备，需刷新定位':'未准备';
+      info.append(element('strong',p.name),element('small',[p.simulated?'测试模拟':'',teamLabel,roles[p.role],condition].filter(Boolean).join(' · ')));
       row.append(info);
       if(state.role==='host'){
         if(!live(state.board.phase)&&!p.isReferee){
@@ -64,7 +62,7 @@
           swap.onclick=()=>submit(job('lobby-swap','POST',{playerId:p.id,targetRole,expectedVersion:state.version},'已调整为'+(targetRole==='cat'?'猫队':'鼠队')));
           row.append(swap);
         }
-        if(p.role!=='host'&&(!live(state.board.phase)||p.status!=='left')){
+        if(p.role!=='host'&&!p.simulated&&(!live(state.board.phase)||p.status!=='left')){
           row.append(appoint(p,p.role!=='referee',p.role==='referee'?'撤销裁判':'设为裁判'));
         }
       } return row;
@@ -91,14 +89,23 @@
     $('login').hidden=true;$('desk').hidden=false;
     document.querySelectorAll('[data-host]').forEach(e=>e.hidden=!host);
     text('role',roles[state.role]);text('room-code',state.code);
+    const attendance=state.attendance;
+    text('attendance',attendance.mode==='rehearsal'?'演练 · 真人 '+attendance.human+' · 模拟 '+attendance.simulated:'正式 · 真人 '+attendance.human);
+    $('attendance').classList.toggle('official',attendance.mode==='official');
+    const help=state.pendingHelp||0;
+    $('pending-help').hidden=!host||!help;
+    $('pending-help').href='./?room='+encodeURIComponent(state.roomId);
+    text('pending-help','处理求助 · '+help+' 人');
     const ended=['FINISHED','CANCELLED'].includes(b.phase);
     text('phase',ended?phases[b.phase]:(outcomes[b.outcome]||phases[b.phase]));
-    text('phase-hint',b.phase==='LOBBY'?'成员到齐并完成定位准备后可开局。':b.phase==='PAUSED'?(reasons[state.pauseReason]||'等待主持人恢复活动。'):
+    text('phase-hint',b.phase==='LOBBY'?(state.hostMustReady?'参赛房主需先在手机完成定位准备。':'至少两人定位就绪即可开局，已入房未就绪成员可稍后补入。'):b.phase==='PAUSED'?(reasons[state.pauseReason]||'等待主持人恢复活动。'):
       running?'本轮按第 '+b.revision+' 版规则计分。':(outcomes[b.outcome]?outcomes[b.outcome]+'，':'')+'已结算，可在赛后复盘中查看记录。');
     text('sync','已同步 '+time(b.serverTime));$('sync').classList.remove('stale');
-    text('ready',b.ready+' / '+b.capacity);text('progress',b.captured+' / '+b.target);text('multiplier',b.capturePoints+' 分');
+    text('ready-label',ended?'下轮可开局 / 席位':'已入场 / 席位');
+    text('ready',(ended?b.ready:b.joined)+' / '+b.capacity);text('progress',b.captured+' / '+b.target);text('multiplier',b.capturePoints+' 分');
     text('cat-score',b.score.cat);text('mouse-score',b.score.mouse);renderClock();
-    $('start').hidden=running;$('start').textContent=b.phase==='LOBBY'?'开始活动':'开始下一轮';
+    $('start').hidden=running;$('start').textContent=b.ready<b.capacity?'提前开始 · '+b.ready+' 人就绪':b.phase==='LOBBY'?'开始活动':'开始下一轮';
+    $('end-control').hidden=!host||!running;
     $('add-simulated').hidden=!host||running||!state.roomId;
     let pendingAdd;try{pendingAdd=sessionStorage.getItem('organizer.addPlayer.'+state.roomId);}catch{}
     text('add-simulated',pendingAdd?'重试添加模拟玩家':'添加模拟玩家');
@@ -177,7 +184,7 @@
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>selectTab(btn.dataset.tab));
   $('go-screen').onclick=()=>{selectTab('overview');$('screen-card').scrollIntoView({block:'center'});$('issue').focus();};
   document.querySelectorAll('[data-control]').forEach(btn=>btn.onclick=()=>{
-    if(btn.dataset.control==='cancel'&&!confirm('取消当前轮次并生成取消报告？'))return;
+    if(btn.dataset.control==='cancel'&&!confirm('确认取消本场？取消后不计胜负，无法恢复。'))return;
     submit(job('control/'+btn.dataset.control,'POST',{...stamp(),phase:state.board.phase,commandId:commandId()},'阶段已更新'));
   });
   $('team-form').onsubmit=e=>{
@@ -204,7 +211,7 @@
       const rows=await api('history');
       if(run!==reportRun||owner!==epoch)return;
       const previous=$('round').value;
-      $('round').replaceChildren(...rows.map(r=>{const o=element('option',date(r.endedAt)+' · '+(outcomes[r.outcome]||'已结束')+' · '+r.matchId.slice(0,6));o.value=r.matchId;return o;}));
+      $('round').replaceChildren(...rows.map(r=>{const o=element('option',(r.mode==='rehearsal'?'演练':'正式')+' · '+date(r.endedAt)+' · '+(outcomes[r.outcome]||'已结束')+' · '+r.matchId.slice(0,6));o.value=r.matchId;return o;}));
       if(previous&&rows.some(r=>r.matchId===previous))$('round').value=previous;
       if(!rows.length){showReport(null);text('report-status','暂无已结算场次。结束或取消本轮后可查看报告。');return;}
       await loadReport();
@@ -222,7 +229,7 @@
   function showReport(data){
     report=data;$('report-content').hidden=!data;$('download').disabled=!data;$('print').disabled=!data;
     if(!data)return;
-    text('report-status','本轮共 '+data.timeline.length+' 条事件');text('report-title',outcomes[data.outcome]||'本轮已结算');
+    text('report-status','本轮共 '+data.timeline.length+' 条事件');text('report-title',(data.attendance.mode==='rehearsal'?'演练场':'正式场')+' · '+(outcomes[data.outcome]||'本轮已结算'));
     text('report-dates',date(data.startedAt)+' 至 '+date(data.endedAt)+' · '+(reasons[data.reason]||'结算完成'));
     const metrics=[['猫队 / 鼠队积分',data.score.cat+' / '+data.score.mouse],['抓捕 / 目标',data.captured+' / '+data.target],['有效活动时长',data.activeMs==null?'—':clock(data.activeMs)],['抓捕所得',data.capturePoints+' 分'],['裁判调整（猫 / 鼠）',signed(data.adjustments.cat)+' / '+signed(data.adjustments.mouse)],['暂停 / 补入',data.pauses+' 次 / '+data.lateJoins+' 人']];
     $('report-metrics').replaceChildren(...metrics.map(([k,v])=>{const a=element('article');a.append(element('span',k),element('strong',v));return a;}));
@@ -232,7 +239,7 @@
   }
   $('round').onchange=loadReport;$('print').onclick=()=>window.print();$('download').onclick=()=>{
     if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
-    const a=element('a');a.href=url;a.download='猫鼠行动-复盘-'+report.matchId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const a=element('a');a.href=url;a.download='猫鼠行迹-复盘-'+report.matchId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   api('entry').then(v=>{$('practice').hidden=!v.rehearsal;}).catch(()=>{});
   setInterval(renderClock,250);poll();

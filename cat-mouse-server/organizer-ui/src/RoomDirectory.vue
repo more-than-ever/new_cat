@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import {computed,onMounted,ref} from 'vue';
-import {api,phases,type RoomChoice} from './types';
+import {api,phases,type RoomChoice,type Mode,type Attendance} from './types';
 import {reason} from './useDesk';
 const props=defineProps<{rooms:RoomChoice[];feedback:string}>();
 const emit=defineEmits<{choose:[id:string];refresh:[];logout:[]}>();
-type Round={roomId:string;matchId:string;endedAt:number;outcome:string;name:string|null;code:string|null;venueName:string};
-type Report={outcome:string;score:{cat:number;mouse:number};currentCaptured:number;target:number;activeMs:number|null;participants:{playerId:string;name:string;team:string;points:number}[]};
+type Round={roomId:string;matchId:string;endedAt:number;outcome:string;name:string|null;code:string|null;venueName:string;mode:Mode};
+type Report={outcome:string;score:{cat:number;mouse:number};currentCaptured:number;target:number;activeMs:number|null;attendance:Attendance;participants:{playerId:string;name:string;team:string;points:number;simulated:boolean}[]};
+const mode=ref<Mode|''>('');
+const totals=ref<Record<Mode,number>|null>(null);
+const label=(value:Mode)=>value==='rehearsal'?'演练':'正式';
+const practiceCount=computed(()=>props.rooms.filter(r=>r.mode==='rehearsal').length);
 const rounds=ref<Round[]>([]),more=ref(false),busy=ref(false),error=ref(''),query=ref('');
 const retryAppend=ref(false);
 const selected=ref<Round|null>(null),report=ref<Report|null>(null),reportError=ref('');
@@ -17,7 +21,11 @@ async function history(append=false){
  busy.value=true;error.value='';retryAppend.value=append;
  try{
   const last=append?rounds.value.at(-1):null;
-  const page=await api<{matches:Round[];more:boolean}>('organizer/workspace/archive'+(last?'?before='+last.endedAt+'&match='+last.matchId:''));
+  const params=new URLSearchParams();
+  if(mode.value)params.set('mode',mode.value);
+  if(last){params.set('before',String(last.endedAt));params.set('match',last.matchId);}
+  const page=await api<{matches:Round[];more:boolean;totals?:Record<Mode,number>}>('organizer/workspace/archive?'+params);
+  if(page.totals)totals.value=page.totals;
   rounds.value=append?[...rounds.value,...page.matches]:page.matches;more.value=page.more;
  }catch(e){error.value=reason(e);}finally{busy.value=false;}
 }
@@ -29,12 +37,16 @@ async function open(r:Round){
  catch(e){if(run===revision)reportError.value=reason(e);}
 }
 function refresh(){emit('refresh');void history();}
+function filterArchive(next:Mode|''){
+ if(busy.value||mode.value===next)return;
+ mode.value=next;rounds.value=[];more.value=false;void history();
+}
 onMounted(()=>void history());
 </script>
 <template>
  <main class="directory">
   <section class="directory-paper sdv-card">
-   <header><div><small>猫鼠行动 · 中控台</small><h1>{{selected?'场次复盘':'选择房间'}}</h1></div>
+   <header><div><small>猫鼠行迹 · 中控台</small><h1>{{selected?'场次复盘':'选择房间'}}</h1></div>
     <div class="dir-head-actions">
      <button v-if="!selected" :disabled="busy" @click="refresh">刷新列表</button>
      <button v-if="selected" @click="back">返回房间列表</button>
@@ -43,15 +55,20 @@ onMounted(()=>void history());
    </header>
    <p v-if="feedback" role="status">{{feedback}}</p>
    <template v-if="!selected">
-    <div class="section-title"><h2>当前房间 · {{rooms.length}}</h2></div>
+    <div class="section-title"><h2>当前房间</h2><span>正式 {{rooms.length-practiceCount}} · 演练 {{practiceCount}}</span></div>
     <input v-if="rooms.length" v-model="query" aria-label="搜索当前房间" placeholder="搜索活动名、场地或房间码">
     <button v-for="r in listed" :key="r.id" class="directory-row active-room" @click="emit('choose',r.id)">
-     <span><b>{{r.name||r.venueName}}</b><small>{{r.code}} · {{r.joined}} 人 · {{phases[r.phase]}}</small></span><strong>进入 →</strong>
+     <span><b class="room-mode" :class="r.mode">{{label(r.mode)}}</b><b>{{r.name||r.venueName}}</b><small>{{r.code}} · {{r.joined}} 人 · {{phases[r.phase]}}</small></span><strong>进入 →</strong>
     </button>
     <p v-if="!listed.length">{{rooms.length?'没有匹配的房间。':'暂无当前房间。小程序创建房间后，可在这里刷新查看。'}}</p>
     <h2>往期场次</h2>
+    <div class="archive-modes" role="group" aria-label="按活动类型筛选归档">
+     <button :aria-pressed="mode===''" :disabled="busy" @click="filterArchive('')">全部</button>
+     <button :aria-pressed="mode==='official'" :disabled="busy" @click="filterArchive('official')">正式 {{totals?.official??'—'}}</button>
+     <button :aria-pressed="mode==='rehearsal'" :disabled="busy" @click="filterArchive('rehearsal')">演练 {{totals?.rehearsal??'—'}}</button>
+    </div>
     <button v-for="r in rounds" :key="r.matchId" class="directory-row archived-round" @click="open(r)">
-     <span><b>{{r.name||r.venueName}}</b><small>{{r.code?('房间 '+r.code):'已归档场次'}} · {{when(r.endedAt)}}</small></span><strong>{{outcome(r.outcome)}} ›</strong>
+     <span><b class="room-mode" :class="r.mode">{{label(r.mode)}}</b><b>{{r.name||r.venueName}}</b><small>{{r.code?('房间 '+r.code):'已归档场次'}} · {{when(r.endedAt)}}</small></span><strong>{{outcome(r.outcome)}} ›</strong>
     </button>
     <p v-if="error" role="alert">往期场次加载失败。{{error}} <button @click="history(retryAppend)">重试</button></p>
     <p v-if="busy" role="status">正在读取往期场次…</p>
@@ -59,13 +76,13 @@ onMounted(()=>void history());
     <button v-if="more&&!error" :disabled="busy" @click="history(true)">查看更早场次</button>
    </template>
    <template v-else>
-    <h2>{{selected.name||selected.venueName}}</h2><p>{{when(selected.endedAt)}} · {{outcome(selected.outcome)}}</p>
+    <h2><b class="room-mode" :class="selected.mode">{{label(selected.mode)}}</b>{{selected.name||selected.venueName}}</h2><p>{{when(selected.endedAt)}} · {{outcome(selected.outcome)}}</p>
     <p v-if="reportError" role="alert">{{reportError}} <button @click="open(selected)">重试复盘</button></p>
     <p v-else-if="!report">正在读取战报…</p>
     <template v-else><div class="report-score">猫队 {{report.score.cat}} 分 · 鼠队 {{report.score.mouse}} 分</div>
      <p>捕获 {{report.currentCaptured}} / {{report.target}}<span v-if="report.activeMs!==null"> · 有效时长 {{Math.floor(report.activeMs/60000)}} 分 {{Math.floor(report.activeMs/1000)%60}} 秒</span></p>
-     <h2>参与成员 · {{report.participants.length}}</h2>
-     <div v-for="p in report.participants" :key="p.playerId" class="directory-row"><span>{{p.name}}</span><span>{{p.team==='cat'?'猫队':'鼠队'}} · {{p.points}} 分</span></div>
+     <h2>参与成员 · 真人 {{report.attendance.human}} · 模拟 {{report.attendance.simulated}}</h2>
+     <div v-for="p in report.participants" :key="p.playerId" class="directory-row"><span>{{p.name}}<b v-if="p.simulated" class="room-mode rehearsal">模拟</b></span><span>{{p.team==='cat'?'猫队':'鼠队'}} · {{p.points}} 分</span></div>
     </template>
    </template>
   </section>
@@ -83,4 +100,7 @@ h1{margin:3px 0;font-size:clamp(23px,4vw,32px)}h2{font-size:18px;margin:20px 0 1
 .directory-row small{display:block;font-size:12px;line-height:1.5;margin-top:4px}
 .directory-row strong{white-space:nowrap;color:var(--green-dark);font-size:13px}
 .report-score{padding:12px;background:#e2edbf;font-weight:700}
+.archive-modes{display:flex;gap:6px;flex-wrap:wrap}
+.archive-modes button[aria-pressed=true]{background:var(--green-dark);color:white}
+.section-title>span{font-size:13px}
 </style>

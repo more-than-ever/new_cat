@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,reactive,ref,watch} from 'vue';
+import {computed,nextTick,reactive,ref,watch} from 'vue';
 import FieldMap from './FieldMap.vue';
 import RoomDirectory from './RoomDirectory.vue';
 import {useDesk,reason} from './useDesk';
@@ -122,7 +122,7 @@ const capturePct=computed(()=>{
 const readyFreshCount=computed(()=>{
   const s=room.value;if(!s)return 0;
   if(Number.isInteger(s.board.readyFresh))return s.board.readyFresh!;
-  return s.members.filter(m=>m.ready&&!m.outside&&!!m.position&&m.quality.at!==null&&serverClock.value-m.quality.at<=30000).length;
+  return s.members.filter(m=>m.lobbyFresh===true).length;
 });
 const hostMustReady=computed(()=>!!room.value?.board.hostMustReady);
 const canStartMatch=computed(()=>readyFreshCount.value>=2&&!hostMustReady.value);
@@ -134,7 +134,20 @@ const startBtnLabel=computed(()=>{
   return '开始活动';
 });
 const canScore=computed(()=>active.value&&status.value!=='重连中'&&!!person.value?.team);
-const shown=computed(()=>(room.value?.members||[]).filter(p=>p.name.toLowerCase().includes(query.value.toLowerCase())&&(filter.value==='all'||filter.value==='issue'&&(p.quality.level!=='good'||!p.online||p.outside)||filter.value===p.team)));
+const paused=computed(()=>room.value?.board.phase==='PAUSED');
+const canAdjustTime=computed(()=>room.value?.board.phase==='CHASING'||(paused.value&&room.value?.resumePhase==='CHASING'));
+const showTime=ref(false);
+function attention(p:Member){
+  if(p.sos)return '请求帮助';
+  if(active.value&&['left','captured'].includes(p.status))return '';
+  if(p.outside)return '已出界';
+  if(!active.value)return p.lobbyFresh?'':p.ready?'请刷新定位':'未准备';
+  if(!p.online)return '连接中断';
+  if(p.status==='joining')return '等待入场';
+  return p.quality.level==='good'?'':qualityNames[p.quality.level];
+}
+const issues=computed(()=>(room.value?.members||[]).filter(p=>attention(p)).sort((a,b)=>Number(!!b.sos)-Number(!!a.sos)));
+const shown=computed(()=>(filter.value==='issue'?issues.value:room.value?.members||[]).filter(p=>p.name.toLowerCase().includes(query.value.toLowerCase())&&(filter.value==='all'||filter.value==='issue'||filter.value===p.team)));
 const filteredRooms=computed(()=>{
   const q=roomQuery.value.replace(/\s+/g,'').toLowerCase();
   return q?rooms.value.filter(r=>(r.code+' '+(r.name||'')+' '+r.venueName+' '+(phases[r.phase]||'')).replace(/\s+/g,'').toLowerCase().includes(q)):rooms.value;
@@ -150,9 +163,10 @@ const clock=computed(()=>{
 const seconds=computed(()=>Math.max(0,Math.ceil(((detail.value?.item?.expiresAt||0)-serverClock.value)/1000)));
 const qualityLevel=computed(()=>{const q=person.value?.quality;return q?.at&&serverClock.value-q.at>5000?'stale':q?.level||'missing';});
 const bars=computed(()=>({good:3,fair:2,poor:1,stale:0,missing:0})[qualityLevel.value]);
-const pendingSos=computed(()=>room.value?.members.filter(p=>p.sos)||[]);
+const pendingSos=computed(()=>issues.value.filter(p=>p.sos).sort((a,b)=>a.sos!.at-b.sos!.at));
+function reviewIssues(){query.value='';filter.value=issues.value.length?'issue':'all';selectTab('people');}
 
-function dismiss(){switcherOpen.value=false;pick('');scoreDelta.value=0;}
+function dismiss(){closeConfirmations();switcherOpen.value=false;pick('');scoreDelta.value=0;}
 function selectPlayer(id:string){switcherOpen.value=false;sidebarOpen.value=true;pick(id);scoreDelta.value=0;note.value='';}
 function selectTab(next:'controls'|'people'|'events'){
   switcherOpen.value=false;
@@ -215,14 +229,27 @@ const PRESET_BROADCAST_TEXTS={
   safety_boundary:'裁判通知：请注意安全与活动边界，切勿越界'
 } as const;
 watch(selected,()=>{showTrack.value=false;pendingJudge.value=null;judgeNote.value='';});
-watch([current,tab,()=>room.value?.matchId],()=>{confirmFinalTwo.value=false;confirmFinish.value=false;confirmCancel.value=false;confirmPauseHold.value=false;confirmLogout.value=false;pendingJudge.value=null;judgeNote.value='';});
+function closeConfirmations(){
+  showTime.value=false;confirmFinalTwo.value=false;confirmFinish.value=false;
+  confirmCancel.value=false;confirmPauseHold.value=false;
+}
+watch([current,tab,selected,()=>room.value?.matchId,()=>room.value?.board.phase],()=>{
+  closeConfirmations();confirmLogout.value=false;pendingJudge.value=null;judgeNote.value='';
+});
+watch(()=>room.value?.seq,()=>{confirmFinish.value=false;confirmCancel.value=false;});
+watch([confirmFinish,confirmCancel],async ([finish,cancel])=>{
+  if(!finish&&!cancel)return;
+  await nextTick();
+  document.querySelector('.end-confirm')?.scrollIntoView({block:'nearest'});
+});
 const showSummaryModal=computed(()=>!!room.value?.matchId&&room.value.board.phase==='FINISHED'&&dismissedSummaryId.value!==room.value.matchId);
 const summaryOutcome=computed(()=>{
   const b=room.value?.board;if(!b)return '';
   if(b.outcome==='cat_win'||b.outcome==='mouse_win')return b.outcome;
   return b.captured>=b.target?'cat_win':'mouse_win';
 });
-const summaryMembers=computed(()=>[...(room.value?.members||[])].sort((a,b)=>(b.score-a.score)||((a.team==='cat'?0:1)-(b.team==='cat'?0:1))||a.name.localeCompare(b.name)));
+// Someone added to the next lobby must never appear in the completed round.
+const summaryMembers=computed(()=>(room.value?.members||[]).filter(m=>m.status!=='lobby').sort((a,b)=>(b.score-a.score)||((a.team==='cat'?0:1)-(b.team==='cat'?0:1))||a.name.localeCompare(b.name)));
 function dismissSummary(prepareNext=false){
   dismissedSummaryId.value=room.value?.matchId||null;
   if(prepareNext){pick('');scoreDelta.value=0;tab.value='controls';sidebarOpen.value=true;}
@@ -287,13 +314,27 @@ async function controlAction(endpoint:string,body:Record<string,unknown>,okText:
   }catch(e){if(current.value===run)feedback.value=reason(e);}
   finally{if(op===busyOp)busy.value=false;}
 }
+const pausing=ref(false);
+watch(current,()=>{pausing.value=false;});
+async function pauseNow(){
+  const s=room.value,visit=roomVisit;
+  if(!s?.matchId||!active.value||paused.value||pausing.value)return;
+  // An unrelated broadcast or member operation must not queue an urgent pause.
+  pausing.value=true;closeConfirmations();
+  try{
+    await api('organizer/workspace/rooms/'+s.id+'/pause','POST',{matchId:s.matchId,phase:s.board.phase,expectedSeq:s.seq,reason:'referee',commandId:crypto.randomUUID()});
+    if(visit===roomVisit){feedback.value='已暂停全场，处理完毕后可恢复';await refresh();}
+  }catch(error){if(visit===roomVisit){feedback.value=reason(error);await refresh();}}
+  finally{if(visit===roomVisit)pausing.value=false;}
+}
 function extendTime(minutes:number){
-  const s=room.value;if(!s?.matchId)return;
+  const s=room.value;if(!s?.matchId||!canAdjustTime.value||busy.value)return;
+  showTime.value=false;
   const label=minutes>0?'追逐已加时 '+minutes+' 分钟':'追逐已缩短 '+Math.abs(minutes)+' 分钟';
   void controlAction('extend',{matchId:s.matchId,minutes,commandId:crypto.randomUUID()},label);
 }
 function finishNow(){
-  const s=room.value;if(!s?.matchId||busy.value)return;
+  const s=room.value;if(!s?.matchId||busy.value||!confirmFinish.value||!active.value)return;
   confirmFinish.value=false;
   void controlAction('finish',{matchId:s.matchId,commandId:crypto.randomUUID()},'本局已提前结束并结算');
 }
@@ -345,7 +386,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
 <template>
  <main v-if="!signed" class="landing">
   <section class="entry sdv-card">
-   <div class="wordmark"><span class="brand-symbol"><i/><i/></span><span>猫鼠行动 · 中控台</span></div>
+   <div class="wordmark"><span class="brand-symbol"><i/><i/></span><span>猫鼠行迹 · 中控台</span></div>
    <h1>{{directEntry?'演练主持地图':usingPassword?'运营工作台':'输入房间配对码'}}</h1>
    <p v-if="loading" role="status">{{directEntry?'正在进入演练地图…':'正在连接中控台…'}}</p>
    <template v-else-if="entryError"><p role="alert">{{entryError}}</p><button class="primary" @click="directory">重试连接</button></template>
@@ -368,7 +409,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
  <main v-else class="workspace" @keydown.esc="dismiss">
   <header class="console-header">
    <div class="header-left">
-    <div class="brand-compact"><span class="brand-symbol"><i/><i/></span><b>猫鼠行动</b></div>
+    <div class="brand-compact"><span class="brand-symbol"><i/><i/></span><b>猫鼠行迹</b></div>
     <button v-if="room" class="code-pill" title="点击复制房间码" @click="copyCode">
      <span><span class="hide-narrow">房 </span>{{room.code}}</span>
      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -382,8 +423,9 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
    </div>
 
    <div v-if="room" class="header-board">
+    <b v-if="room.attendance.mode==='rehearsal'" class="room-mode rehearsal">演练 · 模拟 {{room.attendance.simulated}}</b>
     <span class="phase-tag" :class="{ended:ended,active:active}">{{phases[room.board.phase]}}</span>
-    <strong class="header-clock">{{clock}}</strong>
+    <strong class="header-clock">{{active?clock:readyFreshCount+'/'+room.board.capacity+' 可开局'}}</strong>
     <div class="capture-meter" :title="'已抓 '+room.board.captured+' / 目标 '+room.board.target">
      <span class="meter-text">已抓 <b>{{room.board.captured}}</b>/{{room.board.target}}</span>
      <div class="meter-track"><i :style="{width:capturePct+'%'}"/></div>
@@ -416,7 +458,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
     </div>
 
     <div v-if="room?.board.phase==='LOBBY'&&!selected&&!sidebarOpen" class="lobby-actions sdv-card">
-     <span>{{room.board.ready}} / {{room.board.capacity}} 人已准备</span>
+     <span>{{readyFreshCount}} / {{room.board.capacity}} 人可开局</span>
      <button type="button" class="add-player" :disabled="addingIn.has(current)" @click="$event.detail < 2 && addPlayers(1)">{{addingIn.has(current)?'添加中…':retryAdd?'重试添加模拟玩家':'添加模拟玩家'}}</button>
     </div>
     <div v-if="ended && room" class="ended-banner" role="status">
@@ -424,7 +466,11 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
      <button class="primary" @click="roomList">返回房间列表</button>
     </div>
 
-    <button v-if="pendingSos.length&&!person" class="sos-alert" @click="find(pendingSos[0])">SOS · {{pendingSos[0].name}} 请求帮助</button>
+    <div v-if="room&&active&&!sidebarOpen" class="field-actions compact">
+     <button v-if="!paused" type="button" class="sdv-btn sdv-btn-red" :disabled="pausing" @click="pauseNow">暂停全场</button>
+     <button v-else type="button" class="sdv-btn sdv-btn-green" :disabled="busy||pausing" @click="controlAction('resume',{},'活动已恢复')">恢复活动</button>
+     <button v-if="pendingSos.length" class="sos-action" @click="find(pendingSos[0])">求助 {{pendingSos.length}}</button>
+    </div>
     <div v-if="room" class="legend"><strong>全场视野</strong><span><i class="cat"/>猫队</span><span><i class="mouse"/>鼠队</span><span><i class="lobby"/>离线</span></div>
     <div v-if="room" class="map-nav">
      <button aria-label="查看整个场地" title="查看整个场地" @click="map?.fit()">
@@ -447,7 +493,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
      </div>
      <input v-model="roomQuery" class="room-search" aria-label="搜索房间码或场地" placeholder="输入房间码或场地名搜索" @keydown.enter.prevent="filteredRooms.length && switchRoom(filteredRooms[0].id)">
      <div class="scroll-list room-list">
-      <button v-for="r in filteredRooms" :key="r.id" class="room-row" :class="{on:r.id===current}" @click="switchRoom(r.id)"><span><b>{{r.name||r.venueName}}</b><small>{{r.venueName}} · {{r.code}} · {{r.joined}} 人 · {{phases[r.phase]}}</small></span><strong>{{r.id===current?'当前':''}}</strong></button>
+      <button v-for="r in filteredRooms" :key="r.id" class="room-row" :class="{on:r.id===current}" @click="switchRoom(r.id)"><span><b>{{r.mode==='rehearsal'?'演练':'正式'}} · {{r.name||r.venueName}}</b><small>{{r.venueName}} · {{r.code}} · {{r.joined}} 人 · {{phases[r.phase]}}</small></span><strong>{{r.id===current?'当前':''}}</strong></button>
       <p v-if="!filteredRooms.length" class="room-empty">没有匹配的房间</p>
      </div>
      <div class="room-menu-foot"><button class="link-button" @click="directory">刷新列表</button></div>
@@ -455,6 +501,12 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
    </div>
 
    <aside v-if="room && sidebarOpen" class="side-console" aria-label="房间中控台">
+    <div v-if="active" class="field-actions">
+     <button v-if="!paused" type="button" class="sdv-btn sdv-btn-red" :disabled="pausing" @click="pauseNow">{{pausing?'正在暂停…':'暂停全场'}}</button>
+     <button v-else type="button" class="sdv-btn sdv-btn-green" :disabled="busy||pausing" @click="controlAction('resume',{},'活动已恢复')">恢复活动</button>
+     <button v-if="pendingSos.length" class="sos-action" @click="find(pendingSos[0])">求助 {{pendingSos.length}} 人</button>
+     <button v-else type="button" class="sdv-btn sdv-btn-plain" @click="reviewIssues">{{issues.length?'待处理 '+issues.length+' 人':'查看成员'}}</button>
+    </div>
     <div v-if="person" class="inspector-pane">
      <div class="inspector-top">
       <button class="sdv-btn sdv-btn-plain sdv-btn-sm back-btn" @click="dismiss">← 返回中控</button>
@@ -465,8 +517,10 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
      <div class="person-title">
       <span class="small-team" :class="person.team||'lobby'"><img v-if="person.team==='cat'||person.team==='mouse'" class="inspector-avatar" :src="person.team==='cat'?hudCat:hudMouse" alt="" /><i v-else class="lobby-dot"/></span>
       <div class="person-title-copy"><h2>{{person.name}} <span v-if="person.simulated" class="sim-tag">测试模拟</span></h2><small>{{team(person)}} · {{memberState(person)}}</small></div>
-      <button v-if="room.matchId" type="button" class="sdv-btn sdv-btn-sm track-toggle-btn" :class="showTrack?'sdv-btn-green':'sdv-btn-plain'" @click="showTrack=!showTrack">{{showTrack?'隐藏轨迹':'显示轨迹'}}</button>
+      <button v-if="room.matchId&&room.tracksVisible" type="button" class="sdv-btn sdv-btn-sm track-toggle-btn" :class="showTrack?'sdv-btn-green':'sdv-btn-plain'" @click="showTrack=!showTrack">{{showTrack?'隐藏轨迹':'显示轨迹'}}</button>
      </div>
+     <button v-if="person.sos" class="sos-action" :disabled="busy" @click="action('resolve')">确认已处理 {{person.name}} 的求助</button>
+     <p v-if="!room.tracksVisible" class="hint">本场结束后更换了房主，上一场的位置和轨迹不再可见。</p>
      <div class="metrics">
       <div><small>本场步数</small><strong>{{detail?.steps?detail.steps.count.toLocaleString():'待同步'}}</strong><small v-if="detail?.steps">{{detail.steps.source==='simulation'?'模拟计步':'微信运动'}} · {{time(detail.steps.at)}}</small></div>
       <div><small>积分</small><div class="points-line"><strong data-testid="player-score">{{person.score}}</strong><button class="sdv-btn sdv-btn-plain sdv-btn-sm" aria-label="减一分" :disabled="!canScore" @click="scoring(-1)">−1</button><button class="sdv-btn sdv-btn-plain sdv-btn-sm" aria-label="加一分" :disabled="!canScore" @click="scoring(1)">+1</button></div></div>
@@ -485,7 +539,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
       <small v-if="person.position&&(person.quality.accepted===false||qualityLevel==='stale')">最后有效 {{time(person.position.sampledAt)}}</small>
      </div>
      <div v-if="detail?.itemVisible" class="item-line" :class="{using:seconds>0}"><span>道具</span><b>{{seconds>0?(detail?.item?.kind==='quiet'?'静步靴':'隐身斗篷'):'未使用'}}</b><small v-if="seconds>0">剩余 {{seconds}}s</small></div>
-     <section class="capture-list">
+     <section v-if="room.tracksVisible" class="capture-list">
       <h3>抓捕记录 <span>{{detail?.captures.length||0}}</span></h3>
       <button v-for="e in detail?.captures" :key="e.seq" :disabled="!e.position" @click="eventAt(e)"><time>{{time(e.at)}}</time><b>{{e.caught?'被 '+e.otherName+' 抓到':'抓到 '+e.otherName}}</b><span>{{e.position?'定位':''}}</span></button>
       <small v-if="!detail?.captures.length">{{room.matchId?'本场暂无抓捕记录':'开局后记录'}}</small>
@@ -515,7 +569,6 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
       </div>
      </section>
      <button v-if="demo&&active" class="test-quality" :disabled="busy" @click="action('quality')">演练弱定位</button>
-     <button v-if="person.sos" class="sos-action" @click="action('resolve')">确认已处理求助</button>
     </div>
 
     <template v-else>
@@ -526,70 +579,38 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
      </nav>
 
      <div v-if="tab==='controls'" class="side-scroll">
-      <section class="ctrl-section">
-       <div class="section-head"><h3>赛程与时间控制</h3><span>{{phases[room.board.phase]}}</span></div>
-       <div v-if="['LOBBY','FINISHED','CANCELLED'].includes(room.board.phase)" class="flow-btn-row">
+      <section class="ctrl-section field-priority">
+       <div class="section-head"><h3>{{active?'现场待办':'开局准备'}}</h3>
+        <span>真人 {{room.attendance.human}} · 模拟 {{room.attendance.simulated}}</span>
+       </div>
+       <template v-if="!active">
+        <div class="prep-count"><b>可开局 {{readyFreshCount}} / {{room.board.capacity}}</b><span>已入场 {{room.members.length}} 人</span></div>
         <button type="button" class="sdv-btn sdv-btn-green full-btn" :disabled="busy||!canStartMatch" @click="controlAction('start',{},'已开始本轮活动')">{{startBtnLabel}}</button>
-       </div>
-       <template v-else-if="['HIDING','CHASING'].includes(room.board.phase)">
-        <div v-if="room.board.phase==='CHASING'" class="extend-grid">
-         <button type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm" :disabled="busy" @click="extendTime(-5)">-5分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm" :disabled="busy" @click="extendTime(-2)">-2分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="extendTime(2)">+2分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="extendTime(5)">+5分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="extendTime(10)">+10分钟</button>
-        </div>
-        <div class="sim-btn-row">
-         <button type="button" class="sdv-btn sdv-btn-amber" :disabled="busy" @click="controlAction('pause',{reason:'referee'},'活动已暂停')">暂停活动</button>
-         <button type="button" class="sdv-btn sdv-btn-red" :disabled="busy" @click="confirmFinish=!confirmFinish">{{confirmFinish?'取消结算':'立即结束结算'}}</button>
-        </div>
-        <div v-if="confirmFinish" class="finish-confirm-box">
-         <span>按当前抓捕数 ({{room.board.captured}}/{{room.board.target}}) 立即结算？</span>
-         <button type="button" class="sdv-btn sdv-btn-red sdv-btn-sm" :disabled="busy" @click="finishNow">确认结束并结算</button>
-        </div>
+        <p v-if="canStartMatch&&readyFreshCount<room.board.capacity" class="hint">按已入场人数分队。已入房但未就绪的成员可刷新定位后补入。</p>
        </template>
-       <div v-else-if="room.board.phase==='PAUSED'" class="paused-ctrl-box">
-        <div v-if="room.resumePhase==='CHASING'" class="extend-grid">
-         <button type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm" :disabled="busy" @click="extendTime(-5)">-5分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm" :disabled="busy" @click="extendTime(-2)">-2分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="extendTime(2)">+2分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="extendTime(5)">+5分钟</button>
-         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="extendTime(10)">+10分钟</button>
-        </div>
-        <div class="sim-btn-row">
-         <button type="button" class="sdv-btn sdv-btn-green" :disabled="busy" @click="controlAction('resume',{},'活动已恢复')">恢复活动</button>
-         <button type="button" class="sdv-btn sdv-btn-red" :disabled="busy" @click="confirmCancel=!confirmCancel;confirmFinish=false">{{confirmCancel?'先不取消':'取消本场'}}</button>
-        </div>
-        <div v-if="confirmCancel" class="finish-confirm-box">
-         <span>确认取消本场活动？取消后将不计入胜负。</span>
-         <button type="button" class="sdv-btn sdv-btn-red sdv-btn-sm" :disabled="busy" @click="confirmCancel=false;controlAction('cancel',{},'已取消本场活动')">确认取消</button>
-        </div>
-        <button v-if="room.resumePhase==='CHASING'" type="button" class="sdv-btn sdv-btn-amber full-btn" :disabled="busy" @click="confirmFinish=!confirmFinish;confirmCancel=false">{{confirmFinish?'取消提前结算':'立即结束并结算'}}</button>
-        <div v-if="confirmFinish" class="finish-confirm-box">
-         <span>按当前抓捕数 ({{room.board.captured}}/{{room.board.target}}) 立即结算？</span>
-         <button type="button" class="sdv-btn sdv-btn-red sdv-btn-sm" :disabled="busy" @click="finishNow">确认结束并结算</button>
-        </div>
-       </div>
+       <button v-if="issues.length" class="issue-list-link" @click="reviewIssues">
+        <b>待处理 {{issues.length}} 人</b><span>{{issues[0].name}} · {{attention(issues[0])}} ›</span>
+       </button>
+       <p v-else class="hint">当前没有待处理成员。</p>
+       <p class="hint">{{room.hostPlaying?'房主参赛，手机遵循阵营视野。':'房主为场外裁判，不占参赛席位。'}}授权电脑可查看全场位置与轨迹，公开大屏只显示汇总。</p>
       </section>
 
-      <section class="ctrl-section">
-       <div class="section-head"><h3>测试模拟玩家</h3><span>自动就绪并在场内走动</span></div>
-       <div class="sim-btn-row">
-        <button type="button" class="add-player" :disabled="addingIn.has(current)" @click="$event.detail < 2 && addPlayers(1)">{{addingIn.has(current)?'添加中…':retryAdd?'重试添加':'+1 模拟玩家'}}</button>
-        <button type="button" class="add-player" :disabled="addingIn.has(current)" @click="$event.detail < 2 && addPlayers(3)">+3 模拟玩家</button>
+      <section v-if="canAdjustTime || (role==='host' && room.supplyZone?.dropId)" class="ctrl-section">
+       <button v-if="canAdjustTime" type="button" class="sdv-btn sdv-btn-amber full-btn" :aria-expanded="showTime" @click="showTime=!showTime">{{showTime?'收起调时':'调整追逐时间'}} {{showTime?'▴':'▾'}}</button>
+       <div v-if="canAdjustTime&&showTime" class="extend-grid">
+        <button v-for="n in [-5,-2,2,5,10]" :key="n" type="button" class="sdv-btn sdv-btn-sm" :class="n>0?'sdv-btn-amber':'sdv-btn-plain'" :disabled="busy" @click="extendTime(n)">{{n>0?'+':''}}{{n}}分钟</button>
        </div>
-       <button v-if="addedMember" type="button" class="link-button compact-link" @click="find(addedMember)">定位刚加入的 {{addedMember.name}} →</button>
+       <button v-if="role==='host' && room.supplyZone?.dropId" type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm" :disabled="busy" @click="relocateSupply">补给点无法到达 · 重新投放</button>
       </section>
 
-      <section class="ctrl-section">
-       <div class="section-head"><h3>全房广播</h3><span>预设暂停直发，其余填入确认</span></div>
+      <section v-if="active" class="ctrl-section broadcast-zone">
+       <div class="section-head"><h3>全房广播</h3><span>暂停与倒计时需再次确认</span></div>
        <div class="preset-chips">
         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="!active||busy" @click="fillPresetBroadcast('gather')">回集合点</button>
         <button type="button" class="sdv-btn sdv-btn-red sdv-btn-sm" :disabled="!active||busy||room.board.phase==='PAUSED'" @click="confirmPauseHold=!confirmPauseHold">暂停等待</button>
         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy || !(room.board.phase==='CHASING' || (room.board.phase==='PAUSED' && room.resumePhase==='CHASING'))" @click="confirmFinalTwo=!confirmFinalTwo">进入最后2分钟</button>
         <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="!active||busy" @click="fillPresetBroadcast('safety_boundary')">安全边界</button>
        </div>
-       <button v-if="role==='host' && room.supplyZone?.dropId" type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="relocateSupply">补给点无法到达 · 重新投放</button>
        <div v-if="confirmFinalTwo" class="finish-confirm-box">
          <p>全员倒计时将缩短到 2 分钟。剩余不足 2 分钟时，沿用当前剩余时间。</p>
          <button type="button" class="sdv-btn sdv-btn-amber sdv-btn-sm" :disabled="busy" @click="sendFinalTwo">确认并广播</button>
@@ -606,6 +627,34 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
         <textarea id="broadcast" v-model="message" maxlength="120" required placeholder="输入集合地点或全员提醒"/>
         <button class="primary" :disabled="!active||busy||!message.trim()">{{active?'发送全员广播':'开局后可发送广播'}}</button>
        </form>
+      </section>
+
+      <section v-if="active" class="ctrl-section end-zone">
+       <div class="section-head"><h3>结束本场</h3><span>以下操作无法恢复</span></div>
+       <template v-if="!confirmFinish&&!confirmCancel">
+        <button v-if="!paused || room.resumePhase==='CHASING'" type="button" class="sdv-btn sdv-btn-plain full-btn" :disabled="busy||pausing" @click="confirmFinish=true">立即结算 · 计胜负</button>
+        <button v-if="paused" type="button" class="sdv-btn sdv-btn-plain full-btn" :disabled="busy" @click="confirmCancel=true">取消本场 · 不计胜负</button>
+        <p v-if="!paused" class="hint">如需取消且不计胜负，请先暂停全场。</p>
+       </template>
+       <div v-if="confirmFinish || confirmCancel" class="finish-confirm-box end-confirm">
+        <span v-if="confirmFinish">已抓 {{room.board.captured}} / {{room.board.target}}。按当前进度结算，{{room.board.captured>=room.board.target?'猫队':'鼠队'}}将获胜。结算后不可恢复。</span>
+        <span v-else>取消本场后不计胜负，保留记录，无法恢复。</span>
+        <div class="confirm-pair">
+         <button type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm" @click="closeConfirmations">返回</button>
+         <button v-if="confirmFinish" type="button" class="sdv-btn sdv-btn-red sdv-btn-sm" :disabled="busy||pausing" @click="finishNow">确认结束并结算</button>
+         <button v-else type="button" class="sdv-btn sdv-btn-red sdv-btn-sm" :disabled="busy" @click="confirmCancel=false;controlAction('cancel',{},'已取消本场活动')">确认取消本场</button>
+        </div>
+       </div>
+      </section>
+
+      <section class="ctrl-section">
+       <div class="section-head"><h3>演练工具</h3><span>模拟成员自动定位与准备</span></div>
+       <p class="hint">模拟成员占用席位，参与目标和计分。含模拟成员的场次单独归入演练。</p>
+       <div class="sim-btn-row">
+        <button type="button" class="add-player" :disabled="addingIn.has(current)" @click="$event.detail < 2 && addPlayers(1)">{{addingIn.has(current)?'添加中…':retryAdd?'重试添加':'+1 模拟玩家'}}</button>
+        <button type="button" class="add-player" :disabled="addingIn.has(current)" @click="$event.detail < 2 && addPlayers(3)">+3 模拟玩家</button>
+       </div>
+       <button v-if="addedMember" type="button" class="link-button compact-link" @click="find(addedMember)">定位刚加入的 {{addedMember.name}} →</button>
       </section>
 
       <section v-if="demo" class="ctrl-section demo-tools">
@@ -635,14 +684,14 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
      <div v-else-if="tab==='people'" class="side-scroll people-pane">
       <input v-model="query" class="search-input" aria-label="搜索玩家" placeholder="搜索玩家昵称">
       <div class="filter">
-       <button v-for="[k,n] in [['all','全部'],['cat','猫队'],['mouse','鼠队'],['issue','异常']]" :key="k" :class="{on:filter===k}" @click="filter=k">{{n}}</button>
+       <button v-for="[k,n] in [['all','全部'],['cat','猫队'],['mouse','鼠队'],['issue','待处理']]" :key="k" :class="{on:filter===k}" @click="filter=k">{{n}}</button>
       </div>
       <div class="people-list">
        <div v-for="m in shown" :key="m.id" class="person-row" role="button" tabindex="0" @click="find(m)" @keydown.enter="find(m)">
         <i :class="m.team||'lobby'"/>
         <b>{{m.name}}</b>
         <span v-if="m.simulated" class="sim-tag">测试模拟</span>
-        <small>{{team(m)}} · {{memberState(m)}} · {{qualityNames[m.quality.level]}}</small>
+        <small>{{team(m)}} · {{attention(m)||(active?memberState(m):'可开局')}}</small>
         <button v-if="!active && role==='host'" type="button" class="sdv-btn sdv-btn-sm row-swap-btn" :class="m.team==='cat'?'sdv-btn-green':'sdv-btn-amber'" :disabled="busy" @click.stop="swapLobbyRole(m.id, m.team==='cat'?'mouse':'cat')">{{m.team==='cat'?'改鼠':'改猫'}}</button>
        </div>
        <p v-if="!shown.length" class="room-empty">没有匹配的玩家</p>
@@ -663,7 +712,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
    <div class="summary-modal sdv-card">
     <div class="summary-modal-head">
      <div>
-      <small>房间 {{room.code}} · 本局已结束</small>
+      <small>{{room.roundMode==='rehearsal'?'演练场':'正式场'}} · 房间 {{room.code}} · 本局已结束</small>
       <h2>{{summaryOutcome==='cat_win'?'猫队达成目标获胜！':'鼠队坚持到最后获胜！'}}</h2>
      </div>
      <button type="button" class="sdv-btn sdv-btn-plain sdv-btn-sm close" aria-label="关闭" @click="dismissSummary(false)">×</button>
@@ -676,7 +725,7 @@ watch(feedback,v=>{clearTimeout(feedbackTimer);if(v)feedbackTimer=setTimeout(()=
     <div class="summary-roster">
      <div v-for="m in summaryMembers" :key="m.id" class="summary-member-row">
       <span class="summary-team-badge" :class="m.team||'lobby'">{{team(m)}}</span>
-      <b>{{m.name}}</b>
+      <b>{{m.name}}{{m.simulated?' · 模拟':''}}</b>
       <small>{{m.status==='left'?'已离场':m.status==='captured'?'已被抓':m.team==='cat'?(summaryOutcome==='cat_win'?'猫队获胜':'猫队完赛'):(summaryOutcome==='cat_win'?'未被抓（猫队达标）':'成功脱险')}}</small>
       <strong>{{m.score}} 分</strong>
      </div>

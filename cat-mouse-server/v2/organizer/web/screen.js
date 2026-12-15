@@ -5,13 +5,14 @@
   let board, received, connected = false, stopped = false;
   function renderClock() {
     if (!board) return;
-    $('clock-label').textContent = board.phase==='LOBBY' ? '已就绪 / 席位' : '阶段剩余';
+    $('clock-label').textContent = board.phase==='LOBBY' ? '可开局人数 / 席位' : '阶段剩余';
     $('clock').textContent = board.phase==='LOBBY' ? board.ready+' / '+board.capacity : live(board.phase) ? countdown(board,received,connected) : '—';
   }
   async function pull() {
     try {
       if (!/^[\w-]{43}$/.test(token)) { stopped=true; throw Error(); }
-      board = await request('screen','GET',undefined,{credentials:'omit',headers:{Authorization:'Bearer '+token}});
+      board = await request('screen','GET',undefined,{credentials:'omit',headers:{Authorization:'Bearer '+token},
+        onHeaders:headers=>{$('screen-mode').hidden=headers.get('X-Activity-Mode')!=='rehearsal';}});
       received = performance.now(); connected=true;
       $('phase').textContent = outcomes[board.outcome] || phases[board.phase];
       $('cat').textContent=board.score.cat; $('mouse').textContent=board.score.mouse;
@@ -21,6 +22,7 @@
       $('status').textContent='实时同步'; $('public-board').hidden=false; $('screen-message').hidden=true; renderClock();
     } catch (err) {
       connected=false;
+      $('screen-mode').hidden=true;
       if (err.status===401 || err.status===403 || stopped) {
         stopped=true; board=null; $('public-board').hidden=true; $('screen-message').hidden=false;
         $('screen-message').textContent='投屏链接已关闭、已过期或无效，请向主持人获取新链接。';
