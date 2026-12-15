@@ -281,7 +281,9 @@ test('four authenticated clients earn independently, privately consume tiers and
   assert.equal((await f.req(mouse,'POST','/items/use',use(0),400)).error,'INVALID_COMMAND');
   assert.equal((await f.req(mouse,'POST','/items/use',use(1),400)).error,'SUPPLY_EMPTY');
   for(const dt of [4000,4000,1999]){f.step(dt);await f.live(at);}
-  assert.equal((await f.read(mouse)).supply.confirmedMs,9999);
+  const pendingReward=(await f.read(mouse)).supply;
+  assert.equal(pendingReward.confirmedMs,9999);
+  assert.equal(pendingReward.pickupState,'dwelling');
   // Snapshot/heartbeat cannot complete the final millisecond.
   f.step(1);f.ctx.service.touch(mouse.id);assert.equal((await f.read(mouse)).supply.held,false);
   const last=f.payload(mouse,0,{matchId:f.id});
@@ -290,10 +292,12 @@ test('four authenticated clients earn independently, privately consume tiers and
   await f.loc(cat);await f.loc(otherMouse);
   const count=async()=>Number((await f.ctx.store.query('SELECT count(*) AS n FROM supply_awards WHERE match_id=$1',[f.id])).rows[0].n);
   assert.equal(await count(),3);assert.equal((await f.read(otherCat)).supply.held,false);
-  assert.equal((await f.read(mouse)).supply.held,true);
+  const fullBag=(await f.read(mouse)).supply;
+  assert.equal(fullBag.held,true);assert.equal(fullBag.pickupState,'held');
   assert.equal((await f.req(mouse,'POST','/items/use',use(1,{chargeWindow:1}),400)).error,'SUPPLY_CHANGED');
   const spend=use(3);const [first,retry]=await Promise.all([f.req(mouse,'POST','/items/use',spend),f.req(mouse,'POST','/items/use',spend)]);
   assert.deepEqual(first,retry);assert.equal(first.points,2);assert.equal(first.kind,'cloak');
+  assert.equal((await f.read(mouse)).supply.pickupState,'claimed');
   assert.equal((await f.req(mouse,'POST','/items/use',{...spend,level:1},400)).error,'COMMAND_CONFLICT');
   assert.equal((await f.req(mouse,'POST','/items/use',use(1),400)).error,'SUPPLY_EMPTY');
   assert.equal((await f.req(cat,'POST','/items/use',use(1))).kind,'quiet');

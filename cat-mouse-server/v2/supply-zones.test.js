@@ -167,3 +167,34 @@ test('the public map contains just the current wave and closes exactly at the wi
  assert.ok(supply.fieldZone(m,119999));assert.equal(supply.fieldZone(m,120000),null);
  assert.equal(supply.fieldZone(m,m.endsAt),null);
 });
+
+test('only the actor sees why a dwell has stalled, restarted or stopped',()=>{
+  const m=match();
+  const state=(point,t)=>supply.privateView(m,mouse,point,t).pickupState;
+  assert.equal(supply.observe(m,'m',fix(120000)),null);
+  assert.equal(supply.observe({...m,phase:'PAUSED'},'m',fix(4000)),null);
+  assert.equal(state(null,0),'fix');
+  assert.equal(state(fix(0,51),0),'outside');
+  assert.equal(state(fix(0),5001),'fix');
+  assert.equal(state({...fix(1),supplyInvalidAt:1},1),'fix');
+  const sample=(p,prev)=>({...p,supplyStay:supply.observe(m,'m',p,prev?.supplyStay)});
+  const first=sample(fix(0)),second=sample(fix(4000),first);
+  assert.equal(state(second,4000),'dwelling');
+  const moved=sample(fix(6000,16),second);
+  const drift=supply.privateView(m,mouse,moved,6000);
+  assert.equal(drift.pickupState,'drift');assert.equal(drift.confirmedMs,0);
+  assert.doesNotMatch(JSON.stringify(drift),/anchor|supplyStay|siteId|dropId|wallets|receivedAt/);
+  const gap=sample(fix(9001),second);
+  assert.equal(state(gap,9001),'gap');
+  assert.equal(supply.privateView(m,mouse,sample(fix(13001),gap),13001).confirmedMs,4000);
+  supply.rotate(m,new Map(),14000,()=>0);
+  assert.equal(state(second,14000),'fix');
+  assert.equal(state(sample(fix(15000),gap),15000),'reset');
+  assert.equal(supply.grant(m,'m'),true);assert.equal(state(null,15000),'held');
+  supply.use(m,mouse,1,16000);
+  assert.equal(state(null,16000),'claimed');
+  assert.equal(supply.grant(m,'m'),false);
+  assert.equal(supply.privateView(m,cat,null,16000).pickupState,'fix');
+  m.supply.zone=null;m.supply.sites=[];
+  assert.equal(state(null,17000),'ended');
+});

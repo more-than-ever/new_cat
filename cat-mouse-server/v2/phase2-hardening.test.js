@@ -322,10 +322,10 @@ test('early start, single-player outside tolerance, 20s capture window, and emer
       commandId: crypto.randomUUID(), matchId: chasingSnap.match.id, token: tokRes.data.token
     }, cat.token);
     now += 20001;
-    assert.equal((await tryCapture()).data.error, 'LOCATION_REQUIRED');
+    assert.equal((await tryCapture()).data.error, 'CAPTURE_POSITION_STALE');
     await loc(cat);
     await loc(mice[0], 32.00054, 118); // approximately 60 m
-    assert.equal((await tryCapture()).data.error, 'LOCATION_REQUIRED');
+    assert.equal((await tryCapture()).data.error, 'CAPTURE_DISTANCE');
     now += 1000;
     await loc(cat);
     await loc(mice[0]);
@@ -742,7 +742,7 @@ test('batch 5 boundary hardening: antimeridian, border calibration, pilot-0.5 in
     for (let i = 0; i < 4; i++) users.push((await call('POST', '/api/v2/session/test', {})).data);
     const [host, u2, u3, u4] = users;
     const venue = { lat: 32, lng: 118, radiusM: 200, confirmed: true };
-    const created = (await call('POST', '/api/v2/rooms', { total: 4, cats: 1, mice: 3, chaseMinutes: 1, nickname: '房主', venue }, host.token)).data;
+    const created = (await call('POST', '/api/v2/rooms', { total: 4, cats: 1, mice: 3, chaseMinutes: 3, nickname: '房主', venue }, host.token)).data;
     const roomUrl = '/api/v2/rooms/' + created.roomId;
     await call('POST', roomUrl + '/join', { nickname: 'B' }, u2.token);
     await call('POST', roomUrl + '/join', { nickname: 'C' }, u3.token);
@@ -895,7 +895,7 @@ test('batch 6 audit hardening: qrcode TOKEN_UNAVAILABLE, board headingTip 64-ste
     for (let i = 0; i < 3; i++) users.push((await call('POST', '/api/v2/session/test', {})).data);
     const [host, u2, u3] = users;
     const venue = { lat: 32, lng: 118, radiusM: 200, confirmed: true };
-    const created = (await call('POST', '/api/v2/rooms', { total: 3, cats: 1, mice: 2, chaseMinutes: 1, nickname: '房主', venue }, host.token)).data;
+    const created = (await call('POST', '/api/v2/rooms', { total: 3, cats: 1, mice: 2, chaseMinutes: 3, nickname: '房主', venue }, host.token)).data;
     const roomUrl = '/api/v2/rooms/' + created.roomId;
     await call('POST', roomUrl + '/join', { nickname: 'B' }, u2.token);
     await call('POST', roomUrl + '/join', { nickname: 'C' }, u3.token);

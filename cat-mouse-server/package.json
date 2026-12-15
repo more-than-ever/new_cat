@@ -1,6 +1,6 @@
 {
   "name": "cat-mouse-server",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "猫鼠行动小程序后端服务器",
   "main": "v2/server.js",
   "scripts": {
@@ -10,7 +10,8 @@
     "organizer:soak": "node v2/organizer/verify-live.cjs",
     "organizer:mini": "node v2/organizer/local-mini.cjs",
     "test:organizer": "node --test v2/organizer.test.js",
-    "test": "node --test v2/*.test.js",
+    "test": "node --test --test-concurrency=4 v2/*.test.js v2/*.test.cjs ../scripts/test-*.cjs",
+    "verify:release": "node ../scripts/verify-release.cjs",
     "load:60": "node v2/load60.cjs"
   },
   "dependencies": {

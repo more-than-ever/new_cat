@@ -33,17 +33,16 @@ test('equal fixed allowance; mileage comparator shares initial credit and ceilin
   assert.equal(creditLimit('upfront',0,0),6); assert.equal(creditLimit('off',359,2000),0);
   for (const order of ORDERS) assert.equal(order.reduce((s,k)=>s+[0,2,3,4][k],0),6);
 });
-test('both role radii share, cats blind in hiding, and a stale cat withdraws distant intel', () => {
+test('both roles share exact sightings only, cats are blind during hiding and out-of-range targets stay hidden', () => {
   const [c,m] = team(); put(c[0],0); put(c[1],900); put(m[0],195); put(m[1],500);
   const view = t => teamSignals(c,m,33,t,emptyEffects());
   c.concat(m).forEach(p => { p.fix.t = -2; });
   assert.equal(view(-2).cat.length,0); assert.deepEqual(view(-2).mouse.map(x=>x.id),[c[0].id]);
   c.concat(m).forEach(p => { p.fix.t = 0; });
-  const v = view(0).cat; assert.deepEqual(v.filter(x=>!x.coarse).map(x=>x.id),[m[0].id]);
-  const circle = v.find(x=>x.coarse); assert.ok(circle); assert.equal('id' in circle,false);
-  const offset = Math.hypot(circle.x-m[1].x,circle.y-m[1].y); assert.ok(offset>=24.999 && offset<=55.001);
+  const v = view(0).cat; assert.deepEqual(v,[m[0].fix]);
   assert.deepEqual(view(0).cat,v);
-  c[1].fix.t = -8; assert.equal(view(0).cat.some(x=>x.coarse),false);
+  c[1].fix.t = -8; assert.deepEqual(view(0).cat,[m[0].fix]);
+  c[0].fix.t = -6; assert.deepEqual(view(0).cat,[]);
 });
 test('extension is centered on the user, mask takes priority, local eyesight and QR survive', () => {
   const [c,m] = team(); put(c[0],0); put(c[1],900); put(m[0],380); put(m[1],500);
@@ -51,7 +50,7 @@ test('extension is centered on the user, mask takes priority, local eyesight and
   const e = emptyEffects(); assert.ok(teamSignals(c,m,12,0,e).cat.some(v=>v.id===m[0].id)); assert.equal(e.eagle,2);
   m[0].item = 'cloak'; buy(m[0],0,3);
   const masked = teamSignals(c,m,12,0,e).cat;
-  assert.equal(masked.some(v=>v.id===m[0].id),false); assert.equal(masked.filter(v=>v.coarse).length,1);
+  assert.deepEqual(masked,[]);
   put(c[0],379); assert.ok(personalView(c[0],m,masked,0).some(v=>v.id===m[0].id));
   startLocks(c,m,0,4); assert.equal(resolveLocks(c,4,4),1);
   const [cats,mice] = team(); put(cats[0],270); put(cats[1],900); put(mice[0],0); put(mice[1],700);
@@ -76,8 +75,12 @@ test('only one cat gets the QR; the cutoff and stale fixes reject unfinished sca
     startLocks(c,[m[0]],end-4,4); assert.equal(c.filter(p=>p.lock).length,1);
     assert.equal(resolveLocks(c,end,4),end===360?0:1);
   }
-  const [c,m] = team(); put(c[0],0,0); put(m[0],2,0);
-  startLocks(c.slice(0,1),m.slice(0,1),0,8); assert.equal(resolveLocks(c.slice(0,1),8,1),0);
+  for(const [scan,age,metres,expected] of [[8,8,2,1],[20,20,50,1],[22,21,2,0],[44,1,51,0],[45,1,2,0]]){
+    const [c,m]=team();put(c[0],0,0);put(m[0],2,0);
+    startLocks([c[0]],[m[0]],0,scan);
+    put(c[0],0,scan-age);put(m[0],metres,scan-age);
+    assert.equal(resolveLocks([c[0]],scan,1),expected);
+  }
 });
 test('the route graph is connected even with the two bridge crossings', () => {
   const map=grid(7,50,true); assert.ok(map.steps.every(row=>row.every(v=>v>=0)));
@@ -105,11 +108,10 @@ test('uncertainty uses paired games and missing speed groups stay missing', () =
   assert.equal(res.delta.slowTime,null); assert.equal(res.delta.catWin.delta,0);
   assert.deepEqual(res.delta.catWin.ci95,[0,0]);
 });
-test('exact sightings match the service and archived experimental circles stay out of player snapshots', () => {
+test('exact sightings and absence of long-range hints match the service with both share modes', () => {
   const {rangeSight} = require('../../v2/visibility');
   const degrees = 180 / (Math.PI * 6371000), lat0 = 32;
   const gps = p => ({ lat:lat0+p.y*degrees,lng:118+p.x*degrees/Math.cos(lat0*Math.PI/180) });
-  let simulatedCircleSeen = false;
   for (let seed=1; seed<=75; seed++) {
     const [cats,mice]=team(), all=cats.concat(mice);
     for (const p of all) {
@@ -118,19 +120,58 @@ test('exact sightings match the service and archived experimental circles stay o
     }
     const positions=new Map(all.filter(p=>p.fix.t>=-5).map(p=>[p.id,gps(p.fix)]));
     const participants=all.map(p=>({id:p.id,role:p.role,status:'active'}));
-    const sim=teamSignals(cats,mice,seed,0,emptyEffects());
-    const intel=mice.filter(p=>p.clue).map(p=>{
-      const g=gps(p.clue);
-      return {id:p.id,cellLat:g.lat,cellLng:g.lng,radiusM:80,expiresAt:30000};
-    });
-    for (const viewer of participants) {
-      const service=rangeSight({phase:'CHASING',participants,intel},viewer,positions,0,rule.vision);
-      assert.deepEqual(service.exact.map(x=>x.id),sim[viewer.role].filter(x=>!x.coarse).map(x=>x.id));
-      if (sim[viewer.role].some(x=>x.coarse)) simulatedCircleSeen = true;
-      assert.deepEqual(service.intel, []);
+    for(const catTeamShare of [true,false])for(const mouseTeamShare of [true,false]){
+      const vision={...rule.vision,catTeamShare,mouseTeamShare};
+      const sim=teamSignals(cats,mice,seed,0,emptyEffects(),vision);
+      for (const viewer of participants) {
+        const service=rangeSight({phase:'CHASING',participants},viewer,positions,0,vision);
+        const seen=sim.individual?.[viewer.id]??sim[viewer.role];
+        assert.deepEqual(service.exact.map(x=>x.id),seen.map(x=>x.id));
+        assert.ok(seen.every(x=>!x.coarse&&x.id!=null));
+        assert.deepEqual(service.intel, []);
+      }
     }
   }
-  assert.ok(simulatedCircleSeen, 'the privacy comparison must exercise the experimental long-range circles');
+});
+test('late arrivals match service roles and targets, and need a valid fix before active play',async()=>{
+  const {Service}=require('../../v2/service');
+  const {reinforcement}=require('./model.cjs');
+  const service=new Service({});service.event=async()=>{};
+  for(const target of [4,3]){
+    const scene={...STANDARD,target},participants=Array.from({length:8},(_,i)=>({id:i,role:i<2?'cat':'mouse',status:'active'}));
+    const match={id:'match',phase:'CHASING',target,participants,initialTeams:{cats:2,mice:6},targetRatio:target===4?.6:.5};
+    const state={match,rules:scene,members:participants.slice(),version:1};
+    for(let i=8;i<14;i++){
+      const cats=participants.filter(p=>p.role==='cat').length;
+      const expected=reinforcement(scene,cats,i-cats,match.target);
+      await service.admitMember({state},{},{id:i});
+      assert.equal(participants.at(-1).role,expected.role);assert.equal(match.target,expected.target);
+      assert.equal(participants.at(-1).status,'joining');
+    }
+  }
+  const offline=simulate(900,{lateJoins:[0,2],drop:1});
+  assert.equal(offline.target,5);assert.equal(offline.players.length,8);
+  assert.deepEqual(offline.arrivals.map(p=>[p.role,p.enteredAt]),[['mouse',null],['cat',null]]);
+  const live=simulate(137,{lateJoins:[20,30]});
+  assert.deepEqual(live.arrivals.map(p=>p.enteredAt),[20,30]);
+  assert.ok(live.players.some(p=>p.id>=8&&p.uses>0));
+});
+test('same people cross over, current awards cost points separately from scoring, missing first captures remain null',()=>{
+  const {seatsFor,summary}=require('./crossover.cjs');
+  const lineups=Array.from({length:4},(_,i)=>simulate(987,{seats:seatsFor(i),pace:'draw',capturePoints:3}));
+  for(let id=0;id<8;id++){
+    const person=lineups.map(g=>g.players.find(p=>p.seat===id));
+    assert.equal(new Set(person.map(p=>p.band)).size,1);
+    assert.equal(person.filter(p=>p.role==='cat').length,1);
+  }
+  for(const g of lineups){
+    assert.ok(g.players.every(p=>['quiet','cloak'].includes(p.item)&&p.awards>=p.uses));
+    assert.equal(g.score.cat,3*g.captures);assert.equal(g.score.cat,g.players.reduce((n,p)=>n+p.score,0));
+    assert.equal(g.players.reduce((n,p)=>n+p.contacts,0)%2,0);
+  }
+  const noScans=summary([simulate(200,{drop:1})]);
+  assert.equal(noScans.meanFirstCaptureSeconds,null);assert.equal(noScans.firstCaptureSamples,0);
+  assert.equal(noScans.mouse.feedback,null);
 });
 test('one voluntary guard seat replaces only the selected mouse loadout; wallets keep the same players', () => {
   for(let seed=70;seed<90;seed++) {

@@ -21,6 +21,7 @@ const BROADCAST_PRESETS = Object.freeze({
 });
 class Service {
   constructor(store, options = {}) { this.store = store; this.positions = new Map(); this.outside = new Map(); this.lastSeen = new Map(); this.localTest = !!options.localTest; this.now = options.now || Date.now;
+    this.release=options.release;
     this.operators = new Set(options.operatorIds || []);
     this.passwordOperatorId = options.passwordOperatorId;
     this.getMapTile = options.getMapTile || createBasemap();
@@ -121,7 +122,7 @@ class Service {
     const rules = preset(input.total, this.localTest, custom ? {cats:input.cats,mice:input.mice,...(input.target!==undefined?{target:input.target}:{})} : undefined);
     const v = input.venue;
     if(input.chaseMinutes!==undefined){
-      if(!Number.isInteger(input.chaseMinutes)||input.chaseMinutes<1||input.chaseMinutes>120)fail('INVALID_CONFIG');
+      if(!Number.isInteger(input.chaseMinutes)||input.chaseMinutes<3||input.chaseMinutes>60)fail('INVALID_CONFIG');
       rules.chasingMs=input.chaseMinutes*60000;
     }
     if (!v) fail('INVALID_VENUE');
@@ -152,7 +153,7 @@ class Service {
     const m = room.state.match;
     if (justFinished && visionFor(m.rulesVersion)) { delete m.intel; delete m.intelBucket; }
     const result = {
-      matchId:m.id, outcome:m.outcome, reason:m.reason, startedAt:m.startedAt, endedAt:m.endedAt,
+      matchId:m.id, release:m.release, outcome:m.outcome, reason:m.reason, startedAt:m.startedAt, endedAt:m.endedAt,
       activityName:room.state.activityName||null,roomCode:room.code,
       captured:m.captured, target:m.target, score:activity.score(m), rule:activity.rule(m),
       rulesVersion:m.rulesVersion || room.state.rules.version, joinPolicy:m.joinPolicy || null,
@@ -857,7 +858,7 @@ class Service {
       : { id: p.id, role: s.lobbyRoles[p.id], status: 'joining', joinedAt: now, fromLobby: true, ...(p.simulated?{simulated:true}:{}) });
     const initialTarget = Number.isInteger(s.rules.target) && s.rules.target >= 1 && s.rules.target <= s.rules.mice ? s.rules.target : targetFor(s.rules.mice);
     const targetRatio = Number.isInteger(s.rules.target) && s.rules.target !== targetFor(s.rules.mice) ? initialTarget / s.rules.mice : 0.6;
-    const m = { id: crypto.randomUUID(), phase: 'HIDING', endsAt: now + s.rules.hidingMs, lastTickAt: now, participants: assignedParticipants, target: initialTarget, targetRatio, captured: 0, eventSeq: 0, publicEvents: [], tokens: {}, usedTokens: {}, pauseUsedMs: 0, vision: s.rules.vision };
+    const m = { id: crypto.randomUUID(), release:this.release, phase: 'HIDING', endsAt: now + s.rules.hidingMs, lastTickAt: now, participants: assignedParticipants, target: initialTarget, targetRatio, captured: 0, eventSeq: 0, publicEvents: [], tokens: {}, usedTokens: {}, pauseUsedMs: 0, vision: s.rules.vision };
     m.playerScores = {};
     if (s.supplyConfig?.enabled && s.supplyConfig.placement===supply.PLACEMENT) m.supply = supply.begin(s.supplyConfig, s.rules.chasingMs);
     m.startedAt=now;m.rulesVersion=s.rules.version;m.hidingMs=s.rules.hidingMs;m.capturedSpectate=!!s.rules.capturedSpectate;m.trackVersion='tracks-v1';m.trackSegment=0;m.settings={mouseTeamVision:false,...(m.supply?{supplyRules:supply.VERSION}:{})};m.venue=structuredClone(s.venue);m.mapCalibration=structuredClone(s.mapCalibration||null);m.initialTeams={cats:s.rules.cats,mice:s.rules.mice};m.joinPolicy='reinforce-v2';m.targetMouseCount=s.rules.mice;s.match = m; s.history.push(m.id); if (s.history.length > 50) s.history = s.history.slice(-50); s.version++; await this.event(db, m, 'START', { phase: m.phase, rule:activity.rule(m) }); return this.view(room, actor);
@@ -1223,7 +1224,10 @@ class Service {
     if (m.usedTokens[tokenHash]) fail('ALREADY_CAPTURED');
     const proof = m.tokens[tokenHash]; if (!proof || proof.expiresAt <= this.now()) fail('INVALID_TOKEN');
     const mouse = m.participants.find(p => p.id === proof.target); if (mouse?.status !== 'active') fail('ALREADY_CAPTURED');
-    const a = this.capturePos(actor,room.id,room.state.venueRevision||0), b = this.capturePos(mouse.id,room.id,room.state.venueRevision||0); if (!a || !b || distance(a, b) > 50) fail('LOCATION_REQUIRED');
+    const a = this.capturePos(actor,room.id,room.state.venueRevision||0), b = this.capturePos(mouse.id,room.id,room.state.venueRevision||0);
+    if (!a || !b) fail('CAPTURE_POSITION_STALE');
+    // Only compare after verifying both participants and a valid proof.
+    if (distance(a, b) > 50 + 1e-7) fail('CAPTURE_DISTANCE');
     const awarded = activity.awardCapture(m);
     await activity.ensurePlayerScores(db,m);
     m.playerScores[actor]=(m.playerScores[actor] || 0)+awarded;

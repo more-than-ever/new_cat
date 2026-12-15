@@ -49,7 +49,7 @@ test('an expired observation cannot authorize a capture or alter its score', asy
     now += 20001;
     await locate(cat);
     await assert.rejects(locate(mouse, previous), /INVALID_LOCATION/);
-    await assert.rejects(service.capture(roomId, cat, command), /LOCATION_REQUIRED/);
+    await assert.rejects(service.capture(roomId, cat, command), /CAPTURE_POSITION_STALE/);
     assert.equal((await service.read(roomId, cat)).match.captured, 0);
     await locate(mouse);
     assert.equal((await service.capture(roomId, cat, command)).accepted, true);

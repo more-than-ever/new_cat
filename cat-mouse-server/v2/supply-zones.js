@@ -99,16 +99,17 @@ function observe(m,actor,point,previous) {
   const zone=m.supply.zone;
   if(m.supply.placement!==PLACEMENT || !zone || !canEarn(walletOf(m,actor),zone.window))return null;
   const now=point.receivedAt;
-  if(!discoverable(zone,point,now))return null;
+  if(!fieldZone(m,now)||!discoverable(zone,point,now))return null;
   const stayKey=key(m);
-  const restart=()=>({key:stayKey,anchor:{lat:point.lat,lng:point.lng,accuracy:point.accuracy},confirmedMs:0,
+  const restart=reset=>({key:stayKey,anchor:{lat:point.lat,lng:point.lng,accuracy:point.accuracy},confirmedMs:0,reset,
     last:now,sample:point.sampledAt});
-  if(!previous || previous.key!==stayKey)return restart();
+  if(!previous || previous.key!==stayKey)return restart(previous?'reset':'');
   if(point.sampledAt<=previous.sample || now<=previous.last)return previous;
   const dt=now-previous.last, ds=point.sampledAt-previous.sample;
   // Small uncertainty needs less drift allowance. Cap it below 10 seconds of ordinary walking.
   const drift=Math.max(8,Math.min(12,.8*(previous.anchor.accuracy+point.accuracy)));
-  if(dt>MAX_GAP || ds>MAX_GAP || distance(previous.anchor,point)>drift)return restart();
+  if(dt>MAX_GAP || ds>MAX_GAP)return restart('gap');
+  if(distance(previous.anchor,point)>drift)return restart('drift');
   return {...previous,last:now,sample:point.sampledAt,confirmedMs:Math.min(DWELL,previous.confirmedMs+Math.min(dt,ds))};
 }
 function grant(m,actor) {
@@ -143,6 +144,18 @@ function fieldZone(m,now) {
   const remaining=Math.min(m.endsAt-now,(z.window+1)*WINDOW-clock(m,now));
   return remaining>0?{dropId:z.dropId,lat:z.lat,lng:z.lng,radiusM:RADIUS,openedAt:z.openedAt,closesAt:now+remaining}:null;
 }
+// Tell only this participant why their counter stopped. Never serialize the
+// previous fix, anchor, or unselected roadside sites in a snapshot.
+function pickupState(m,w,z,fix,now,inProgress) {
+  if(w.held)return 'held';
+  if(z&&w.lastWindow===z.window)return 'claimed';
+  if(w.points<2)return 'depleted';
+  if(!z)return !m.supply.sites?.length?'ended':'waiting';
+  if(!fix||fix.supplyInvalidAt||!acceptsAccuracy(fix.accuracy)||
+      fix.sampledAt<z.openedAt||now-fix.sampledAt>MAX_GAP)return 'fix';
+  if(!inProgress)return distance(z,fix)>RADIUS?'outside':'fix';
+  return fix.supplyStay.reset||'dwelling';
+}
 function privateView(m,me,fix,now) {
   if(!m?.supply || me?.status!=='active' || !['HIDING','CHASING'].includes(m.phase))return null;
   const w=walletOf(m,me.id), chase=m.phase==='CHASING', elapsed=chase?clock(m,now):0;
@@ -153,6 +166,7 @@ function privateView(m,me,fix,now) {
     effectLevel:chase && now<m.endsAt && w.effectUntil>elapsed && Number.isInteger(w.effectLevel) ? w.effectLevel : null,
     effectMs:Math.min(Math.max(0,w.effectUntil-elapsed),Math.max(0,m.endsAt-now)),
     cooldownMs:Math.max(0,w.readyAt-elapsed),inZone:!!inProgress,confirmedMs:inProgress?stay.confirmedMs:0,
+    pickupState:pickupState(m,w,z,fix,now,inProgress),
     claimedThisWindow:!!z&&w.lastWindow===z.window,seconds:ITEMS[me.role].seconds,
     zone:visible?{window:z.window,lat:z.lat,lng:z.lng,radiusM:RADIUS,remainingMs:zone.closesAt-now}:null};
 }

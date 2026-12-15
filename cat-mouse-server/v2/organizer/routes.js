@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const { hash } = require('../store');
 const { targetFor } = require('../rules');
-const { requireRole, board, fields, adjudicate, setReferee } = require('./activity');
+const { requireRole, board, readiness, attendance, fields, adjudicate, setReferee } = require('./activity');
 const { recentLedger, history, report } = require('./report');
 const operatorPassword=require('./operator-password');
 
@@ -173,18 +173,22 @@ function register({app, store, service, auth, route, rateLimit,simulation,direct
     const s = room.state, m = s.match;
     if(s.members.some(p=>p.simulated))service.updates.emit('simulationAudience',room.id);
     const isEnded = !m || ['FINISHED','CANCELLED'].includes(m.phase);
+    const start=readiness(room,service);
     const roster = s.members.map(p => {
       const mp = m?.participants.find(a => a.id === p.id);
       const team = isEnded ? (s.lobbyRoles?.[p.id] || mp?.role || null) : (mp?.role || null);
       return {
         id:p.id, name:p.nickname, simulated:p.simulated===true, role:p.id === room.owner_id ? 'host' : s.referees?.includes(p.id) ? 'referee' : 'player',
-        team, isReferee:service.isReferee(s,p.id), ready:p.ready, fresh:!!service.fresh(p.id,room.id,s.venueRevision||0), status:mp?.status || null
+        team, isReferee:service.isReferee(s,p.id), ready:p.ready, startReady:start.ready.has(p.id),
+        fresh:!!service.fresh(p.id,room.id,s.venueRevision||0), status:mp?.status || null
       };
     });
     const screen = role === 'host' ? (await store.query('SELECT digest FROM organizer_screens WHERE room_id=$1 AND owner_id=$2 AND expires_at>$3',[room.id,actor,service.now()])).rows[0] : null;
     return {
       role, roomId:room.id, code:room.code, version:s.version, matchId:m?.id || null, seq:m?.eventSeq || 0,
-      board:board(s,service.now()), teams:{cat:s.rules.cats,mouse:s.rules.mice},
+      board:board(s,service.now(),start), hostMustReady:start.hostMustReady,
+      attendance:attendance(start.players), teams:{cat:s.rules.cats,mouse:s.rules.mice},
+      pendingHelp:role==='host'&&!isEnded?Object.keys(m.helpRequests||{}).length:0,
       nextTarget:s.rules.target ?? targetFor(s.rules.mice),
       pauseReason:m?.phase === 'PAUSED' ? m.pauseReason : null, roster,
       officials:role === 'host' ? (s.officials || []).filter(p=>p.approved || p.requestedAt+900000>service.now()).map(p=>({id:p.id,name:p.name,approved:p.approved})) : [],
@@ -221,13 +225,18 @@ function register({app, store, service, auth, route, rateLimit,simulation,direct
     return {enabled:true,token,version:digest.slice(0,16),expiresAt};
   }), true));
 
-  app.get('/api/v2/screen', route(async req => {
+  app.get('/api/v2/screen', route(async (req,res) => {
     const token = bearer(req);
     if (!token || token.length !== 43) throw Error('UNAUTHENTICATED');
-    const room = (await store.query(`SELECT r.state FROM organizer_screens k JOIN rooms r ON r.id=k.room_id AND r.owner_id=k.owner_id
+    const room = (await store.query(`SELECT r.id,r.owner_id,r.state FROM organizer_screens k JOIN rooms r ON r.id=k.room_id AND r.owner_id=k.owner_id
       WHERE k.digest=$1 AND k.expires_at>$2`, [hash(token),service.now()])).rows[0];
     if (!room) throw Error('UNAUTHENTICATED');
-    return board(room.state,service.now());
+    // A projector is a passive reader. Do not renew the room or expose any
+    // member data. Keep the public JSON allowlist compatible with old displays.
+    const start=readiness(room,service);
+    const projected=room.state.match?.participants||start.players;
+    res.set('X-Activity-Mode',attendance(projected).mode);
+    return board(room.state,service.now(),start);
   }));
   return require('./workspace').registerWorkspace({app,store,service,route,identify,rateLimit,simulation});
 }

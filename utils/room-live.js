@@ -6,7 +6,7 @@ function create(api,wx,timers){const {setInterval,clearInterval,setTimeout,clear
   if(!base)return;
   try{
    const viewer=wx.getStorageSync('v2UserId'),connection=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-   const task=wx.connectSocket({url:base+'/api/v2/live?room='+encodeURIComponent(this.data.roomId)+'&connection='+connection,header:{Authorization:'Bearer '+wx.getStorageSync('v2Token')},success(){},fail(){}});
+   const task=wx.connectSocket({url:base+'/api/v2/live?room='+encodeURIComponent(this.data.roomId)+'&connection='+connection+'&delta=1',header:{Authorization:'Bearer '+wx.getStorageSync('v2Token')},success(){},fail(){}});
    this.socket=task;this.socketOpen=false;clearTimeout(this.connectTimer);this.connectTimer=setTimeout(()=>{this.connectTimer=null;if(!this.socketOpen&&this.socket===task)this.socketDropped(task);},10000);this.connectTimer?.unref?.();
    task.onOpen(()=>{
     clearTimeout(this.connectTimer);this.connectTimer=null;
@@ -16,7 +16,20 @@ function create(api,wx,timers){const {setInterval,clearInterval,setTimeout,clear
     this.heartbeatTimer=setInterval(()=>{if(!(this.active||this.backgroundTracking)||this.socket!==task)return;if(Date.now()-this.lastFrameAt>7000){this.socketDropped(task);try{task.close();}catch{}return;}try{task.send({data:'PING',fail:()=>this.socketDropped(task)});}catch{this.socketDropped(task);}},5000);
     this.setData({connection:'实时连接'});
    });
-   task.onMessage(e=>{if(!(this.active||this.backgroundTracking)||this.socket!==task)return;try{const msg=JSON.parse(e.data);if(msg.type==='SNAPSHOT'&&msg.payload){const current=wx.getStorageSync('v2UserId'),own=msg.payload.roster?.find(p=>p.id===current),m=msg.payload.match;if(viewer!==current||msg.payload.viewerId&&msg.payload.viewerId!==current||!own||m&&((own.role??null)!==(m.myRole??null)||!(own.role==='referee'&&m.myRole==='referee')&&(own.status??null)!==(m.myStatus??null))){this.socketDropped(task);return;}this.lastFrameAt=Date.now();this.receiveSnapshot(msg.payload);}}catch{}});
+   const decode=require('./room-patch').decoder();
+   task.onMessage(e=>{
+    if(!(this.active||this.backgroundTracking)||this.socket!==task||e.data==='PONG')return;
+    try{
+     const s=decode(JSON.parse(e.data));
+     if(!s)return;
+     const current=wx.getStorageSync('v2UserId'),own=s.roster?.find(p=>p.id===current),m=s.match;
+     if(viewer!==current||s.viewerId&&s.viewerId!==current||!own||
+        m&&((own.role??null)!==(m.myRole??null)||!(own.role==='referee'&&m.myRole==='referee')&&(own.status??null)!==(m.myStatus??null))){
+       this.socketDropped(task);return;
+     }
+     this.lastFrameAt=Date.now();this.receiveSnapshot(s);
+    }catch{this.socketDropped(task);}
+   });
    task.onClose(()=>this.socketDropped(task));
    task.onError(()=>{this.socketDropped(task);try{task.close();}catch{}});
   }catch{clearTimeout(this.connectTimer);this.connectTimer=null;if(this.active)this.startPolling();this.scheduleReconnect();}

@@ -25,11 +25,14 @@ test('host adds marked simulation members across phases with room isolation and 
   assert.equal(a.playerId,b.playerId);
   assert.equal(typeof a.name,'string');
   const lobby=await f.call(path,'GET',undefined,f.desk);
+  assert.deepEqual(lobby.attendance,{mode:'rehearsal',simulated:1,human:4});
+  assert.equal((await f.op('workspace')).rooms.find(r=>r.id===lobby.id).mode,'rehearsal');
   assert.equal(lobby.members.length,before+1);
   assert.equal(lobby.members.find(p=>p.id===a.playerId).simulated,true);
   assert.ok(!lobby.members.find(p=>p.id===f.player.id).simulated);
   const publicToken=(await f.op('screen','POST',{enabled:true})).token;
   checkPublic(await f.screen(publicToken),[a.playerId,a.name]);
+  assert.equal((await f.raw('/api/v2/screen','GET',undefined,{token:publicToken})).mode,'rehearsal');
   const normal=await f.call('/api/v2/session/test','POST',{});
   await f.call('/api/v2/rooms/'+foreign.roomId+'/join','POST',{nickname:'测试模拟',simulated:true},normal);
   assert.ok(!(await f.call('/api/v2/rooms/'+foreign.roomId,'GET',undefined,f.outsider)).roster.find(p=>p.id===normal.id).simulated);
@@ -54,11 +57,14 @@ test('host adds marked simulation members across phases with room isolation and 
   await f.control('cancel');
   const report=await f.op('reports/'+match);
   assert.equal(report.participants.find(p=>p.playerId===late.playerId).simulated,true);
+  assert.deepEqual(report.attendance,{mode:'rehearsal',simulated:3,human:4});
+  assert.equal((await f.op('history'))[0].mode,'rehearsal');
+  assert.deepEqual((await f.op('workspace/archive')).totals,{official:0,rehearsal:1});
   await f.reboot();
   assert.equal((await add(command)).playerId,a.playerId);
   assert.equal((await f.call(path,'GET',undefined,f.desk)).members.filter(p=>p.simulated).length,3);
 });
-async function fixture(t,{disk=false,offField=false,venue={lat:32.05551,lng:118.79991,radiusM:400,confirmed:true}}={}){
+async function fixture(t,{disk=false,offField=false,count=4,venue={lat:32.05551,lng:118.79991,radiusM:400,confirmed:true}}={}){
   const dbUrl=process.env.ORGANIZER_TEST_DATABASE_URL;
   if(dbUrl){const u=new URL(dbUrl);assert.ok(['127.0.0.1','localhost','[::1]'].includes(u.hostname)&&/^\/[a-z0-9_]+_organizertest$/.test(u.pathname));}
   const temp=fs.realpathSync(os.tmpdir());
@@ -73,15 +79,15 @@ async function fixture(t,{disk=false,offField=false,venue={lat:32.05551,lng:118.
   async function raw(url,method='GET',body,identity={}){
     const r=await fetch(base+url,{method,headers:{'Content-Type':'application/json','X-Organizer-Request':'1',...(identity.token?{Authorization:'Bearer '+identity.token}:{}),...(identity.cookie?{Cookie:identity.cookie}:{}),...identity.headers},
       ...(body===undefined?{}:{body:JSON.stringify(body)})});
-    return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0],rawCookie:r.headers.get('set-cookie')};
+    return {status:r.status,data:await r.json(),mode:r.headers.get('x-activity-mode'),cookie:r.headers.get('set-cookie')?.split(';')[0],rawCookie:r.headers.get('set-cookie')};
   }
   async function call(url,method='GET',body,identity,status=200){
     const r=await raw(url,method,body,identity);
     assert.equal(r.status,status,method+' '+url+' '+(r.data.error||''));return r.data;
   }
-  const users=[];for(let i=0;i<(offField?6:5);i++)users.push(await call('/api/v2/session/test','POST',{}));
-  const [host,ref,player,other,outsider]=users, members=offField?[ref,player,other,users[5]]:users.slice(0,4);
-  const config={total:4,cats:1,mice:3,target:3,...(offField?{hostMode:'referee'}:{}),nickname:'主持名',venue};
+  const users=[];for(let i=0;i<count+(offField?2:1);i++)users.push(await call('/api/v2/session/test','POST',{}));
+  const [host,ref,player,other,outsider]=users, members=users.filter(p=>p!==outsider&&(!offField||p!==host));
+  const config={total:count,cats:1,mice:count-1,target:3,...(offField?{hostMode:'referee'}:{}),nickname:'主持名',venue};
   const room=await call('/api/v2/rooms','POST',config,host), rp='/api/v2/rooms/'+room.roomId;
   for(const [i,p] of members.filter(p=>p!==host).entries())await call(rp+'/join','POST',{nickname:'成员名'+i},p);
   async function pair(user,status=200){return call(rp+'/organizer/pair','POST',{},user,status);}
@@ -102,9 +108,10 @@ async function fixture(t,{disk=false,offField=false,venue={lat:32.05551,lng:118.
   const stamp=async()=>{const s=await op('state');return {matchId:s.matchId,expectedSeq:s.seq,commandId:randomUUID()};};
   async function control(action,body,status=200){const s=await op('state');return op('control/'+action,'POST',body||{phase:s.board.phase,matchId:s.matchId,expectedSeq:s.seq,commandId:randomUUID()},desk,status);}
   async function grant(enabled=true){return op('referee','PUT',{commandId:randomUUID(),expectedVersion:(await op('state')).version,playerId:ref.id,enabled});}
-  async function locate(matchId=null){
+  async function locate(matchId=null,subset=members){
     const roster=(await snap()).roster;
     for(const [i,p] of members.entries()){
+      if(!subset.includes(p))continue;
       if(matchId&&['captured','left'].includes(roster.find(x=>x.id===p.id)?.status))continue;
       await call(rp+'/location','POST',{lat:config.venue.lat+i*.00001,lng:config.venue.lng,accuracy:3,sampledAt:now,sampleSeq:++seq,coordinateSystem:'gcj02',...(matchId?{matchId}:{})},p);
     }
@@ -141,6 +148,108 @@ async function fixture(t,{disk=false,offField=false,venue={lat:32.05551,lng:118.
     screen:(token,status=200)=>call('/api/v2/screen','GET',undefined,{token},status),step(ms){now+=ms;},
     get origin(){return base;},get store(){return ctx.store;},get service(){return ctx.service;},get simulations(){return ctx.simulations;},async reboot(){await ctx.close();ctx=null;await boot();}};
 }
+
+test('八人准备时手机、地图、旧主持台与公开大屏按同一 30 秒边界计数，场外裁判不占座',async t=>{
+  const f=await fixture(t,{count:8,offField:true});
+  const token=(await f.op('screen','POST',{enabled:true})).token;
+  const path='workspace/rooms/'+f.room.roomId;
+  await f.locate();
+  for(const p of f.members)await f.call(f.rp+'/ready','POST',{ready:true},p);
+  async function compare(stage,expected){
+    const mobile=await f.snap(),desk=await f.op('state'),map=await f.op(path);
+    const display=await f.raw('/api/v2/screen','GET',undefined,{token});
+    assert.equal(display.mode,'official');
+    checkPublic(display.data,[f.room.code,f.room.roomId,f.player.id,'accuracy','position','members','simulated','hostMustReady']);
+    assert.equal(display.data.joined,8);
+    assert.equal(map.board.hostMustReady,false);
+    assert.equal(mobile.roster.find(p=>p.id===f.host.id).startReady,undefined);
+    const values=[mobile.roster.filter(p=>p.startReady).length,desk.board.ready,map.board.readyFresh,map.board.ready,display.data.ready];
+    assert.deepEqual(values,Array(5).fill(expected),stage);
+    t.diagnostic(stage+' 手机 / 主持台 / 地图 readyFresh / 地图 ready / 大屏 = '+values.join(' / '));
+  }
+  const rest=f.members.filter(p=>p!==f.player);
+  await compare('全部准备',8);
+  f.step(30000);await f.locate(null,rest);
+  await compare('30000 ms',8);
+  f.step(1);
+  await compare('30001 ms',7);
+  const member=(await f.op(path)).members.find(p=>p.id===f.player.id);
+  assert.equal(member.ready,true);assert.equal(member.online,false);assert.equal(member.lobbyFresh,false);
+  await f.locate(null,[f.player]);
+  await compare('重连刷新',8);
+  f.step(25000);
+  const outside=await f.call(f.rp+'/location','POST',{lat:f.config.venue.lat+.0045,lng:f.config.venue.lng,accuracy:3,sampledAt:f.service.now(),sampleSeq:200,coordinateSystem:'gcj02'},f.player);
+  assert.equal(outside.warning,'OUTSIDE_VENUE');
+  await compare('越界',7);
+  f.step(1);await f.locate(null,[f.player]);
+  await compare('回到场内',8);
+  const fix=f.service.positions.get(f.room.roomId+':'+f.player.id);
+  fix.venueRevision=1;await compare('旧场地定位',7);
+  fix.venueRevision=0;fix.sampledAt=f.service.now()-30001;await compare('采样超时',7);
+  fix.sampledAt=f.service.now();fix.receivedAt=f.service.now()-30001;await compare('接收超时',7);
+});
+
+test('参战房主未就绪时拒绝开局；正式场归档不被下一场的模拟玩家改写',async t=>{
+  const f=await fixture(t),path='workspace/rooms/'+f.room.roomId;
+  await f.locate();
+  for(const p of f.members.slice(1))await f.call(f.rp+'/ready','POST',{ready:true},p);
+  assert.equal((await f.op(path)).board.hostMustReady,true);
+  assert.equal((await f.op('state')).hostMustReady,true);
+  assert.equal((await f.control('start',null,400)).error,'NOT_READY');
+  const official=await f.start();await f.control('cancel');
+  await f.op(path+'/simulated-players','POST',{commandId:randomUUID()});
+  const next=await f.op(path);
+  assert.equal(next.attendance.mode,'rehearsal');assert.equal(next.roundMode,'official');
+  const exercise=await f.start();await f.control('cancel');
+  for(const [mode,id] of [['official',official],['rehearsal',exercise]]){
+    const result=await f.op('workspace/archive?mode='+mode);
+    assert.deepEqual(result.totals,{official:1,rehearsal:1});
+    assert.deepEqual(result.matches.map(m=>[m.mode,m.matchId]),[[mode,id]]);
+    assert.equal((await f.op('reports/'+id)).attendance.mode,mode);
+  }
+  await f.op('workspace/archive?mode=all','GET',undefined,f.desk,400);
+});
+
+test('换房主后旧票据和投屏立即失效，新房主不继承上一轮的个人轨迹',async t=>{
+  const f=await fixture(t),id=await f.start(),path='workspace/rooms/'+f.room.roomId;
+  await f.locate(id);await f.control('cancel');
+  const who=path+'/players/'+f.player.id+'?match='+id;
+  assert.ok((await f.op(who)).points.length);
+  const token=(await f.op('screen','POST',{enabled:true})).token;
+  await f.call(f.rp+'/leave','POST',{},f.host);
+  await f.screen(token,401);await f.op(path,'GET',undefined,f.desk,401);
+  const next=await f.login(f.ref);
+  const current=await f.op(path,'GET',undefined,next);
+  assert.equal(current.tracksVisible,false);
+  assert.ok(current.members.every(p=>p.position===null));
+  await f.op(who,'GET',undefined,next,403);
+  await f.op(path+'/reports/'+id,'GET',undefined,next,403);
+  assert.deepEqual((await f.op('workspace/archive','GET',undefined,next)).totals,{official:0,rehearsal:0});
+});
+
+test('工作台七天边界同时约束人员轨迹、位置回填、抓捕坐标与步数，即使尚未清库',async t=>{
+  const f=await fixture(t),id=await f.start();
+  await f.chase(id);
+  const mouse=(await f.snap()).roster.find(p=>p.role==='mouse');
+  const {RETENTION_MS}=require('./tracks'),{detail,roomSnapshot}=require('./organizer/workspace');
+  const at=f.service.now();
+  const steps=require('./organizer/steps');
+  await steps.record(f.service,f.room.roomId,mouse.id,id,{at,day:steps.dayInChina(at),count:50,source:'simulation'});
+  await f.capture(id);
+  await f.control('cancel');
+  const room=await f.store.room(f.room.roomId);
+  f.step(RETENTION_MS);
+  for(const available of [true,false]){
+    const d=await detail(f.store,f.service,room,mouse.id,id,0,f.host.id);
+    const current=await roomSnapshot(f.store,f.service,room);
+    assert.equal(!!d.points.length,available);
+    assert.equal(!!d.captures[0].position,available);
+    assert.equal(!!d.steps,available);
+    assert.equal(!!current.members.find(p=>p.id===mouse.id).position,available);
+    assert.equal(d.retainedFrom,f.service.now()-RETENTION_MS);
+    f.step(1);
+  }
+});
 
 test('confirmed room deletion archives exactly once, isolates owners and revokes player, desk and screen access',async t=>{
   const f=await fixture(t),roomId=f.room.roomId,map=root+'workspace/rooms/'+roomId;

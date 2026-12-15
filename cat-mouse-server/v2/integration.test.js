@@ -148,7 +148,7 @@ test('weak GPS and missing heartbeats keep seats and the match clock, and stale 
   assert.ok(current.notices.some(n=>n.text.includes('连接暂时中断')));
   assert.ok(current.notices.some(n=>n.text.includes('位置信息无法更新')));
   const token=await service.token(roomId,mouse);
-  await assert.rejects(service.capture(roomId,cat,{commandId:crypto.randomUUID(),matchId:started.match.id,token:token.token}),/LOCATION_REQUIRED/);
+  await assert.rejects(service.capture(roomId,cat,{commandId:crypto.randomUUID(),matchId:started.match.id,token:token.token}),/CAPTURE_POSITION_STALE/);
   assert.equal((await store.query('SELECT accuracy FROM match_track_points WHERE match_id=$1',[started.match.id])).rows[0].accuracy,150);
   await service.pause(roomId,host,'host');await service.resume(roomId,host);
   now+=started.rules.chasingMs+1;

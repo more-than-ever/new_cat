@@ -1,7 +1,9 @@
 'use strict';
 
-// Offline counterfactual model. Only the baseline constants are imported from the service.
+// Offline grid model. LIVE is the public supply mode. Explicit legacy arms
+// compare hypothetical equipment or budgets, never remote intelligence.
 const { nextRoundRules, preset, targetFor } = require('../../v2/rules');
+const { awardCapture } = require('../../v2/organizer/activity');
 const rule = nextRoundRules(preset(8));
 const STEP = 2;
 const HIDE = rule.hidingMs / 1000;
@@ -18,6 +20,7 @@ const STANDARD = { cats: 2, mice: 6, nodes: 7, spacing: 50, bridges: false, pace
   attention: 0.78, useChance: 0.9, scan: 4, error: 6, drop: 0 };
 const FIXED = { economy: 'fixed', kit: 'mixed', order: 'mixed' };
 const NO_ITEMS = { ...FIXED, economy: 'off' };
+const LIVE = { economy:'upfront', kit:'quiet+cloak', order:'mixed', zones:'rotating' };
 const PACES = [1.4, 2, 2.7];
 const ORDERS = [[1, 1, 1], [2, 2], [3, 1]];
 
@@ -100,7 +103,7 @@ function makePlayers(seed, scene, config, map) {
         item, plan: ORDERS[order], used: 0, earned: config.economy === 'off' ? 0 : config.economy === 'upfront' ? 6 : 4,
         spent: 0, level: 0, from: Infinity, until: -Infinity, readyAt: 0, meters: 0, catches: 0, caughtAt: null,
         protectedContact: false,
-        lock: null, clue: null, fix: null, memory: new Map(), x: start.x, y: start.y, node: map.center,
+        lock: null, contacts:0, score:0, fix: null, memory: new Map(), x: start.x, y: start.y, node: map.center,
         next: map.center, previous: -1, roam: -1, roamBucket: -1 });
     }
   }
@@ -127,50 +130,42 @@ function buy(p, t, level) {
   return true;
 }
 function updateFix(p, seed, t, scene) {
-  if ((t + 2 * (p.id % 2)) % 4 !== 0 && p.fix) return;
-  if (noise(seed, t, p.id, 10) < scene.drop) return;
-  const angle = 2 * Math.PI * noise(seed, t, p.id, 11);
-  const r = scene.error * Math.sqrt(noise(seed, t, p.id, 12));
+  if ((t + 2 * ((p.seat??p.id) % 2)) % 4 !== 0 && p.fix) return;
+  if (noise(seed, t, p.seat??p.id, 10) < scene.drop) return;
+  const angle = 2 * Math.PI * noise(seed, t, p.seat??p.id, 11);
+  const r = scene.error * Math.sqrt(noise(seed, t, p.seat??p.id, 12));
   p.fix = { id: p.id, x: p.x + r * Math.cos(angle), y: p.y + r * Math.sin(angle), t };
 }
-function updateClue(mouse, seed, t) {
-  const period = rule.intelMs / 1000;
-  const bucket = Math.floor(t / period + noise(seed, 0, 0, 70));
-  if (mouse.clue?.bucket === bucket && square(mouse.clue, mouse.fix) <= rule.vision.clueRadiusM ** 2) return;
-  const angle = 2 * Math.PI * noise(seed, t, mouse.id, 13);
-  const offset = 25 + Math.floor(noise(seed, t, mouse.id, 14) * 31);
-  mouse.clue = { x: mouse.fix.x + offset * Math.cos(angle), y: mouse.fix.y + offset * Math.sin(angle),
-    bucket, coarse: true };
-}
 function emptyEffects() { return { eagle: 0, quiet: 0, cloak: 0, listen: 0 }; }
-// Only the authorized signals leave this function. Anonymous circles have no target ID.
-function teamSignals(cats, mice, seed, t, effects) {
+// The current game never sends out-of-range circles. Only a fresh observer
+// within the viewer's allowed team can supply an exact position.
+function teamSignals(cats, mice, seed, t, effects, vision=rule.vision) {
   const views = { cat: [], mouse: [] };
   for (const [watch, targets, viewer] of [[cats, mice, 'cat'], [mice, cats, 'mouse']]) {
     if (viewer === 'cat' && t < 0) continue;
-    const catView = viewer === 'cat', base = catView ? rule.vision.catM : rule.vision.mouseM;
+    const catView = viewer === 'cat', base = catView ? vision.catM : vision.mouseM;
+    const share=(catView?vision.catTeamShare:vision.mouseTeamShare)??vision.teamShare;
+    if(!share)for(const p of watch)(views.individual??={})[p.id]=[];
     const extend = catView ? 'eagle' : 'listen', mask = catView ? 'cloak' : 'quiet';
-    const allFresh = watch.every(p => fresh(p, t));
     for (const target of targets) {
       if (!fresh(target, t)) continue;
-      if (catView) updateClue(target, seed, t);
-      let exact = false, baseExact = false, bufferClear = true;
+      let exact = false, baseExact = false;
+      const hidden=active(target,mask,t);
       for (const p of watch) {
         if (!fresh(p, t)) continue;
         const d2 = square(p.fix, target.fix);
         const range = active(p, extend, t) ? ITEMS[extend].range[p.level] : base;
         if (d2 <= base * base) baseExact = true;
-        if (d2 <= range * range) exact = true;
-        if (d2 <= rule.vision.clueBufferM ** 2) bufferClear = false;
+        if (d2 <= range * range) {
+          exact = true;
+          if(!share&&!hidden)views.individual[p.id].push(target.fix);
+        }
       }
-      const circle = catView && !exact && allFresh && bufferClear;
-      if (active(target, mask, t)) {
-        if (exact || circle) effects[mask] += STEP;
+      if (hidden) {
+        if (exact) effects[mask] += STEP;
       } else if (exact) {
         if (!baseExact) effects[extend] += STEP;
-        views[viewer].push(target.fix);
-      } else if (circle) {
-        views.cat.push(target.clue);
+        if(share)views[viewer].push(target.fix);
       }
     }
   }
@@ -184,7 +179,7 @@ function personalView(p, enemies, shared, t) {
   for (const e of enemies) {
     if (sameLane(p, e) && square(p, e) <= 18 ** 2) current.push({ id: e.id, x: e.x, y: e.y });
   }
-  for (const v of current) if (!v.coarse) p.memory.set(v.id, { x: v.x, y: v.y, seen: t, remembered: true });
+  for (const v of current) p.memory.set(v.id, { x: v.x, y: v.y, seen: t, remembered: true });
   for (const [id, v] of p.memory) {
     if (t - v.seen > 12) p.memory.delete(id);
     else if (v.seen < t) current.push(v);
@@ -196,10 +191,10 @@ function chooseUse(p, view, t, seed, scene) {
       p.earned - p.spent < PRICES[p.plan[p.used]]) return;
   // Each player checks at a 10 s cadence with an independent phase.
   const useChance = p.band === 0 ? (scene.slowUse ?? scene.useChance) : scene.useChance;
-  if ((t / STEP + p.id) % 5 !== 0 || noise(seed, t, p.id, 17) >= useChance) return;
-  const near = radius => view.some(v => !v.coarse && !v.remembered && square(p, v) <= radius * radius);
+  if ((t / STEP + (p.seat??p.id)) % 5 !== 0 || noise(seed, t, p.seat??p.id, 17) >= useChance) return;
+  const near = radius => view.some(v => !v.remembered && square(p, v) <= radius * radius);
   const trigger = p.item === 'gold' ? near(32) : p.item === 'quiet' ? near(150) : p.item === 'cloak' ? near(120)
-    : p.item === 'eagle' ? !near(160) && view.some(v => v.coarse) : !near(140);
+    : p.item === 'eagle' ? !near(160) : !near(140);
   if (trigger) buy(p, t, p.plan[p.used]);
 }
 
@@ -207,17 +202,17 @@ function chooseRoad(p, view, allies, map, seed, t, attention) {
   const links = map.nodes[p.node].links;
   const roamBucket = Math.floor((t + HIDE) / 54);
   if (roamBucket !== p.roamBucket || p.roam === p.node) {
-    p.roam = Math.floor(noise(seed, t, p.id, 20) * map.nodes.length);
+    p.roam = Math.floor(noise(seed, t, p.seat??p.id, 20) * map.nodes.length);
     p.roamBucket = roamBucket;
   }
   let goal = p.roam, target = null;
-  const reading = noise(seed, t, p.id, 21) < attention;
+  const reading = noise(seed, t, p.seat??p.id, 21) < attention;
   if (p.role === 'cat' && reading) {
     let lowest = Infinity;
     for (const v of view) {
       const ownDist = Math.sqrt(square(p, v));
       const covered = allies.some(a => a !== p && fresh(a, t) && square(a.fix, v) < (Math.max(0, ownDist - 10)) ** 2);
-      const score = ownDist + (v.coarse ? 35 : 0) + (v.remembered ? 12 : 0) + (covered ? 55 : 0);
+      const score = ownDist + (v.remembered ? 12 : 0) + (covered ? 55 : 0);
       if (score < lowest) { lowest = score; target = v; }
     }
     if (target) goal = map.nearest(target);
@@ -236,7 +231,7 @@ function chooseRoad(p, view, allies, map, seed, t, attention) {
       score = close ? 0.28 * progress + Math.sqrt(nearest) : 0.65 * progress + 0.65 * Math.sqrt(nearest);
     }
     if (node === p.previous) score -= 0.30 * map.spacing;
-    score += noise(seed, t, p.id, 30 + node) * map.spacing * 0.48;
+    score += noise(seed, t, p.seat??p.id, 30 + node) * map.spacing * 0.48;
     if (score > top) { top = score; best = node; }
   }
   return best;
@@ -261,13 +256,16 @@ function advance(p, view, allies, map, scene, seed, t) {
     if (move >= left) { p.x = dest.x; p.y = dest.y; p.previous = p.node; p.node = p.next; }
   }
 }
-function resolveLocks(cats, t, targetRemaining) {
+function resolveLocks(cats, t, targetRemaining, match={}) {
   let captured = 0;
   for (const cat of cats) {
     const lock = cat.lock;
     if (!lock || t < lock.end || t >= CHASE) continue;
     const mouse = lock.mouse;
-    if (fresh(cat, t) && fresh(mouse, t) && square(cat.fix, mouse.fix) <= 50 ** 2) {
+    // Scanning uses the 20 s capture window, independently of 5 s visibility.
+    if (t<lock.expiresAt && cat.fix && mouse.fix && t-cat.fix.t<=20 && t-mouse.fix.t<=20
+        && square(cat.fix, mouse.fix) <= (50+1e-7) ** 2) {
+      cat.score+=awardCapture(match);
       cat.catches++; mouse.caughtAt = t; captured++;
     }
     cat.lock = null; mouse.lock = null;
@@ -288,46 +286,85 @@ function startLocks(cats, mice, t, scan) {
   pairs.sort((a, b) => a.d - b.d);
   for (const { cat, mouse } of pairs) {
     if (cat.lock || mouse.lock) continue;
-    const lock = { mouse, end: t + scan }; cat.lock = lock; mouse.lock = lock;
+    cat.contacts++; mouse.contacts++;
+    const lock = { mouse, end:t+scan, expiresAt:t+rule.tokenMs/1000 }; cat.lock = lock; mouse.lock = lock;
   }
 }
-function simulate(seed, scenario = {}, variant = FIXED) {
-  const scene = { ...STANDARD, ...scenario }, config = { ...FIXED, ...variant };
+// reinforce-v2 counts a new arrival immediately for the target, but that
+// player cannot see, earn, move or be scanned until their first valid fix.
+function reinforcement(scene,cats,mice,target) {
+  const role=cats<Math.round((cats+mice+1)*scene.cats/(scene.cats+scene.mice))?'cat':'mouse';
+  const ratio=scene.target&&scene.target!==targetFor(scene.mice)?scene.target/scene.mice:.6;
+  const next=mice+Number(role==='mouse');
+  return {role,target:Math.min(next,Math.max(target,Math.ceil(next*ratio-1e-9)))};
+}
+function simulate(seed, scenario = {}, variant = LIVE) {
+  const scene = { ...STANDARD, seeking:.55, ...scenario }, config = { ...FIXED, ...variant };
   const map = grid(scene.nodes, scene.spacing, scene.bridges);
   const players = makePlayers(seed, scene, config, map);
-  const supplyRound=config.zones?require('./supply-trial.cjs').create(players,map,scene,config,seed,noise,CHASE):null;
-  const cats = players.filter(p => p.role === 'cat'), mice = players.filter(p => p.role === 'mouse');
-  const effects = emptyEffects(), target = scene.target ?? targetFor(scene.mice);
-  let captures = 0, end = CHASE, first = null;
-  for (let t = -HIDE; t < CHASE; t += STEP) {
-    for (const p of players) if (p.caughtAt === null) updateFix(p, seed, t, scene);
-    const n = resolveLocks(cats, t, target - captures);
-    captures += n;
-    if (n && first === null) first = t;
-    if (captures === target) { end = t; break; }
-    const live = mice.filter(p => p.caughtAt === null);
-    if (n) for (const cat of cats) for (const mouse of mice) {
-      if (mouse.caughtAt === t) cat.memory.delete(mouse.id);
-    }
-    if(t>=0&&supplyRound)supplyRound.sample(t);
-    startLocks(cats, live, t, scene.scan);
-    const team = teamSignals(cats, live, seed, t, effects);
-    const views = players.map(p => p.caughtAt === null ?
-      personalView(p, p.role === 'cat' ? live : cats, team[p.role], t) : []);
-    // Commands use the preceding snapshot. The next 2 s observation sees a new effect.
-    if (t >= 0 && config.economy !== 'off') for (const p of players) {
-      if (p.caughtAt !== null) continue;
-      p.earned = creditLimit(config.economy, t, p.meters);
-      chooseUse(p, views[p.id], t, seed, scene);
-    }
-    for (const p of players) if (p.caughtAt === null) advance(p, views[p.id],
-      p.role === 'cat' ? cats : live, map, scene, seed, t);
+  if(scene.seats){
+    if(scene.seats.length!==players.length || new Set(scene.seats).size!==players.length ||
+       scene.seats.some(i=>!Number.isInteger(i)||!players[i]))throw Error('Invalid crossover seats');
+    const profiles=players.map(({band,speed,plan})=>({band,speed,plan}));
+    for(const p of players)Object.assign(p,profiles[scene.seats[p.id]],{seat:scene.seats[p.id]});
   }
-  return { win: captures >= target ? 1 : 0, end, captures, first, effects,
-    goldContacts: mice.filter(p => p.protectedContact).length,
-    players: players.map(p => ({ id: p.id, role: p.role, band: p.band, item: p.item, earned: p.earned,
-      ...(supplyRound?{awards:p.awards}:{}),spent: p.spent, uses: p.used, tiers: p.plan.slice(0, p.used), caught: p.caughtAt !== null ? 1 : 0,
-      catches: p.catches, seconds: p.caughtAt ?? end })) };
+  const effects=emptyEffects(),match={capturePoints:scene.capturePoints??1,score:{cat:0,mouse:0}};
+  let target=scene.target??targetFor(scene.mice);
+  const arrivals=[];
+  let nc=scene.cats,nm=scene.mice,plannedTarget=target;
+  for(const at of scene.lateJoins||[]){
+    if(!Number.isInteger(at)||at<0||at>=CHASE||at%STEP||at<(arrivals.at(-1)?.at??0)||players.length>=60)
+      throw Error('Invalid arrival schedule');
+    const assigned=reinforcement(scene,nc,nm,plannedTarget),role=assigned.role;
+    if(role==='cat')nc++;else nm++;
+    plannedTarget=assigned.target;
+    const id=players.length;
+    const template=players.find(p=>p.role===role);
+    const entrant={...template,id,seat:id,joinAt:at,enteredAt:null,band:1,
+      speed:PACES[1]*(.90+.20*noise(seed,0,id,6)),memory:new Map()};
+    players.push(entrant);arrivals.push({at,id,...assigned});
+  }
+  const vision={...rule.vision,...scene.vision};
+  const supplyRound=config.zones?require('./supply-trial.cjs').create(players,map,{...scene,vision},config,seed,noise,CHASE):null;
+  let captures=0,end=CHASE,first=null,firstContact=null;
+  for(let t=-HIDE;t<CHASE;t+=STEP){
+    for(const arrival of arrivals)if(arrival.at===t)target=arrival.target;
+    for(const p of players){
+      if(p.caughtAt!==null||t<(p.joinAt??-HIDE))continue;
+      updateFix(p,seed,t,scene);
+      if(p.enteredAt===null&&p.fix)p.enteredAt=t;
+    }
+    const playing=players.filter(p=>p.enteredAt!==null && p.caughtAt===null);
+    const cats=playing.filter(p=>p.role==='cat'),mice=playing.filter(p=>p.role==='mouse');
+    const n=resolveLocks(cats,t,target-captures,match);
+    captures+=n;
+    if(n&&first===null)first=t;
+    if(captures>=target){end=t;break;}
+    const live=mice.filter(p=>p.caughtAt===null);
+    if(n)for(const cat of cats)for(const mouse of mice)if(mouse.caughtAt===t)cat.memory.delete(mouse.id);
+    if(t>=0&&supplyRound)supplyRound.sample(t);
+    startLocks(cats,live,t,scene.scan);
+    if(firstContact===null && cats.some(p=>p.lock))firstContact=t;
+    const team=teamSignals(cats,live,seed,t,effects,vision);
+    const views=[];
+    for(const p of playing)if(p.caughtAt===null)views[p.id]=personalView(p,
+      p.role==='cat'?live:cats,team.individual?.[p.id]??team[p.role],t);
+    for(const p of playing){
+      if(p.caughtAt!==null)continue;
+      if(t>=0&&config.economy!=='off'){
+        p.earned=creditLimit(config.economy,t,p.meters);
+        chooseUse(p,views[p.id],t,seed,scene);
+      }
+    }
+    for(const p of playing)if(p.caughtAt===null)advance(p,views[p.id],
+      p.role==='cat'?cats:live,map,scene,seed,t);
+  }
+  return {win:Number(captures>=target),end,captures,target,first,firstContact,effects,score:match.score,
+    arrivals:arrivals.filter(r=>r.at<=end).map(r=>({...r,enteredAt:players[r.id].enteredAt})),
+    goldContacts:players.filter(p=>p.protectedContact).length,
+    players:players.filter(p=>p.enteredAt!==null).map(p=>({id:p.id,seat:p.seat??p.id,role:p.role,band:p.band,item:p.item,earned:p.earned,
+      ...(supplyRound?{awards:p.awards}:{}),spent:p.spent,uses:p.used,tiers:p.plan.slice(0,p.used),caught:Number(p.caughtAt!==null),
+      contacts:p.contacts,score:p.score,catches:p.catches,seconds:(p.caughtAt??end)-(p.enteredAt??0)}))};
 }
-module.exports = { rule, HIDE, CHASE, STEP, ITEMS, PRICES, STANDARD, NO_ITEMS, FIXED, ORDERS,
+module.exports = { rule, HIDE, CHASE, STEP, ITEMS, PRICES, STANDARD, NO_ITEMS, FIXED, LIVE, reinforcement, ORDERS,
   simulate, grid, guardIndex, makePlayers, creditLimit, buy, teamSignals, emptyEffects, startLocks, resolveLocks, personalView };

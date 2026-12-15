@@ -25,7 +25,7 @@ function describe(xs){
   const mean=avg(xs),sd=Math.sqrt(xs.reduce((s,x)=>s+(x-mean)**2,0)/(xs.length-1)),margin=1.96*sd/Math.sqrt(xs.length);
   return {mean:rounded(mean),ci95:[rounded(mean-margin),rounded(mean+margin)]};
 }
-const output={model:'supply-v1',countPerArm:count,firstSeed,scenarios,totalGames:0,results:{}};
+const output={model:'supply-study-2',supplyRules:'supply-v1',remoteClues:false,countPerArm:count,firstSeed,scenarios,totalGames:0,results:{}};
 for(const [name,scene] of Object.entries(scenarios)){
   const variants=name==='compact'?Object.keys(designs):['off','walking','encounter'];
   const results=Object.fromEntries(variants.map(v=>[v,[]]));

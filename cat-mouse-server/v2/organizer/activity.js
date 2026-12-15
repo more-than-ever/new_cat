@@ -33,15 +33,27 @@ function comment(value) {
   return value.trim();
 }
 
+// Count only the participants the start command would actually admit. A click
+// on Ready survives a stale fix, a disconnection and a subsequent valid fix.
+function readiness(room, service) {
+  const players=service.nonRefereeMembers(room.state);
+  const ready=new Set(players.filter(p=>service.startReady(p,room.id,room.state.venueRevision||0)).map(p=>p.id));
+  return {players,ready,hostMustReady:!service.isReferee(room.state,room.owner_id)&&!ready.has(room.owner_id)};
+}
+
+function attendance(players) {
+  const simulated=players.filter(p=>p.simulated===true).length;
+  return {mode:simulated?'rehearsal':'official',simulated,human:players.length-simulated};
+}
+
 // The display contract is an allowlist shared with the read-only part of the desk.
 // Never build a projector response by spreading a room or a player's snapshot.
-function board(state, now) {
+function board(state, now, {players,ready}) {
   const m = state.match;
-  const players=state.members.filter(p=>state.hostMode!=='referee'||p.id!==state.refereeId);
   const remainingMs = !m || ended(m) ? 0 : m.phase === 'PAUSED' ? m.remainingMs : m.endsAt - now;
   return {
     serverTime: now, phase: m?.phase || 'LOBBY', remainingMs: Math.max(0, remainingMs),
-    joined: players.length, ready: players.filter(p => p.ready).length, capacity: state.rules.total,
+    joined: players.length, ready: ready.size, capacity: state.rules.total,
     captured: m?.captured || 0, target: m?.target ?? state.rules.target ?? targetFor(state.rules.mice),
     score: score(m), capturePoints: points(m), revision: m?.ruleRevision || 1, outcome: m?.outcome || null
   };
@@ -149,4 +161,4 @@ async function setReferee(service, id, actor, input) {
   });
 }
 
-module.exports = { deskRole, requireRole, board, rule, score, points, awardCapture, ensurePlayerScores, adjudicate, setReferee, ended, fields };
+module.exports = { deskRole, requireRole, board, readiness, attendance, rule, score, points, awardCapture, ensurePlayerScores, adjudicate, setReferee, ended, fields };

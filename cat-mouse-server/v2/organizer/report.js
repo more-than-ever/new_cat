@@ -1,6 +1,7 @@
 'use strict';
 
 const { isUuid } = require('../store');
+const { attendance } = require('./activity');
 
 const ascendingEvents = 'SELECT seq,kind,payload,created_at FROM events WHERE match_id=$1 ORDER BY seq';
 
@@ -38,9 +39,10 @@ async function recentLedger(db, match, members) {
 }
 
 async function history(db, roomId, actor, platform=false) {
-  const {rows} = await db.query(`SELECT match_id, result->>'endedAt' AS ended, result->>'outcome' AS outcome
+  const {rows} = await db.query(`SELECT match_id, result->>'endedAt' AS ended, result->>'outcome' AS outcome,
+    result->'participants' @> '[{"simulated":true}]'::jsonb AS rehearsal
     FROM match_results WHERE room_id=$1 AND (result->>'ownerId'=$2 OR $3::boolean) ORDER BY (result->>'endedAt')::bigint DESC, match_id LIMIT 50`, [roomId, actor,platform]);
-  return rows.map(r => ({matchId:r.match_id, endedAt:Number(r.ended), outcome:r.outcome}));
+  return rows.map(r => ({matchId:r.match_id, endedAt:Number(r.ended), outcome:r.outcome,mode:r.rehearsal?'rehearsal':'official'}));
 }
 
 async function report(db, roomId, actor, matchId, platform=false) {
@@ -85,7 +87,7 @@ async function report(db, roomId, actor, matchId, platform=false) {
   return {
     matchId, outcome:result.outcome, reason:result.reason, startedAt, endedAt:result.endedAt,
     elapsedMs, pausedMs, activeMs:elapsedMs === null ? null : Math.max(0,elapsedMs - pausedMs),
-    participants:[...people.values()], captured, target:result.target, capturePoints, adjustments, score,
+    attendance:attendance(result.participants), participants:[...people.values()], captured, target:result.target, capturePoints, adjustments, score,
     pauses, lateJoins, rulesVersion:result.rulesVersion, finalRule:result.rule || {revision:1,target:result.target,capturePoints:1},
     currentCaptured, reconciled:currentCaptured === result.captured && (!result.score || (score.cat === result.score.cat && score.mouse === result.score.mouse)),
     timeline

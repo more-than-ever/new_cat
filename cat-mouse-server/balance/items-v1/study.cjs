@@ -125,16 +125,16 @@ function main() {
   if (![runs,extra].every(n => Number.isSafeInteger(n) && n >= 2 && n <= 20000)) throw Error('2..20000 seeds per arm');
   if ((args.includes('--n') || args.includes('--confirm')) && !args.includes('--out')) throw Error('Use --out for a custom sample size');
   const baseline = { version: rule.version, hidingSeconds: rule.hidingMs/1000, chaseSeconds: rule.chasingMs/1000,
-    vision: rule.vision, cluePeriodSeconds: rule.intelMs/1000, tokenSeconds: rule.tokenMs/1000 };
+    vision: rule.vision, remoteClues:false, tokenSeconds: rule.tokenMs/1000 };
   const seeds = { main: 30112026, confirmation: 90112026, wallet: 51113026, walletConfirmation: 71113026 };
-  const result = { model: 'items-study-1', baseline, items: ITEMS, prices: PRICES.slice(1), orders: ORDERS,
+  const result = { model: 'items-study-2', baseline, items: ITEMS, prices: PRICES.slice(1), orders: ORDERS,
     seeds, runsPerArm: runs, confirmationRunsPerArm: extra,
     study: runBatch(scenarios, runs, seeds.main), confirmation: runBatch(confirm, extra, seeds.confirmation),
     wallet: runBatch(walletScenes, runs, seeds.wallet, 'quiet+cloak'),
     walletConfirmation: runBatch(walletScenes, extra, seeds.walletConfirmation, 'quiet+cloak') };
   result.simulatedMatches = [result.study,result.confirmation,result.wallet,result.walletConfirmation].flatMap(Object.values)
     .flatMap(s => Object.values(s.results)).reduce((n, r) => n + r.n, 0);
-  const out = path.resolve(opt('--out', path.join(__dirname, 'results.json')));
+  const out = path.resolve(opt('--out', path.join(__dirname, 'results-v2.json')));
   fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
   console.log('Simulated matches', result.simulatedMatches, 'Output', out);
 }
