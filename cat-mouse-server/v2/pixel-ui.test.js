@@ -124,7 +124,9 @@ test('all pixel controls bind existing handlers with an accessible label and sca
 test('dynamic room and terminal action labels use native text when source-button copy would be wrong',()=>{
   const roomWxml=read('pages/room/room.wxml');
   assert.ok(control('room','openVenueActionSheet'));
-  assert.match(roomWxml,/bindtap="openVenueActionSheet"[\s\S]*?{{venue\?'调整范围':'设定范围'}}/);
+  assert.equal(attr(control('room','openVenueActionSheet'),'wx:if'),'{{!venue}}');
+  assert.match(roomWxml,/<view wx:if="{{venue}}" class="venuePreviewRow">[\s\S]*?bindtap="openVenueActionSheet"[\s\S]*?<text>调整范围<\/text>/);
+  assert.doesNotMatch(roomWxml,/bindtap="openVenueEditor"/);
   const cases=[
     ['room','start',{canStart:true},'开始活动',false],
     ['map','leave',{terminal:true},'回首页',true],

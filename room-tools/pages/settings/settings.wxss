@@ -90,6 +90,12 @@
 .sdvNight .switchRail.isOn{background:#4d8239}
 @media(prefers-reduced-motion:reduce){.switchThumb{transition:none}}
 .supplyState{display:block;margin-top:-2px}
+.batchNotice{margin-bottom:8px;font-size:calc(13px * var(--font-scale,1));line-height:1.4;color:var(--setting-accent)}
+.legacyChase{margin-top:10px;padding:10px 0;border-top:1px dashed var(--setting-line)}
+.legacyChase .sdvBtn{min-height:44px;margin-top:6px}
+.supplySettings .ruleState{white-space:nowrap}
+.fontLarge .supplySettings .sectionTitle{font-size:calc(14px * var(--font-scale,1))}
+.fontLarge .supplySettings .switchRow{gap:4px}
 .supplyGuide{padding:6px 0 0}
 .supplyGuideArt{display:block;width:100%;height:auto;image-rendering:pixelated}
 .supplyGuideLabels{display:flex;gap:4px;margin-top:4px;color:var(--setting-dim);font-size:calc(11px * var(--font-scale,1));line-height:1.35}

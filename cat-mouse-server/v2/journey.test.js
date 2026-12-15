@@ -229,3 +229,101 @@ test('separate vision switches retain all four modes and immediate supply does n
  assert.equal(p.data.supplyChecked,true);assert.equal(p.data.dirty,true);
  assert.deepEqual({...p.changes()},{catTeamShare:false,chaseMinutes:15});
 });
+
+test('lobby gaps explain each missing seat once, keep authorized starts and link to the roster',()=>{
+ const {page:p,wx}=fixture(room);
+ const roster=[seat('me'),{...seat('fresh'),presence:'reconnecting'},seat('stale',true,false),
+   {...seat('away',false),presence:'reconnecting'},seat('pending',false),{...seat('bot'),simulated:true}];
+ const s=lobby(roster);
+ p.acceptRoom(s);
+ assert.equal(p.data.readyCount,3);
+ assert.equal(p.data.simulatedCount,1);
+ assert.equal(p.data.earlyStart,true);
+ assert.deepEqual([...p.data.gapItems],['2人未进房','1人待准备','1人待刷新定位','1人待重连']);
+ p.showRoster();assert.equal(p.data.roomAnchor,'lobbyRoster');
+ let route;wx.navigateTo=x=>{route=x.url;};
+ p.openVenueView();assert.match(route,/field-editor/);assert.doesNotMatch(route,/readonly/);
+ p.acceptRoom({...s,version:4,owner:false,roster:roster.slice(0,5)});
+ assert.equal(p.data.simulatedCount,0);assert.equal(p.data.canStart,false);
+ p.openVenueView();assert.match(route,/readonly=1/);
+ p.acceptRoom({...s,version:5,roster:[{...seat('me'),isReferee:true},seat('a'),seat('b')],
+   hostMode:'referee',isReferee:true,rules:{total:2,cats:1,mice:1}});
+ assert.equal(p.data.participantCount,2);assert.equal(p.data.readyCount,2);
+ assert.equal(p.data.gapItems.length,0);assert.equal(p.data.canStart,true);assert.equal(p.data.earlyStart,false);
+});
+
+test('create summary preserves edited seats and referee choice, with invalid inputs still reachable',()=>{
+ const {page:p}=fixture(room);
+ p.data.roomId='';
+ assert.equal(p.data.teamExpanded,false);assert.equal(p.data.hostExpanded,false);
+ p.toggleCreateTeams();
+ const input=(field,value)=>p.teamInput({currentTarget:{dataset:{field}},detail:{value}});
+ input('total','');p.toggleCreateTeams();assert.equal(p.data.teamExpanded,true);
+ input('total','12');input('catsCount','3');p.targetInput({detail:{value:'5'}});
+ p.toggleCreateTeams();assert.equal(p.data.teamExpanded,false);
+ p.toggleHostOptions();p.selectHostMode({currentTarget:{dataset:{mode:'referee'}}});
+ assert.equal(p.data.hostExpanded,false);assert.equal(p.data.hostMode,'referee');
+ p.applyRoom({venue:{mapId:'native-gcj02-v1',lat:32,lng:118,radiusM:210}});
+ p.toggleCreateTeams();
+ assert.deepEqual([p.data.total,p.data.catsCount,p.data.miceCount,p.data.targetCount],[12,3,9,5]);
+});
+
+test('legacy times stay exact in both screens and cannot leak into an unrelated save',async()=>{
+ for(const minutes of [1,2,61,90,120]){
+  const s=lobby([seat('me'),seat('other')]);s.rules.chasingMs=minutes*60000;
+  const lobbyPage=fixture(room).page;lobbyPage.acceptRoom(s);
+  assert.ok(lobbyPage.data.detailSummaryText.includes('追逐 '+minutes+'分'));
+  const {page:p,api,wx}=fixture(settings);
+  let submitted;
+  api.room=async()=>s;api.settings=async(_,body)=>{submitted=body;return {version:4};};wx.navigateBack=()=>{};
+  await p.load();assert.equal(p.data.chaseMinutes,minutes);assert.equal(p.data.legacyMinutes,minutes);
+  p.stepRule({currentTarget:{dataset:{field:'chaseMinutes',direction:-1}}});
+  p.commitRule(slider('chaseMinutes',7));
+  assert.equal(p.data.chaseMinutes,minutes);assert.equal(p.data.dirty,false);
+  p.toggleLegacyChase();assert.equal(p.data.chaseMinutes,minutes<3?3:60);assert.equal(p.data.dirty,true);
+  p.toggleLegacyChase();assert.equal(p.data.chaseMinutes,minutes);assert.equal(p.data.dirty,false);
+  p.toggleAllowLateJoin();await p.save();
+  assert.equal(submitted.allowLateJoin,true);assert.ok(!('chaseMinutes' in submitted));
+  assert.equal(p.data.legacyMinutes,minutes);
+ }
+});
+
+test('only the host can replace a legacy time, and a failed return cannot undo a saved replacement',async()=>{
+ const s=lobby([seat('me')],{owner:false});s.rules.chasingMs=5400000;
+ const {page:p,api,wx}=fixture(settings);api.room=async()=>s;
+ await p.load();p.toggleLegacyChase();assert.equal(p.data.chaseMinutes,90);assert.equal(p.data.dirty,false);
+ s.owner=true;await p.load();p.toggleLegacyChase();p.commitRule(slider('chaseMinutes',45));
+ let writes=0;
+ api.settings=async(_,body)=>{writes++;assert.equal(body.chaseMinutes,45);return {version:4};};
+ wx.navigateBack=o=>o.fail();await p.save();
+ assert.equal(p.data.legacyMinutes,null);assert.equal(p.data.dirty,false);assert.match(p.data.error,/返回/);
+ p.toggleLegacyChase();await p.save();assert.equal(p.data.chaseMinutes,45);assert.equal(writes,1);
+});
+
+test('return applies immediate supply readiness separately from a rule draft and rejects stale receipts',async()=>{
+ const {page:r,wx}=fixture(room),{page:p,api,wx:swx}=fixture(settings);
+ const s=lobby([seat('me'),seat('a')],{supplySetup:{enabled:false}});
+ let nav,toast;
+ wx.navigateTo=x=>{nav=x;};wx.showToast=x=>{toast=x.title;};
+ r.acceptRoom(s);r.openSettings();swx.navigateBack=()=>{};
+ p.channel={emit:(event,body)=>nav.events[event](body)};
+ api.room=async()=>structuredClone(s);
+ api.supplySettings=async()=>{s.version++;s.supplySetup.enabled=true;s.roster=[seat('me',false),seat('a',false)];};
+ api.settings=async(_,body)=>{
+  assert.equal(body.expectedVersion,s.version);assert.equal(body.chaseMinutes,12);
+  s.rules.chasingMs=720000;return {version:++s.version,rules:s.rules};
+ };
+ await p.load();p.commitRule(slider('chaseMinutes',12));
+ assert.equal(r.data.readyCount,2);await p.toggleSupplyBtn();
+ assert.equal(r.data.readyCount,0);assert.equal(r.data.ready,false);assert.equal(r.data.canStart,false);
+ assert.equal(r.data.supplyEnabled,true);assert.equal(p.data.chaseMinutes,12);assert.equal(p.data.dirty,true);
+ assert.match(r.data.detailSummaryText,/追逐 6分/);
+ await p.save();assert.match(r.data.detailSummaryText,/追逐 12分/);
+ nav.events.settingsSaved({version:4,supplyEnabled:false});assert.equal(r.data.supplyEnabled,true);
+ r.acceptRoom({...s,version:4,serverTime:6,roster:[seat('me'),seat('a')]});
+ assert.equal(r.data.readyCount,0);assert.equal(r.data.matchVersion,5);
+ r.restoreEditorPosition();assert.match(toast,/道具.*重新准备/);
+ r.acceptRoom({...s,version:6,roster:[seat('me'),seat('a')]});
+ r.openSettings();nav.events.settingsSaved({version:7,rules:{...s.rules,chasingMs:900000}});
+ r.restoreEditorPosition();assert.equal(r.data.readyCount,2);assert.equal(r.data.ready,true);assert.match(toast,/准备状态保留/);
+});

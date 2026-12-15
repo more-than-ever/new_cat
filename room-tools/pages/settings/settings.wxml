@@ -45,11 +45,12 @@
         <view class="switchRow">
           <map-icon kind="bag" size="23" tone="teal" />
           <text class="sectionTitle">使用道具</text>
+          <text class="ruleState">立即生效</text>
           <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canManageSupply || saving || loading}}" bindtap="toggleSupplyBtn" aria-role="switch" aria-checked="{{supplySetup.enabled}}" aria-label="使用道具，修改立即生效">
             <template is="knob" data="{{on:supplyChecked}}" />
           </button>
         </view>
-        <text class="supplyState" aria-live="polite">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):supplyMessage || '立即生效，切换后全员需重新准备'}}</text>
+        <text class="supplyState" aria-live="polite">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):supplyMessage || '切换后全员需重新准备，返回时不会撤销。'}}</text>
         <view wx:if="{{supplySetup.enabled}}" class="supplyGuide" aria-label="补给圈沿公共主路旁已标注的人行道自动生成。追逐中进圈停稳 10 秒，领取阵营道具。">
           <image class="supplyGuideArt" src="/room-tools/assets/settings-scene-pixel-transparent-v1.png" mode="widthFix" aria-hidden="true" />
           <view class="supplyGuideLabels"><view><text class="guideNum">1</text><text class="guideCopy">进入补给圈</text></view><view><text class="guideNum">2</text><text class="guideCopy">停稳 10 秒</text></view><view><text class="guideNum">3</text><text class="guideCopy">领取道具</text></view></view>
@@ -60,6 +61,7 @@
 
       <view wx:if="{{loaded && !canEditRules && !error}}" class="settingsCard ruleSummary">
         <view><map-icon kind="clock" size="18" /><text>躲藏 {{hidingSeconds}} 秒 · 追逐 {{chaseMinutes}} 分钟</text></view>
+        <text wx:if="{{legacyMinutes}}" class="settingSub">沿用旧时长，新设置可选 3–60 分钟。</text>
         <view><map-icon kind="eye" size="18" /><text>猫看 {{catVisionM}} 米 · 鼠看 {{mouseVisionM}} 米</text></view>
         <view><map-icon kind="team" size="18" /><text>队内视野 · {{visionShareLabel}}</text></view>
         <view wx:if="{{supplySetup}}"><map-icon kind="bag" size="18" /><text>{{supplySetup.enabled?'道具开启 · 进圈停稳 10 秒领取':'本局不使用道具'}}</text></view>
@@ -70,13 +72,21 @@
       <block wx:elif="{{loaded && canEditRules}}">
       <view class="settingsCard">
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
+        <text class="batchNotice">以下规则需保存，准备状态不变</text>
         <view class="settingsCardHead">
           <map-icon kind="clock" size="19" tone="amber" />
           <text class="sectionTitle">对局时长</text>
           <text class="ruleState {{dirty?'pending':''}}">{{dirty?'规则待保存':'已同步'}}</text>
         </view>
         <template is="rangeControl" data="{{cfg:ranges.hidingSeconds,value:hidingSeconds,drag:drag,locked:!canEditRules || saving || loading}}" />
-        <template is="rangeControl" data="{{cfg:ranges.chaseMinutes,value:chaseMinutes,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <view wx:if="{{legacyMinutes}}" class="legacyChase">
+          <text class="settingTitle">原追逐时间 {{legacyMinutes}} 分钟</text>
+          <text class="settingSub">{{legacyMinutes===chaseMinutes?'当前时长可保留。重新设置可选 3–60 分钟。':'保存后将替换旧时长。'}}</text>
+          <button class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="toggleLegacyChase" disabled="{{saving || loading || !!drag}}" hover-class="sdvPressed">{{legacyMinutes===chaseMinutes?'改为 '+(legacyMinutes>60?60:3)+' 分钟后调整':'保留原时长'}}</button>
+        </view>
+        <block wx:if="{{!legacyMinutes || legacyMinutes!==chaseMinutes}}">
+          <template is="rangeControl" data="{{cfg:ranges.chaseMinutes,value:chaseMinutes,drag:drag,locked:!canEditRules || saving || loading}}" />
+        </block>
       </view>
 
       <view class="settingsCard">

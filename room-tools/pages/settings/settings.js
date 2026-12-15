@@ -11,9 +11,15 @@ function rangeFor(e){
  const key=e.currentTarget?.dataset?.field;
  return Object.prototype.hasOwnProperty.call(ranges,key)?ranges[key]:null;
 }
+// Pre-existing rooms can have 1–120 minute rounds. Never feed a legacy value
+// into a slider that would clamp it, including when rebasing an unrelated edit.
+function legacyChase(minutes){
+ const {min,max}=ranges.chaseMinutes;
+ return minutes<min||minutes>max?minutes:null;
+}
 Page({
  data:{roomId:'',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,mouseTeamVision:false,editable:false,canEditRules:false,hidingSeconds:60,chaseMinutes:6,catVisionM:300,mouseVisionM:200,clueBufferM:200,catTeamShare:true,mouseTeamShare:true,visionShareLabel:'猫鼠都共享',capturedSpectate:false,allowLateJoin:true,dirty:false,loading:false,saving:false,loaded:false,error:'',notice:'',
-  ranges,drag:null,supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
+  ranges,legacyMinutes:null,drag:null,supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
  onLoad(o){this.channel=this.getOpenerEventChannel?.();this.setData({...presentation.metrics(),roomId:o.roomId||''});this.serial=0;},
  onShow(){this.active=true;this.serial++;this.returning=false;this.syncUnloadAlert(this.data.dirty);try{if(typeof wx!=='undefined'&&'getStorageSync' in wx){const raw=wx.getStorageSync('sdvTheme'),mode=raw==='night'||raw==='dusk'?raw:'day',n=mode!=='day';if(mode!==this.data.themeMode||n!==!!this.data.nightMode)this.setData({themeMode:mode,nightMode:n});}}catch{}this.load();},
  onHide(){this.active=false;this.serial++;this.syncUnloadAlert(false);this.setData({drag:null,loading:false,saving:false,unsavedModalOpen:false,supplySetup:null,supplyChecked:false,supplyMessage:'',canManageSupply:false});},onUnload(){this.onHide();},onResize(e){this.setData(presentation.resize(e));},
@@ -53,7 +59,7 @@ Page({
    const supported=typeof s.settings?.mouseTeamVision==='boolean';
    const rawHidingMs=Number.isInteger(s.rules?.customHidingMs)?s.rules.customHidingMs:(s.rules?.hidingMs===30000?60000:(s.rules?.hidingMs||60000));
    const hidingSeconds=Math.max(30,Math.min(300,Math.round(rawHidingMs/1000)));
-   const chaseMinutes=Math.max(3,Math.min(60,Math.round((s.rules?.chasingMs||360000)/60000)));
+   const chaseMinutes=(s.rules?.chasingMs||360000)/60000;
    const catVisionM=Math.max(50,Math.min(1000,Math.round(vision?.catM||300)));
    const mouseVisionM=Math.max(50,Math.min(1000,Math.round(vision?.mouseM||200)));
    const clueBufferM=vision?.clueBufferM||200;
@@ -75,7 +81,7 @@ Page({
    this.setData({
     supplySetup:s.supplySetup?{enabled:!!s.supplySetup.enabled}:null,supplyChecked:!!s.supplySetup?.enabled,
     canManageSupply:!!s.supplySetup&&canEditRules,supplyLocked:!!live,
-    ...values,vision,clueBufferM,visionShareLabel:shareLabel(values.catTeamShare,values.mouseTeamShare),
+    ...values,legacyMinutes:legacyChase(chaseMinutes),vision,clueBufferM,visionShareLabel:shareLabel(values.catTeamShare,values.mouseTeamShare),
     loaded:true,editable:!vision&&supported&&canEditRules,canEditRules,dirty,
     notice:lost?'已切换至只读，当前显示房间生效的规则':'',
     error:dirty&&changed?'其他设备也修改了这些规则，请核对后再次保存':''
@@ -104,6 +110,12 @@ Page({
  previewRule(e){this.slideRule(e,true);},
  commitRule(e){this.slideRule(e,false);},
  cancelDrag(){if(this.data.drag)this.setData({drag:null});},
+ toggleLegacyChase(){
+  const {legacyMinutes,chaseMinutes}=this.data;
+  if(!legacyMinutes||this.data.drag)return;
+  const {min,max}=ranges.chaseMinutes;
+  this.edit({chaseMinutes:legacyMinutes===chaseMinutes?(legacyMinutes<min?min:max):legacyMinutes});
+ },
  slideRule(e,preview){
   if(!this.active||this.returning||!this.data.canEditRules||this.data.loading||this.data.saving)return;
   const cfg=rangeFor(e),value=e.detail?.value;
@@ -112,6 +124,7 @@ Page({
    return;
   }
   const field=cfg.field;
+  if(field==='chaseMinutes'&&legacyChase(this.data.chaseMinutes))return;
   if(preview){
    if(this.data.drag?.field!==field||this.data.drag.value!==value)this.setData({drag:{field,value}});
   }else if(value===this.data[field])this.cancelDrag();
@@ -121,6 +134,7 @@ Page({
   const cfg=rangeFor(e),direction=Number(e.currentTarget?.dataset?.direction);
   if(!cfg||Math.abs(direction)!==1)return;
   const {field,min,max,step}=cfg,cur=this.data[field];
+  if(field==='chaseMinutes'&&legacyChase(cur))return;
   const next=Math.max(min,Math.min(max,cur+direction*step));
   if(next!==cur)this.edit({[field]:next});
  },
@@ -169,8 +183,8 @@ Page({
  supplyApplied(fresh){
   this.body=null;
   const supplyEnabled=fresh.supplySetup.enabled;
-  this.setData({supplyMessage:'道具已保存并同步，请全员重新准备'});
-  this.channel?.emit('settingsSaved',{version:fresh.version,supplyEnabled});
+  this.setData({supplyMessage:'道具已保存并同步，全员需重新准备'});
+  this.channel?.emit('settingsSaved',{version:fresh.version,supplyEnabled,roster:fresh.roster,rules:fresh.rules});
  },
  toggle(e){if(this.data.editable)this.edit({mouseTeamVision:!!e.detail.value});},
  async save(){
@@ -185,7 +199,7 @@ Page({
    if(!this.active||run!==this.serial)return;
    if(!Number.isFinite(r?.version))throw Error('未收到保存结果，请重试');
    this.version=r.version;this.baseline={...this.baseline,...this.changes()};this.body=null;
-   this.setData({dirty:false,notice:'已保存，开局将按新设置执行'});this.syncUnloadAlert(false);
+   this.setData({dirty:false,legacyMinutes:legacyChase(this.data.chaseMinutes),notice:'规则已保存，准备状态保留'});this.syncUnloadAlert(false);
    this.channel?.emit('settingsSaved',{version:r.version,rules:r.rules});
    this.navigateBackNow();
   }catch(e){

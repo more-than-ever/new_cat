@@ -12,6 +12,49 @@ function fixture(){
 function snap(version=1,phase='CHASING') {return {version,serverTime:Date.now()+version,owner:false,venue:{lat:32,lng:118,radiusM:200},roster:[{id:'me',role:'mouse'},{id:'hidden',role:'cat',lat:99,lng:99}],visiblePositions:phase==='CHASING'?[{id:'me',lat:32.001,lng:118.001,accuracy:7}]:[],intel:[],match:{id:'match',phase,myRole:'mouse',myStatus:'active',captured:1,target:4,remainingMs:50000}};}
 const settle=()=>new Promise(r=>setImmediate(r));
 
+test('host control groups SOS first, separates final actions and invalidates the sheet on permission loss',async()=>{
+ const {p,api}=fixture(),s=snap();s.owner=true;
+ s.roster.push({id:'away',role:'mouse',status:'active',nickname:'远方',presence:'reconnecting'},
+  {id:'outside',role:'cat',status:'active',nickname:'小米'},{id:'late',role:'cat',status:'joining',nickname:'阿青'});
+ s.helpRequests={away:{id:'sos1',at:12}};s.outsideIds=['outside'];p.apply(s);
+ assert.deepEqual(p.data.pending.map(x=>x.reason),['SOS 求助','越界','定位中']);
+ assert.ok(p.data.pending.every(x=>!('lat' in x)&&!('lng' in x)));
+ const control=fs.readFileSync(path.join(root,'pages/map/map.wxml'),'utf8').split('class="hostControlTab"')[1].split('class="supplyInventory"')[0];
+ assert.ok(control.indexOf('pause_hold')<control.indexOf('pendingMember')&&control.indexOf('pendingMember')<control.indexOf('safety_boundary'));
+ assert.ok(control.indexOf('结束本场')>control.indexOf('openExtendSheet'));
+ assert.equal(control.match(/bindtap="openExtendSheet"/g).length,1);
+ assert.doesNotMatch(control,/quickExtend|data-minutes/);
+ const seen=[];api.extendTime=async(_,body)=>seen.push(body.minutes);
+ for(const item of p.data.extendSheetItems){p.openExtendSheet();await p.onSelectExtend({detail:{item}});await p.onSelectExtend({detail:{item}});}
+ assert.deepEqual(seen,[-5,-2,2,5,10]);
+ p.openExtendSheet();p.apply({...s,version:2,owner:false});
+ assert.equal(p.data.hostPanel,false);assert.deepEqual(p.data.pending,[]);assert.deepEqual(p.data.sosList,[]);
+ await p.onSelectExtend({detail:{item:{value:5}}});assert.equal(seen.length,5);
+ p.apply({...s,version:3,owner:false,isReferee:true});assert.equal(p.data.hostPanel,true);
+ assert.equal(p.data.canEmergencyControl,false);assert.equal(p.data.supplyDropId,'');
+ p.setOffline('');assert.equal(p.data.hostPanel,false);assert.equal(p.data.pending.length,0);
+});
+
+test('private supply reasons reach the bag, relocation rejects stale confirmations and retries only the original drop',async()=>{
+ const {p,api}=fixture(),s=snap();
+ s.owner=true;s.supplyZone={dropId:'one',lat:32,lng:118,radiusM:50,openedAt:s.serverTime,closesAt:s.serverTime+90000};
+ s.supply={kind:'cloak',seconds:[16,26,34],points:6,effectMs:0,cooldownMs:0,confirmedMs:0};
+ let version=1;
+ for(const [pickupState,label] of [['outside','未入圈'],['fix','等待有效定位'],['gap','采样中断'],['drift','位置变化'],['reset','停留重计'],['held','背包已占用'],['claimed','本轮已领']]){
+   p.apply({...s,version:++version,supply:{...s.supply,pickupState,held:pickupState==='held',
+     claimedThisWindow:pickupState==='claimed',inZone:['gap','drift','reset'].includes(pickupState)}});
+   assert.ok((p.data.supply.status+p.data.supply.pickupHint).includes(label),pickupState);
+ }
+ const calls=[];api.relocateSupply=async(id,body)=>{calls.push(body);if(calls.length===1)throw Error('timeout');};
+ p.promptSupplyRelocation();
+ p.apply({...s,version:++version,supplyZone:{...s.supplyZone,dropId:'new'}});
+ await p.onConfirmModal();assert.equal(calls.length,0);
+ for(let i=0;i<2;i++){p.promptSupplyRelocation();await p.onConfirmModal();}
+ assert.equal(calls.length,2);assert.equal(calls[0].commandId,calls[1].commandId);assert.equal(calls[0].dropId,'new');
+ p.promptSupplyRelocation();p.zoneExpiresAt=Date.now()-5;p.updateClock();await p.onConfirmModal();
+ assert.equal(calls.length,2);assert.equal(p.data.supplyDropId,'');
+});
+
 test('the short personal animation can be dismissed and removes its timer on detach',()=>{
   let component;const callbacks=new Map();
   vm.runInNewContext(fs.readFileSync(path.join(root,'components/capture-moment/capture-moment.js'),'utf8'),{
