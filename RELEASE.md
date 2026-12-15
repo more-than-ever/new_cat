@@ -12,6 +12,10 @@
 node scripts/verify-release.cjs
 ```
 
+向 GitHub 提交检查结果前使用 `node scripts/verify-release.cjs --check-git`。它要求已跟踪文件与 HEAD 一致，并逐项确认微信打包文件、服务端发布文件、中控源码和发布检查脚本都已纳入 Git。运行期间再次核对源文件指纹。与发布无关的未跟踪文档会保留，依然标记 dirty，gitInputs 记录本次核对过的输入文件数。外部历史美术测试夹具和本机编译器不在这个计数内。每次使用新的输出目录，以免混入旧的通过记录。
+
+如果配置了微信离线编译器，则根据实际打包清单逐个编译 WXML 和 WXSS，包含共享模板与导入依赖。查看 templates.json 中的 inputs 可核对地图头像模板。GitHub 上标为 local 的状态代表本地实测，不代表 GitHub Actions、真机或线上版本更新。
+
 默认在仓库外 reports 下生成带时间的独立目录。可将新的空目录作为参数。依次核验微信模板（若配置）、自动化回归、六名合成用户的 HTTP 流程、数据库克隆与回滚、主分包预算、邮件告警单测、工作台类型检查和隔离构建。构建结果与随服务分发的文件须完全一致。只有全部通过且开始结束时源码指纹相同才产生 verified.json。工作区有修改时，commit 是起点，dirty 为 true，两端 SHA-256 标识本次实际内容，服务端不会把未提交代码标成该提交。发布流水线从干净检出注入 RELEASE_COMMIT 与 RELEASE_BUILT_AT，后者使用 UTC ISO 时间。/api/version 返回这些信息，开局和归档保留服务端标识。缺失时字段为 null。
 
 ### 现场规则和兼容性
