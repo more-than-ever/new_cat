@@ -108,7 +108,7 @@ test('referee mode: slots, hidden lobbyRoles, lobby-swap, start honoring roles, 
     assert.equal(j5.status, 400);
     assert.equal(j5.data.error, 'ROOM_FULL');
 
-    // Referee sees lobbyRoles; players NEVER see lobbyRoles
+    // Referee manages lobbyRoles; assignments are private by default
     const refSnap = (await env.call('GET', url, undefined, ref.token)).data;
     assert.equal(refSnap.hostMode, 'referee');
     assert.equal(refSnap.isReferee, true);
@@ -1001,4 +1001,47 @@ test('leave recalculates target proportionally, host/referee read helpRequests+o
   } finally {
     await env.cleanup();
   }
+});
+
+test('private lobby by default, opt-in WS updates, names protected on create, join and rename', async () => {
+  const env=await setupServer();
+  try {
+    const session=async()=> (await env.call('POST','/api/v2/session/test',{})).data;
+    const a=await session(), b=await session();
+    const create=await env.call('POST','/api/v2/rooms',{
+      total:4,cats:1,mice:3,nickname:'186 0000 0000',venue:{lat:32,lng:118,radiusM:200,confirmed:true}
+    },a.token);
+    assert.equal(create.status,200);
+    const id=create.data.roomId,url='/api/v2/rooms/'+id;
+    const read=async who=>(await env.call('GET',url,undefined,who.token)).data;
+    await env.call('POST',url+'/join',{nickname:'abc@example.org'},b.token);
+    const before=await read(b);
+    assert.equal(before.showLobbyRoles,false);
+    assert.equal(before.lobbyRoles,undefined);
+    assert.equal(before.roster.every(p=>!p.role),true);
+    const names=before.roster.map(p=>p.nickname);
+    names.forEach(n=>assert.match(n,/^昵称违规#[A-F0-9]{6}$/));
+    assert.notEqual(names[0],names[1]);
+    assert.doesNotMatch(JSON.stringify(before),/186 0000|example/);
+    await env.call('POST',url+'/join',{nickname:'昵称违规#000000'},b.token);
+    assert.deepEqual((await read(b)).roster.map(p=>p.nickname),names);
+    const ws=await env.connectWs(id,b.token);
+    const update=(who,value,expectedVersion=before.version)=>env.call('PUT',url+'/settings',{
+      expectedVersion,showLobbyRoles:value,commandId:crypto.randomUUID()
+    },who.token);
+    assert.equal((await update(b,true)).data.error,'FORBIDDEN');
+    assert.equal((await update(a,1)).data.error,'INVALID_CONFIG');
+    const enabled=await update(a,true);
+    assert.equal(enabled.status,200);
+    const publicView=await env.waitForSnapshot(ws,s=>s.showLobbyRoles===true);
+    assert.deepEqual(publicView.lobbyRoles,(await read(a)).lobbyRoles);
+    assert.equal(Object.keys(publicView.lobbyRoles).length,2);
+    assert.equal((await update(a,false)).data.error,'VERSION_CONFLICT');
+    const disabled=await update(a,false,publicView.version);
+    assert.equal(disabled.status,200);
+    const hidden=await env.waitForSnapshot(ws,s=>s.version>=disabled.data.version&&!s.showLobbyRoles);
+    assert.equal(hidden.lobbyRoles,undefined);
+    assert.equal((await read(b)).lobbyRoles,undefined);
+    assert.deepEqual((await read(a)).lobbyRoles,publicView.lobbyRoles);
+  } finally {await env.cleanup();}
 });

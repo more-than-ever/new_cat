@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const {nicknameRisk}=require('../shared/nickname');
 const { EventEmitter } = require('node:events');
 const registration=require('../shared/geo-registration');
 const venueImages=require('../shared/venue-images.js').concat([require('../shared/native-venue')]);
@@ -131,7 +132,7 @@ class Service {
     const mapId=input.mapId??v.mapId??'xuanwu-v4',image=venueImages.find(x=>x.id===mapId);if(!image)fail('INVALID_VENUE_MAP');
     if(input.mapRevision!==undefined&&input.mapRevision!==image.sha256)fail('MAP_REVISION_MISMATCH');
     const venue=venueGeometry.normalize(v,image);
-    const state = { version: 1, createdAt:this.now(), hostMode, refereeId, lobbyRoles: {}, notices: [], noticeSeq: 0, rules, baseRules: structuredClone(rules), settings:{mouseTeamVision:false},venue,mapRevision:image.sha256, members: [{ id: actor, nickname: name(input.nickname), ready: false }], match: null, history: [] };
+    const state = { version: 1, createdAt:this.now(), hostMode, refereeId, lobbyRoles: {}, notices: [], noticeSeq: 0, rules, baseRules: structuredClone(rules), settings:{mouseTeamVision:false},venue,mapRevision:image.sha256, members: [{ id: actor, nickname: playerName(input.nickname,actor), ready: false }], match: null, history: [] };
     this.syncLobbyRoles(state);
     if(input.activityName!==undefined)state.activityName=name(input.activityName);
     const digest=hash(JSON.stringify({rules,venue,mapRevision:image.sha256,nickname:state.members[0].nickname,hostMode,...(state.activityName?{activityName:state.activityName}:{})}));
@@ -346,11 +347,11 @@ class Service {
           await this.archiveRound(room, db, true);
           completed = {match:room.state.match,roomId:room.id};
         }
-        member = {id:actor,nickname:name(nickname),ready:false};
+        member = {id:actor,nickname:playerName(nickname,actor),ready:false};
         await this.admitMember(room,db,member);
         await this.store.save(db, room);
       } else if ((!room.state.match || terminal(room.state.match)) && typeof nickname === 'string' && nickname.trim()) {
-        const nextName = name(nickname);
+        const nextName = playerName(nickname,actor);
         if (member.nickname !== nextName) { member.nickname = nextName; room.state.version++; await this.store.save(db, room); }
       }
       // Admission and activity commit under the same room lock as idle cleanup.
@@ -394,7 +395,7 @@ class Service {
   }
   async requestOfficial(id, actor, input) {
     activity.fields(input,['nickname']);
-    const nickname = name(input.nickname);
+    const nickname = playerName(input.nickname,actor);
     return this.store.tx(async db => {
       const room = await this.store.room(id,db,true);
       if (!room) fail('ROOM_NOT_FOUND');
@@ -411,8 +412,9 @@ class Service {
   }
   async setSettings(id,actor,input){return this.mutate(id,actor,async(room,db)=>{
     if(room.owner_id!==actor)fail('FORBIDDEN');
-    const allowedKeys=['commandId','expectedVersion','mouseTeamVision','hidingSeconds','chaseMinutes','catVisionM','mouseVisionM','catTeamShare','mouseTeamShare','capturedSpectate','allowLateJoin'];
+    const allowedKeys=['commandId','expectedVersion','showLobbyRoles','mouseTeamVision','hidingSeconds','chaseMinutes','catVisionM','mouseVisionM','catTeamShare','mouseTeamShare','capturedSpectate','allowLateJoin'];
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!allowedKeys.includes(k))||!validUuid(input.commandId))fail('INVALID_CONFIG');
+    if(input.showLobbyRoles!==undefined&&typeof input.showLobbyRoles!=='boolean')fail('INVALID_CONFIG');
     if(input.mouseTeamVision!==undefined&&typeof input.mouseTeamVision!=='boolean')fail('INVALID_CONFIG');
     if(input.catTeamShare!==undefined&&typeof input.catTeamShare!=='boolean')fail('INVALID_CONFIG');
     if(input.mouseTeamShare!==undefined&&typeof input.mouseTeamShare!=='boolean')fail('INVALID_CONFIG');
@@ -423,12 +425,13 @@ class Service {
     if(input.catVisionM!==undefined&&(!Number.isInteger(input.catVisionM)||input.catVisionM<50||input.catVisionM>1000))fail('INVALID_CONFIG');
     if(input.mouseVisionM!==undefined&&(!Number.isInteger(input.mouseVisionM)||input.mouseVisionM<50||input.mouseVisionM>1000))fail('INVALID_CONFIG');
     const hasDetail=input.hidingSeconds!==undefined||input.chaseMinutes!==undefined||input.catVisionM!==undefined||input.mouseVisionM!==undefined||input.catTeamShare!==undefined||input.mouseTeamShare!==undefined||input.capturedSpectate!==undefined||input.allowLateJoin!==undefined;
-    if(!hasDetail&&input.mouseTeamVision===undefined)fail('INVALID_CONFIG');
-    const digest=hash(JSON.stringify({expectedVersion:input.expectedVersion,mouseTeamVision:input.mouseTeamVision,hidingSeconds:input.hidingSeconds,chaseMinutes:input.chaseMinutes,catVisionM:input.catVisionM,mouseVisionM:input.mouseVisionM,catTeamShare:input.catTeamShare,mouseTeamShare:input.mouseTeamShare,capturedSpectate:input.capturedSpectate,allowLateJoin:input.allowLateJoin})),scope='room-settings:'+room.id;
+    if(!hasDetail&&input.mouseTeamVision===undefined&&input.showLobbyRoles===undefined)fail('INVALID_CONFIG');
+    const digest=hash(JSON.stringify({expectedVersion:input.expectedVersion,showLobbyRoles:input.showLobbyRoles,mouseTeamVision:input.mouseTeamVision,hidingSeconds:input.hidingSeconds,chaseMinutes:input.chaseMinutes,catVisionM:input.catVisionM,mouseVisionM:input.mouseVisionM,catTeamShare:input.catTeamShare,mouseTeamShare:input.mouseTeamShare,capturedSpectate:input.capturedSpectate,allowLateJoin:input.allowLateJoin})),scope='room-settings:'+room.id;
     const prior=await this.receipt(db,scope,actor,input.commandId,digest);if(prior)return prior;
     if(room.state.match&&!terminal(room.state.match))fail('IN_PROGRESS');
     if(input.expectedVersion!==room.state.version)fail('VERSION_CONFLICT');
     if(input.mouseTeamVision===true)fail('VISION_POLICY_FIXED');
+    if(input.showLobbyRoles!==undefined)room.state.showLobbyRoles=input.showLobbyRoles;
     if(input.mouseTeamVision===false)room.state.settings={mouseTeamVision:false};
     if(hasDetail){
       const next={...room.state.rules};
@@ -442,7 +445,7 @@ class Service {
       room.state.rules=next;room.state.baseRules=structuredClone(next);
     }
     room.state.version++;
-    const result={settings:room.state.settings||{mouseTeamVision:false},rules:nextRoundRules(room.state.rules),version:room.state.version};await this.saveReceipt(db,scope,actor,input.commandId,digest,result);return result;
+    const result={showLobbyRoles:room.state.showLobbyRoles===true,settings:room.state.settings||{mouseTeamVision:false},rules:nextRoundRules(room.state.rules),version:room.state.version};await this.saveReceipt(db,scope,actor,input.commandId,digest,result);return result;
   });}
   async setTeams(id,actor,input){return this.mutate(id,actor,async(room,db)=>{
     if(room.owner_id!==actor)fail('FORBIDDEN');
@@ -595,9 +598,15 @@ class Service {
     base.supplyZone = supply.fieldZone(m,now);
     base.supplySetup = { version: supply.VERSION, enabled: !!supplyCfg?.enabled, siteCount: supplyCfg?.sites.length || 0 };
     if ((!m || terminal(m)) && room.owner_id === actor) base.supplySetup.sites = supplyCfg?.sites || [];
-    if ((room.owner_id === actor || isRef) && (!m || terminal(m))) {
-      const fallback = { ...(s.lobbyRoles || {}) };
+    // This flag controls the pre-match roster only. Managers still need assignments for swaps.
+    if (lobby) base.showLobbyRoles = s.showLobbyRoles === true;
+    if (lobby && (room.owner_id === actor || isRef || base.showLobbyRoles)) {
       const pool = this.nonRefereeMembers(s);
+      const fallback = {};
+      for (const p of pool) {
+        const role = s.lobbyRoles?.[p.id];
+        if (role === 'cat' || role === 'mouse') fallback[p.id] = role;
+      }
       if (pool.some(p => !fallback[p.id])) {
         let needCats = Math.max(0, s.rules.cats - Object.values(fallback).filter(r => r === 'cat').length);
         for (const p of pool) {
@@ -1443,6 +1452,12 @@ class Service {
   clearPositions(m,roomId) { for (const p of m.participants) { const k=positionKey(roomId,p.id); this.positions.delete(k);this.outside.delete(k);this.seenOpponents.delete(k); } }
 }
 function validUuid(x) { return isUuid(x); }
+function playerName(value,actor) {
+  if(typeof value!=='string'||value.length>256)fail('INVALID_NAME');
+  // Never persist the submitted contact detail or use it as the hash input.
+  if(nicknameRisk(value))return '昵称违规#'+hash('nickname:'+actor).slice(0,6).toUpperCase();
+  return name(value);
+}
 function name(x) { if (typeof x !== 'string') fail('INVALID_NAME'); const s = x.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim(); if (!s || s.length > 20) fail('INVALID_NAME'); return s; }
 function coordinate(p) { return { lat: p.lat, lng: p.lng, accuracy: p.accuracy, receivedAt: p.receivedAt }; }
 module.exports = { Service };
