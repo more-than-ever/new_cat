@@ -501,3 +501,15 @@ test('both native and art pins open the current nickname, revoked sight closes t
  p.apply(snap(2));assert.equal(p.data.pieceCard,null);
  p.openBoardCard({detail:{keys:['p/hidden']}});assert.equal(p.data.pieceCard,null);
 });
+
+test('weak fixes use one corner signal and keep the locate button clear',()=>{
+ const w=fs.readFileSync(path.join(root,'pages/map/map.wxml'),'utf8');
+ assert.match(w,/class="cornerSignal" catchtap="openSignalCheck"/);
+ assert.doesNotMatch(w,/weakFixChip/);
+ const {p}=fixture();
+ p.apply(snap());
+ p.localQuality={accepted:true,at:Date.now(),accuracy:36};
+ p.updateLocationSignal();
+ p.openSignalCheck();
+ assert.match(p.data.confirmModal.content,/弱信号.*36m/);
+});

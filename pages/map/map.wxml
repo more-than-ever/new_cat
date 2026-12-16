@@ -195,12 +195,9 @@
 <button class="edgeButton layerButton" hover-class="sdvPressed" wx:if="{{venueMapId!=='native-gcj02-v1'}}" bindtap="toggleMapMode" disabled="{{layerLoading}}" aria-label="选择地图图层">
 <pixel-glyph kind="layers" size="20" tone="ink" />
 </button>
-<view class="locateGroup">
-<button wx:if="{{locationSignal.tone==='weak' && !isReferee && !offline}}" class="weakFixChip" bindtap="openSignalCheck" aria-label="{{'定位信号，'+locationSignal.text}}">{{locationSignal.text}}</button>
 <button class="edgeButton locateButton" hover-class="sdvPressed" bindtap="locateSelf" aria-label="{{isReferee?'回到集合点':'回到本人位置'}}">
 <pixel-glyph kind="{{isReferee?'flag':'locate'}}" size="20" tone="ink" />
 </button>
-</view>
 </view>
 <view class="mapStatusRegion">
 <view wx:if="{{offline}}" class="sdvError mapStatus statusReconnect">

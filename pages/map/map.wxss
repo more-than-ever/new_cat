@@ -49,7 +49,6 @@ background-size:96px 96px;
 .mapPage.state-cancelled.sdvNight .summaryHeroCard{padding:2px 4px 3px}
 .mapPage.state-cancelled.sdvDusk .resultCancelledImage{filter:brightness(.91) saturate(.90)}
 .mapPage.state-cancelled.sdvDeepNight .resultCancelledImage{filter:brightness(.76) saturate(.8)}
-.locateGroup{position:relative;display:flex;align-items:center}.weakFixChip{position:absolute;right:calc(100% + 4px);margin:0;padding:4px 6px;width:auto;font:600 11px/1.3 sans-serif;color:#593207;background:#ffe4a3;border:1px solid #946827;border-radius:3px;white-space:nowrap}.weakFixChip::after{border:0}
 
 /* The terminal scroll view mounts once. Refreshing a snapshot never replays it. */
 .terminalWrap{animation:reportEnter 200ms ease-out}
