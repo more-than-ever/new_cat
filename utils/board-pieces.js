@@ -66,7 +66,7 @@ function person(p,member,match,myId,godView,mine,venue,heading,ordinal) {
   const piece = {key:'p/'+p.id,kind,state,name,tag,shared,relay,reference,range:metres(range??distance(venue,p)),far:!self && range>FAR_METRES,
     description:[relation,roleName+'队',situation,member?.simulated?'模拟':''].filter(Boolean).join('·'),
     layer:self?90:enemy?60:inactive||weak?30:45,
-    chip:!self&&!godView&&!enemy?ordinal%4:-1, heading:self?heading:null};
+    heading:self?heading:null};
   return {id:ordinal+1,lat:p.lat,lng:p.lng,tone,label:tag,piece};
 }
 
@@ -107,11 +107,11 @@ function scene(snapshot,myId,localQuality,previous,ordinals=new Map()) {
 
 function legend(m,observer){
   const cat=m.myRole==='cat', other=cat?'mouse':'cat';
-  const pieces=observer?[['cat','猫队'],['mouse','鼠队'],['mouse-out','出局']]:
-    [['fix','本人'],[m.myRole+'-0','队友'],[other+'-seen','对手']];
+  const pieces=observer?[['cat','猫队'],['mouse','鼠队'],['mouse','出局','×']]:
+    [['self','本人'],[m.myRole,'队友'],[other,'对手','!']];
   if(!observer&&(m.vision?.[cat?'catTeamShare':'mouseTeamShare']??m.vision?.teamShare??m.settings?.mouseTeamVision))
-    pieces.push([other+'-seen-shared','共享']);
-  return [...pieces,[other+'-weak','弱信号'],['flag','集合点']].map(([icon,name])=>({icon:ROOT+icon+'.png',name}));
+    pieces.push([other,'共享','↗']);
+  return [...pieces,[other,'弱信号','?'],['flag','集合点']].map(([kind,name,badge])=>({icon:sprite({kind}),name,badge:badge||''}));
 }
 
 // Cache rendered pins only. Historical points never enter scene(), fog, range or item rules.
@@ -145,26 +145,28 @@ function rememberPins(snapshot,viewer,roomId,points,previous){
   return {scope,viewer,roomId,pins:current};
 }
 
-function sprite(piece, heading=piece.heading, flash=false) {
+function sprite(piece, heading=piece.heading) {
   if(piece.kind==='self') {
     const suffix=piece.state==='weak'||piece.state==='out'?'-'+piece.state:hasHeading(heading)?'-course':'';
     return ROOT+'fix'+suffix+'.png';
   }
-  let stem=piece.kind;
-  if(piece.kind!=='flag') {
-    if(piece.state!=='active') stem+='-'+piece.state;
-    else if(piece.chip>=0) stem+='-'+piece.chip;
-    if(flash && piece.state==='seen') stem+='-flash';
-    if(piece.relay && piece.state==='seen')stem+='-shared';
-  }
-  if(piece.far) stem+='-far';
-  return ROOT+stem+'.png';
+  if(piece.kind==='flag')return ROOT+'flag.png';
+  return '/assets/map-markers-v3/track-'+(piece.kind==='cat'?'cat':'mouse')+'.png';
 }
 
-// The position dot is centred at the fix. Other pieces sit on their wooden bases.
+// Keep a single readable face per team. The separate badge survives a map layer switch.
+function badge(g) {
+  if(g.count>1)return (g.hasEnemy?'!×':'×')+g.count;
+  const p=g.piece;
+  if(p.kind==='self'||p.kind==='flag')return '';
+  if(p.state==='weak')return '?';
+  if(p.state==='out')return '×';
+  return p.relay?'↗':g.hasEnemy?'!':'';
+}
+
 function geometry(piece) {
-  const size=piece.kind==='self'?44:piece.kind==='flag'?32:36;
-  const x=piece.kind==='flag'?8/24:0.5, y=piece.kind==='self'?0.5:20/24;
+  const size=piece.kind==='self'?44:piece.kind==='flag'?32:40;
+  const x=piece.kind==='flag'?8/24:0.5, y=piece.kind==='self'?0.5:piece.kind==='flag'?20/24:116/128;
   return {width:size,height:size,anchor:{x,y},left:-size*x,top:-size*y};
 }
 function screenHeading(origin,tip) {
@@ -196,7 +198,7 @@ function layout(points, scale=1) {
       sprite:sprite(p.piece,heading),heading:heading??null,
       rotation:p.piece.kind==='self'&&p.piece.state==='active'&&hasHeading(heading)?heading:0});
   }
-  for(const g of groups)g.hitKeys=g.keys;
+  for(const g of groups){g.hitKeys=g.keys;g.badge=badge(g);}
   return groups;
 }
 
@@ -208,12 +210,12 @@ function native(points,scale,now,seenAt) {
   });
   const groups=layout(projected);
   const markers=groups.map(g=>{
-    const p=g.piece, content=g.count>1?(g.hasEnemy?'!×':'×')+g.count:'';
+    const p=g.piece, content=g.badge;
     const flash=p.state==='seen' && now-(seenAt?.get(p.key)??-Infinity)<800;
-    return {id:g.id,latitude:g.lat,longitude:g.lng,iconPath:sprite(p,g.heading,flash),width:g.width,height:g.height,anchor:g.anchor,
+    return {id:g.id,latitude:g.lat,longitude:g.lng,iconPath:g.sprite,width:g.width,height:g.height,anchor:g.anchor,
       ...(p.kind==='self'?{rotate:g.rotation,title:'我的位置'}:{}),
-      zIndex:p.layer,alpha:p.far?0.7:1,...(content?{label:{content,fontSize:10,color:g.hasEnemy?'#fff':'#3A2415',bgColor:g.hasEnemy?'#a4291b':'#FFF0CE',borderWidth:1,borderColor:'#6E482D',
-        padding:2,borderRadius:3,anchorX:p.kind==='self'?8:-Array.from(content).length*3-3,anchorY:p.kind==='self'?-14:3,textAlign:'center'}}:{})};
+      zIndex:p.layer,alpha:p.lastKnown?0.55:p.far&&!flash?0.8:1,...(content?{label:{content,fontSize:10,color:g.hasEnemy?'#fff':'#3A2415',bgColor:g.hasEnemy?'#a4291b':'#FFF0CE',borderWidth:1,borderColor:'#6E482D',
+        padding:2,borderRadius:3,anchorX:p.kind==='self'?8:6,anchorY:p.kind==='self'?-14:-34,textAlign:'center'}}:{})};
   });
   return {markers,groups};
 }

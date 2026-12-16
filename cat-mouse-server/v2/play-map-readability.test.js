@@ -28,7 +28,7 @@ test('zoom splits actual fixes and single shared opponents carry a pictogram on 
   const near=points.filter(p=>p.tone==='enemy').map((p,i)=>({...p,x:i*15,y:1}));
   assert.equal(board.layout(near,1).length,1);assert.equal(board.layout(near,4).length,3);
   for(const pin of board.layout(near,4)){
-    assert.match(pin.sprite,/-shared\.png$/);
+    assert.equal(pin.badge,'↗');assert.match(pin.sprite,/track-(cat|mouse)\.png$/);
     assert.ok(fs.existsSync(path.resolve(__dirname,'../..','.'+pin.sprite)));
   }
   const native=board.native(points,19,10000);

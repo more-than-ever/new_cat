@@ -29,11 +29,14 @@ test('team permission and personal range use different signals on both teams, in
     assert.match(ally.piece.description,/队友/);
     assert.equal(near.piece.shared,true);
     assert.equal(near.piece.relay,false);
-    assert.match(board.sprite(near.piece),/-seen\.png$/);
+    assert.equal(board.sprite(near.piece),'/assets/map-markers-v3/track-'+near.piece.kind+'.png');
+    assert.equal(board.native([near],17,0).groups[0].badge,'!');
     assert.match(near.piece.description,/对手.*视野内/);
     assert.equal(relay.piece.shared,true);
     assert.equal(relay.piece.relay,true);
-    assert.match(board.sprite(relay.piece),/-shared-far\.png$/);
+    assert.equal(board.sprite(relay.piece),board.sprite(near.piece));
+    assert.equal(board.native([relay],17,0).groups[0].badge,'↗');
+    assert.equal(relay.piece.far,true);
     assert.match(relay.piece.description,/对手.*同队共享/);
     assert.match(scene.sight,/可见 2 .*共享 1/);
     s.match.vision[role+'M']=90;

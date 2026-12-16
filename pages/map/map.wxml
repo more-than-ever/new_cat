@@ -150,6 +150,9 @@
 <text class="metricCaption">集合点 ›</text><view class="meetingValue"><pixel-glyph kind="flag" size="13" tone="amber"/><text>{{meetingGuideText || '查看位置'}}</text></view>
 </button>
 </view>
+<button wx:if="{{!isReferee && !terminal && locationSignal}}" class="cornerSignal" catchtap="openSignalCheck" aria-label="定位精度 {{locationSignal.text}}，查看信号详情">
+<location-signal class="mapLocationSignal" signal="{{locationSignal}}" font-scale="{{fontScale}}" passive="{{true}}" />
+</button>
 <view wx:if="{{canManage && !terminal && !offline && sosList.length}}" class="sosAlertBanner" role="alert">
 <view class="sosAlertCopy" bindtap="focusSos" data-id="{{sosList[0].playerId}}">
 <text class="sosAlertBadge">SOS</text>
@@ -376,9 +379,9 @@
 <view wx:if="{{drawerTab==='team'}}">
 <view wx:if="{{mapKey.length && !terminal && !offline}}" class="mapKey">
 <view class="legendGrid">
-<view class="legendItem" wx:for="{{mapKey}}" wx:key="name"><image src="{{item.icon}}" mode="aspectFit" />{{item.name}}</view>
+<view class="legendItem" wx:for="{{mapKey}}" wx:key="name"><image src="{{item.icon}}" mode="aspectFit" />{{item.badge}}{{item.name}}</view>
 </view>
-<text class="legendFoot">{{godView?'点棋子查看成员状态':'点棋子看详情，× 表示人数，! 表示有对手。灰色棋子可能是上次位置。'}}{{geoData.regions.length?'橙圈只提示区域。':''}}</text>
+<text class="legendFoot">{{godView?'点图钉查看成员状态':'点图钉看详情，×数字表示人数。淡色图钉可能是上次位置。'}}{{geoData.regions.length?'橙圈只提示区域。':''}}</text>
 </view>
 <view wx:if="{{canManage && !terminal && !offline}}" class="sdvGuideTip refRulingTip">
 <view class="sdvGuideDot"></view>

@@ -67,3 +67,11 @@ background-size:96px 96px;
 .hostControlTab .pendingMember{display:flex;gap:6px;font-size:calc(13px * var(--font-scale));padding:6px!important}
 .pendingMember .pendingName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .refConsoleDock .refPresetGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.playHud .cornerSignal{display:flex;align-items:center;pointer-events:auto;width:auto;min-height:36px;margin:0;padding:0;border:0;background:transparent;line-height:1}
+.cornerSignal::after{border:0}
+.sdvNight .cornerSignal .mapLocationSignal{--signal-bg:#453222;--signal-border:2px solid #1f1108;--signal-color:#fff2cc}
+.sdvNight .pieceCard{background:#453222;color:#fff2cc;border-color:#241609;box-shadow:inset 0 0 0 2px #996d40,0 3px #23160e}
+.sdvNight .pieceStatus,.sdvNight .pieceRange,.sdvNight .pieceCard .pieceCardNav,.sdvNight .pieceCard .pieceCardClose{color:#f1d39b}
+.pieceInfo .pieceName{word-break:break-all}
+@media(max-width:360px){.pieceCard .piecePortrait{width:30px;height:32px}.playField .pieceCard{gap:2px;padding-left:4px}}

@@ -2,6 +2,8 @@
   "description": "猫鼠行迹小程序 - 线下实景追逐活动",
   "packOptions": {
     "ignore": [
+      {"type":"prefix","value":"assets/board-pieces/cat"},
+      {"type":"prefix","value":"assets/board-pieces/mouse"},
       {"type":"file","value":"assets/sdv-v1/hud-cat.svg"},
       {"type":"file","value":"assets/sdv-v1/hud-mouse.svg"},
       {"type":"file","value":"assets/sdv-v1/nav-kitten.svg"},

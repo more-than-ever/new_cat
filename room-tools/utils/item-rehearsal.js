@@ -10,7 +10,7 @@ const ITEMS={
   gold:{name:'金身',team:'鼠',seconds:[8,14,20],windup:4,locked:true,hint:'先有 4 秒前摇，再出现保护壳与剩余时间环。'}
 };
 const artRoot='/assets/item-tokens/';
-const PATHS={map:'/room-tools/assets/item-field.jpg',self:'/assets/board-pieces/self-1.png',target:'/assets/board-pieces/mouse.png'};
+const PATHS={map:'/room-tools/assets/item-field.jpg',self:'/assets/board-pieces/self-1.png',target:'/assets/map-markers-v3/track-mouse.png'};
 for (const id of [...Object.keys(ITEMS),'paw','spark','ray','tick','ripple','shell','ghost','lock']) PATHS[id]=artRoot+id+'.png';
 const TAU=Math.PI*2;
 

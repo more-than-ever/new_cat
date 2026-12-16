@@ -479,8 +479,25 @@ test('new pixel markers use only authorized positions, share anchors and retain 
  const board=require('../../utils/board-pieces');assert.equal(p.data.markers.length,3);
  for(const point of p.data.geoData.points){
    const m=p.data.markers.find(m=>m.id===point.id),icon=board.geometry(point.piece);
-   assert.match(m.iconPath,/board-pieces/);assert.deepEqual(JSON.parse(JSON.stringify(m.anchor)),icon.anchor);
+   assert.equal(m.iconPath,board.sprite(point.piece));assert.deepEqual(JSON.parse(JSON.stringify(m.anchor)),icon.anchor);
    assert.equal(m.width,icon.width);assert.equal(m.height,icon.height);assert.equal(m.callout,undefined);
  }
  assert.ok(!JSON.stringify(p.data.markers).includes('hidden'));assert.equal(p.data.geoData.points.length,3);p.setOffline('lost');assert.equal(p.data.markers.length,2);assert.ok(p.data.geoData.points.every(p=>p.piece.lastKnown));
+});
+
+test('both native and art pins open the current nickname, revoked sight closes the card',()=>{
+ const {p}=fixture(),s=snap();
+ s.roster.push({id:'near',role:'cat',status:'active',nickname:'松子'});
+ s.visiblePositions.push({id:'near',relation:'enemy',role:'cat',lat:32.0018,lng:118.001});
+ p.apply(s);
+ const pin=p.nativePieces.groups.find(g=>g.keys.includes('p/near'));
+ assert.match(pin.sprite,/track-cat/);
+ p.openBoardCard({detail:{markerId:pin.id}});
+ assert.equal(p.data.pieceCard.name,'松子');
+ assert.match(p.data.pieceCard.status,/对手/);
+ p.closeBoardCard();
+ p.openBoardCard({detail:{keys:pin.hitKeys}});
+ assert.equal(p.data.pieceCard.name,'松子');
+ p.apply(snap(2));assert.equal(p.data.pieceCard,null);
+ p.openBoardCard({detail:{keys:['p/hidden']}});assert.equal(p.data.pieceCard,null);
 });

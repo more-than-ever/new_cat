@@ -70,7 +70,11 @@ Page({
     if(!this.active||this.data.offline||this.data.terminal)return;
     const id=Number(e.detail?.markerId??e.markerId);
     const keys=e.detail?.keys||this.nativePieces?.groups.find(g=>g.id===id)?.hitKeys;
-    this.setData({pieceCard:mapMarkers.board.card(this.data.geoData?.points||[],keys)});
+    const points=this.data.geoData?.points||[];
+    // For a stack under the blue fix, open another visible player first.
+    const other=points.find(p=>keys?.includes(p.piece.key)&&['cat','mouse'].includes(p.piece.kind));
+    const card=mapMarkers.board.card(points,keys,other?.piece.key);
+    if(card){tapHaptic();this.setData({pieceCard:card});}
   },
   closeBoardCard(){if(this.data.pieceCard)this.setData({pieceCard:null});},
   nextBoardCard(){
