@@ -327,3 +327,68 @@ test('return applies immediate supply readiness separately from a rule draft and
  r.openSettings();nav.events.settingsSaved({version:7,rules:{...s.rules,chasingMs:900000}});
  r.restoreEditorPosition();assert.equal(r.data.readyCount,2);assert.equal(r.data.ready,true);assert.match(toast,/准备状态保留/);
 });
+
+test('nickname checks agree across runtimes, prevent raw submission, allow changes or an alias',async()=>{
+ const {page:p,store}=fixture(home);
+ const {nicknameRisk}=require('../../utils/nickname');
+ assert.equal(fs.readFileSync(path.join(__dirname,'../../utils/nickname.js'),'utf8'),fs.readFileSync(path.join(__dirname,'../shared/nickname.js'),'utf8'));
+ for(const name of ['１８６·００００·００００','abcd@test.io','微信：abcd123','刷\u200b单','12345678901234567X']){
+  assert.ok(nicknameRisk(name));
+  p.nameInput({detail:{value:name}});p.finishEditName();
+  assert.ok(p.data.nameWarning);
+  assert.equal(store.nickname,undefined);
+  assert.equal(p.checkNickname(),false);
+ }
+ p.useAlias();
+ assert.equal(await p.prepare(),'昵称违规');
+ p.startEditName();
+ p.nameInput({detail:{value:'小橘同学'}});p.finishEditName();
+ assert.equal(store.nickname,'小橘同学');
+ p.nicknameReview({detail:{pass:false}});
+ assert.ok(p.data.nameWarning);assert.equal(store.nickname,undefined);
+ p.randomNickname();assert.equal(p.checkNickname(),true);
+ p.finishEditName({detail:{value:'微信选取的名字'}});
+ assert.equal(await p.prepare(),'微信选取的名字');
+});
+test('WeChat avatar selected locally persists across entry, only for the current user',async()=>{
+ const {page:p,wx,store}=fixture(home);
+ wx.env={USER_DATA_PATH:'wxfile://usr'};
+ wx.getFileSystemManager=()=>({copyFile:opts=>opts.success()});
+ p.choosePortrait({detail:{avatarUrl:'wxfile://tmp/portrait'}});
+ assert.match(store.localPortrait,/^wxfile:\/\/usr\/catmouse-portrait-/);
+ const r=fixture(room);r.store.localPortrait=store.localPortrait;
+ r.page.acceptRoom(lobby([seat('me'),seat('you')]));
+ assert.equal(r.page.data.avatarPath,store.localPortrait);assert.equal(r.page.data.selfId,'me');
+ assert.match(fs.readFileSync(path.resolve(__dirname,'../..',room+'.wxml'),'utf8'),/avatarPath && item.id===selfId/);
+});
+test('only opt-in exposes role badges, hiding clears previous roles on the receiver',()=>{
+ const {page:p}=fixture(room);
+ const base=lobby([seat('me'),seat('you')],{owner:false,lobbyRoles:{me:'cat',you:'mouse'}});
+ p.acceptRoom(base);assert.deepEqual(Object.keys(p.data.lobbyRoles),[]);
+ p.acceptRoom({...base,version:4,showLobbyRoles:true});assert.equal(p.data.lobbyRoles.you,'mouse');
+ p.acceptRoom({...base,version:5,showLobbyRoles:false});assert.deepEqual(Object.keys(p.data.lobbyRoles),[]);
+ p.acceptRoom({...base,version:4,showLobbyRoles:true});assert.equal(p.data.showLobbyRoles,false);
+});
+test('track actions precede the map and long rosters have their own scroll container',()=>{
+ const tpl=fs.readFileSync(path.resolve(__dirname,'../../room-tools/pages/tracks/tracks.wxml'),'utf8');
+ for(const action of ['openPoster','openExportSheet','sendFile'])assert.ok(tpl.indexOf('bindtap="'+action+'"')>0&&tpl.indexOf('bindtap="'+action+'"')<tpl.indexOf('<map '));
+ assert.match(tpl,/<scroll-view scroll-y="{{playerCount>3}}"[^]*wx:for="{{players}}"[^]*<\/scroll-view>/);
+});
+
+test('role toggle refreshes server state only, coalesces taps and never applies a failed change',async()=>{
+ const {page:p,api}=fixture(room);
+ const snapshot=lobby([seat('me'),seat('you')]);
+ p.acceptRoom(snapshot);
+ let requests=0,refreshes=0;
+ api.settings=async(id,body)=>{
+  requests++;assert.equal(id,'r');assert.equal(body.expectedVersion,3);
+  assert.equal(body.showLobbyRoles,true);return {showLobbyRoles:true};
+ };
+ p.refresh=async force=>{refreshes++;assert.ok(force);p.acceptRoom({...snapshot,version:4,showLobbyRoles:true});};
+ await Promise.all([p.toggleLobbyRoles(),p.toggleLobbyRoles()]);
+ assert.equal(requests,1);assert.equal(refreshes,1);
+ assert.equal(p.data.showLobbyRoles,true);
+ api.settings=async()=>{throw Error('network unavailable');};
+ await p.toggleLobbyRoles();
+ assert.equal(p.data.showLobbyRoles,true);assert.equal(p.data.roleSaving,false);assert.ok(p.data.error);
+});

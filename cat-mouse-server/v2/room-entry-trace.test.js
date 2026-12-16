@@ -11,7 +11,7 @@ function home(authorize,opts={}) {
     navigateTo:q=>{calls.push(q.url);q.complete?.();}};
   const api={session:async()=>{},join:async()=>{calls.push('join');return {roomId:'id'};}};
   let page;
-  vm.runInNewContext(source('pages/index/index.js'),{Page:p=>page=p,wx,require:key=>key.endsWith('/v2')?api:{}});
+  vm.runInNewContext(source('pages/index/index.js'),{Page:p=>page=p,wx,require:key=>key.endsWith('/nickname')?require(key):key.endsWith('/v2')?api:{}});
   page.setData=patch=>Object.assign(page.data,patch);
   page.setData({consentAccepted:true,code:'123456789A',nickname:'演示',...opts});
   page.active=true;page.checkInEpoch=1;

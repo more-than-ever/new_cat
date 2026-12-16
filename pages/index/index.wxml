@@ -22,18 +22,20 @@
 </view>
 <view class="boardBody">
 <view class="entryRow">
-<button wx:if="{{nickname && !editingName}}" class="entryValue savedName" hover-class="sdvPressed" bindtap="startEditName" disabled="{{loading}}" aria-label="修改称呼 {{nickname}}">
-<map-icon kind="user" size="24" />
-<text class="identityCompactName">{{nickname}}</text>
-<map-icon kind="edit" size="18" tone="muted" />
+<button class="portraitPick" open-type="chooseAvatar" bindchooseavatar="choosePortrait" disabled="{{loading}}" aria-label="选择微信头像，仅保存在本机">
+<image wx:if="{{avatarPath}}" class="homePortrait" src="{{avatarPath}}" mode="aspectFit" binderror="clearPortrait"/>
+<map-icon wx:else kind="user" size="24" />
 </button>
-<view wx:else class="entryValue">
-<map-icon kind="user" size="24" />
-<input class="entryInput identityInput" value="{{nickname}}" disabled="{{loading}}" maxlength="20" placeholder="输入你的称呼" placeholder-class="fieldPlaceholder" focus="{{editingName}}" bindinput="nameInput" bindblur="finishEditName" bindconfirm="finishEditName" aria-label="我的称呼" />
+<view class="entryValue">
+<input class="entryInput identityInput" type="nickname" value="{{nickname}}" disabled="{{loading}}" maxlength="20" placeholder="微信昵称或自填" placeholder-class="fieldPlaceholder" focus="{{editingName}}" bindfocus="startEditName" bindinput="nameInput" bindblur="finishEditName" bindconfirm="finishEditName" bindnicknamereview="nicknameReview" aria-label="使用微信昵称或自定义称呼" />
 </view>
 <button class="entryTool randNameBtn" hover-class="sdvPressed" bindtap="randomNickname" disabled="{{loading}}" aria-label="随机称呼">
 <map-icon kind="dice" size="28" />
 </button>
+</view>
+<view wx:if="{{nameWarning}}" class="nameCheck" role="alert">
+<text>{{nameWarning}}，要换个昵称吗？继续将显示「昵称违规#编号」。</text>
+<view class="nameChoices"><button bindtap="startEditName">修改昵称</button><button bindtap="useAlias">使用代号</button></view>
 </view>
 <view class="joinSection {{codePulse?'codeFilled':''}}">
 <view class="entryRow">

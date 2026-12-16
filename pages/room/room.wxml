@@ -150,19 +150,14 @@
 <view wx:else class="readyContent">
 <scroll-view class="roomBodyScroll" scroll-y scroll-top="{{roomScrollTop}}" scroll-into-view="{{roomAnchor}}" bindscroll="rememberRoomScroll">
 <view class="readyBody">
-<view wx:if="{{roster.length}}" class="sdvPaperCard startSummary">
+<view class="sdvWoodCard lobbySheet">
+<view wx:if="{{roster.length}}" class="startSummary">
 <view class="startSummaryHead">
-<text class="startCount">可开局 {{readyCount}}/{{total}} 人</text>
+<text class="startCount">已就绪 {{readyCount}}/{{total}} 人</text>
 <button class="rosterJump" bindtap="showRoster" hover-class="sdvPressed">看成员 ↓</button>
 </view>
-<view wx:if="{{gapItems.length}}" class="startGaps">
-<text wx:for="{{gapItems}}" wx:key="*this">{{item}}</text>
 </view>
-<text wx:else class="startComplete">全员定位就绪</text>
-<text wx:if="{{simulatedCount}}" class="startSimulation">演练 · {{simulatedCount}} 名模拟成员占名额，计入目标和得分</text>
-<text class="startVisibility">{{hostMode==='referee'?'房主担任裁判，手机可看全场':'房主参赛，手机按队伍视野'}}。授权电脑可看全场位置与轨迹。</text>
-</view>
-<view class="sdvWoodCard readyMapCard {{updatedCard==='venue'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight">
+<view class="readyMapCard {{updatedCard==='venue'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight">
 <view class="readyMapHeader" hover-class="sdvPressed" bindtap="openVenueView" aria-label="{{owner?'查看或修改场地范围':'查看场地范围'}}">
 <view class="readyMapTitleWrap">
 <map-icon kind="map" size="15" tone="leaf" />
@@ -181,7 +176,7 @@
 </view>
 </view>
 </view>
-<view class="sdvPaperCard inviteCard">
+<view class="inviteCard">
 <view class="inviteTopRow">
 <view class="sdvIconTitle">
 <map-icon kind="code" size="17" tone="amber" />
@@ -202,16 +197,16 @@
 <map-icon kind="code" size="17" tone="ink" />
 </button>
 <button class="sdvBtn sdvBtnSm sdvBtnGreen codeShareBtn" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}" aria-label="微信转发邀请">
-<map-icon kind="share" size="15" tone="light" />
+<map-icon wx:if="{{viewportWidth>360}}" kind="share" size="15" tone="light" />
 <text>邀请</text>
 </button>
 </view>
 </view>
 </view>
-<view class="sdvPaperCard ruleSummaryCard">
+<view class="ruleSummaryCard">
 <button id="roomRules" class="sdvBtn sdvBtnSm sdvBtnPaper" bindtap="openGuide"><map-icon kind="rules" size="17" tone="amber" />查看玩法规则</button>
 <view class="ruleMetricsGrid ruleMetricsTwo">
-<view class="sdvPaperCard ruleMetricTile {{owner?'ruleMetricTileTap':''}}" hover-class="sdvPressed" bindtap="onTapTeamSummary" aria-label="{{owner?'调整人数、阵营与捕鼠目标':'人数、阵营与捕鼠目标'}}">
+<view class="ruleMetricTile {{owner?'ruleMetricTileTap':''}}" hover-class="sdvPressed" bindtap="onTapTeamSummary" aria-label="{{owner?'调整人数、阵营与捕鼠目标':'人数、阵营与捕鼠目标'}}">
 <view class="ruleMetricHead">
 <text class="ruleMetricLabel">人数与目标</text>
 <map-icon wx:if="{{owner}}" kind="edit" size="11" tone="amber" />
@@ -225,7 +220,7 @@
 <text class="ruleMetricVal">捕{{targetCount}}</text>
 </view>
 </view>
-<view class="sdvPaperCard ruleMetricTile ruleMetricTileTap {{updatedCard==='settings'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight" hover-class="sdvPressed" bindtap="openSettings" aria-label="打开详细设置，配置时长、视野与道具">
+<view class="ruleMetricTile ruleMetricTileTap {{updatedCard==='settings'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight" hover-class="sdvPressed" bindtap="openSettings" aria-label="打开详细设置，配置时长、视野与道具">
 <view class="ruleMetricHead">
 <text class="ruleMetricLabel">详细设置</text>
 <map-icon kind="chevronRight" size="11" tone="amber" />
@@ -237,7 +232,7 @@
 </view>
 </view>
 </view>
-<view id="lobbyRoster" class="sdvWoodCard rosterCard">
+<view id="lobbyRoster" class="rosterCard">
 <view class="rosterHeading">
 <view class="sdvIconTitle">
 <map-icon kind="team" size="17" tone="leaf" />
@@ -246,13 +241,16 @@
 </view>
 <view class="rosterHeadRight">
 <location-signal wx:if="{{!devPreview && !isReferee}}" class="roomLocationSignal" signal="{{locationSignal}}" font-scale="{{fontScale}}" passive="{{true}}" bindtap="openSignalModal" />
-<text class="sdvBadge {{readyCount===total||canStart?'sdvBadgeGreen':'sdvBadgeAmber'}}">可开局 {{readyCount}}/{{total}}</text>
 </view>
 </view>
-<scroll-view scroll-y class="rosterScroll" scroll-top="{{rosterScrollTop}}" bindscroll="rememberRosterScroll">
+<button wx:if="{{owner}}" class="rolesToggle" bindtap="toggleLobbyRoles" disabled="{{roleSaving || loading}}" aria-label="开局前公开阵营，当前{{showLobbyRoles?'已公开':'隐藏'}}">
+<text>开局前公开阵营</text><view class="rolesValue"><text>{{roleSaving?'同步中':showLobbyRoles?'公开':'隐藏'}}</text><view class="switchTrack {{showLobbyRoles?'switchOn':''}}"><view class="switchThumb"></view></view></view>
+</button>
+<scroll-view scroll-y class="rosterScroll {{roster.length>6?'longRoster':''}}" scroll-top="{{rosterScrollTop}}" bindscroll="rememberRosterScroll">
 <view class="rosterGrid">
-<view wx:for="{{roster}}" wx:key="id" class="sdvPaperCard playerCard {{item.presence==='reconnecting'?'isOffline':''}} {{item.isReferee?'isRefereeCard':''}}" bindtap="onTapMemberCard" data-id="{{item.id}}" data-name="{{item.nickname}}" data-owner="{{item.isOwner || (item.isOwner===undefined && index===0)}}" data-referee="{{!!item.isReferee}}" data-role="{{lobbyRoles[item.id]||''}}">
-<image class="playerAvatar" src="/assets/sdv-v1/ready-avatar-{{rosterAvatars[item.id]!==undefined?rosterAvatars[item.id]:(index%8)}}.png" mode="aspectFit" aria-hidden="true" />
+<view wx:for="{{roster}}" wx:key="id" class="playerCard {{item.presence==='reconnecting'?'isOffline':''}} {{item.isReferee?'isRefereeCard':''}}" bindtap="onTapMemberCard" data-id="{{item.id}}" data-name="{{item.nickname}}" data-owner="{{item.isOwner || (item.isOwner===undefined && index===0)}}" data-referee="{{!!item.isReferee}}">
+<image wx:if="{{avatarPath && item.id===selfId}}" class="playerAvatar" src="{{avatarPath}}" mode="aspectFit" binderror="portraitError" aria-hidden="true"/>
+<image wx:else class="playerAvatar" src="/assets/sdv-v1/ready-avatar-{{rosterAvatars[item.id]!==undefined?rosterAvatars[item.id]:(index%8)}}.png" mode="aspectFit" aria-hidden="true" />
 <view class="playerInfo">
 <view class="playerNameRow">
 <text class="playerName" aria-label="{{item.nickname}}">{{item.nickname}}</text>
@@ -267,7 +265,7 @@
 <view wx:if="{{item.isReferee}}" class="teamRoleBadge roleBadgeRef" aria-label="裁判">
 <text>裁判</text>
 </view>
-<view wx:elif="{{owner && lobbyRoles[item.id]}}" class="teamRoleBadge {{lobbyRoles[item.id]==='cat'?'roleBadgeCat':'roleBadgeMouse'}}" aria-label="{{lobbyRoles[item.id]==='cat'?'猫队':'鼠队'}}">
+<view wx:elif="{{showLobbyRoles && lobbyRoles[item.id]}}" class="teamRoleBadge {{lobbyRoles[item.id]==='cat'?'roleBadgeCat':'roleBadgeMouse'}}" aria-label="{{lobbyRoles[item.id]==='cat'?'猫队':'鼠队'}}">
 <image class="roleBadgeIcon" src="{{lobbyRoles[item.id]==='cat'?'/assets/sdv-v1/team-cat.png':'/assets/sdv-v1/team-mouse.png'}}" mode="aspectFit" aria-hidden="true" />
 <text>{{lobbyRoles[item.id]==='cat'?'猫':'鼠'}}</text>
 </view>
@@ -279,11 +277,6 @@
 </view>
 <view wx:if="{{!roster.length}}" class="emptyRoster">点上方按钮邀请成员</view>
 </scroll-view>
-<text wx:if="{{owner && participantCount>0}}" class="kickTip">点成员改阵营或移出</text>
-<text wx:elif="{{owner && roster.length>1}}" class="kickTip">点成员可移出</text>
-<view wx:if="{{owner && participantCount>=2 && participantCount!==(rules?rules.total:total) && (!match || match.phase==='FINISHED' || match.phase==='CANCELLED')}}" class="rosterFlexBar">
-<text class="rosterFlexCopy">已进房 {{participantCount}} 人，不必等满</text>
-<button class="sdvBtn sdvBtnSm sdvBtnInline sdvBtnAmber rosterFlexBtn" hover-class="sdvPressed" bindtap="openTeamModalForRoster" aria-label="按当前人数调整配比">按 {{participantCount}} 人配比</button>
 </view>
 </view>
 <view class="roomDangerBar">

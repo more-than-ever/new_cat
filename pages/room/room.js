@@ -71,7 +71,8 @@ Page({
     // Clear the target first so another tap works after a manual scroll.
     this.setData({roomAnchor:''},()=>this.setData({roomAnchor:'lobbyRoster'}));
   },
-  applyRoom(changes){const image=catalog.get(changes.venue?.mapId||this.data.mapId);let artToLoad=false;if(image){const readyArt=!!image.nativeOnly||this.devPreview||(typeof resources.ready==='function'?resources.ready(image.id):true);artToLoad=!readyArt;changes={...changes,mapId:image.id,nativeOnly:!!image.nativeOnly,venueName:image.label,venueSource:image.src,venueThumb:VENUE_THUMBS[image.id]||'',venueResource:readyArt?'ready':'loading',venueMapIndex:catalog.options.findIndex(x=>x.id===image.id)};}if(this.devPreview)this.previewRoom={...this.previewRoom,...changes};const roster=changes.roster || this.data.roster,rosterAvatars={};for(const p of roster)rosterAvatars[p.id]=avatarIndex(p.id);const rulesObj=changes.rules || this.data.rules,total=rulesObj?.total || this.data.total,hostMode=changes.hostMode || this.data.hostMode || 'player',owner=Object.prototype.hasOwnProperty.call(changes,'owner')?!!changes.owner:!!this.data.owner,isReferee=Object.prototype.hasOwnProperty.call(changes,'isReferee')?!!changes.isReferee:!!this.data.isReferee;const lobbyRoles=(owner || isReferee)?(changes.lobbyRoles || this.data.lobbyRoles || {}):{};
+  applyRoom(changes){const image=catalog.get(changes.venue?.mapId||this.data.mapId);let artToLoad=false;if(image){const readyArt=!!image.nativeOnly||this.devPreview||(typeof resources.ready==='function'?resources.ready(image.id):true);artToLoad=!readyArt;changes={...changes,mapId:image.id,nativeOnly:!!image.nativeOnly,venueName:image.label,venueSource:image.src,venueThumb:VENUE_THUMBS[image.id]||'',venueResource:readyArt?'ready':'loading',venueMapIndex:catalog.options.findIndex(x=>x.id===image.id)};}if(this.devPreview)this.previewRoom={...this.previewRoom,...changes};const roster=changes.roster || this.data.roster,rosterAvatars={};for(const p of roster)rosterAvatars[p.id]=avatarIndex(p.id);const rulesObj=changes.rules || this.data.rules,total=rulesObj?.total || this.data.total,hostMode=changes.hostMode || this.data.hostMode || 'player',owner=Object.prototype.hasOwnProperty.call(changes,'owner')?!!changes.owner:!!this.data.owner,isReferee=Object.prototype.hasOwnProperty.call(changes,'isReferee')?!!changes.isReferee:!!this.data.isReferee;const showLobbyRoles=changes.showLobbyRoles??this.data.showLobbyRoles??false;
+    const lobbyRoles=(owner || isReferee || showLobbyRoles)?(changes.lobbyRoles || this.data.lobbyRoles || {}):{};
     const participants=roster.filter(p=>!p.isReferee),participantCount=participants.length;
     const readyCount=participants.filter(isReady).length;
     const ready=changes.ready??this.data.ready,staleReady=ready&&(changes.staleReady??this.data.staleReady);
@@ -87,14 +88,14 @@ Page({
       !rulesObj&&this.data.targetCustom?this.data.targetCount:defTarget;
     const hidingSec=Math.max(30,Math.round((rulesObj?.customHidingMs||(rulesObj?.hidingMs===30000?60000:(rulesObj?.hidingMs||60000)))/1000)),chaseMin=(rulesObj?.chasingMs||360000)/60000,supplyOn=Object.prototype.hasOwnProperty.call(changes,'supplyEnabled')?!!changes.supplyEnabled:!!this.data.supplyEnabled,detailSummaryText='躲藏 '+hidingSec+'秒 · 追逐 '+chaseMin+'分'+(supplyOn?' · 道具开':'');const venuePatch=Object.prototype.hasOwnProperty.call(changes,'venue')?{venueSummaryText:this.venueSummary(changes.venue),...buildMapPreview(changes.venue,changes.lobbySimulatedPositions,roster)}:{};if(changes.venue&&!this.devPreview)location.setDevtoolsAnchor?.(changes.venue,changes.roomId||this.data.roomId);
     this.setData({
-      ...changes,rosterAvatars,...venuePatch,hostMode,owner,isReferee,lobbyRoles,participantCount,total,catsCount,miceCount,
+      ...changes,showLobbyRoles,rosterAvatars,...venuePatch,hostMode,owner,isReferee,lobbyRoles,participantCount,total,catsCount,miceCount,
       gapItems:lobbyGaps(participants,total),simulatedCount:participants.filter(p=>p.simulated).length,
       detailSummaryText,teamRec:recommendTeams(total)||this.data.teamRec,targetCount,targetCustom:targetCount!==defTarget,
       readyCount,canStart,earlyStart,startHint,waitHint,staleReady
     });
     this.updateTitle();if(artToLoad&&!this.data.roomId&&this.active)this.loadVenueArt();},
   onHide() { if(resources.isBootstrapping?.()){this._resourceHide=true;return;} this.stop(); }, onUnload() { this.unloaded=true;this._resourceHide=false;if(this._onNetChange&&typeof wx!=='undefined'&&typeof wx.offNetworkStatusChange==='function'){try{wx.offNetworkStatusChange(this._onNetChange);}catch{}}this._onNetChange=null;this.stop(); },
-  stop() { this.active=false;if(this.data.loading||this.data.readyBusy||this.data.teamSaving)this.setData({loading:false,readyBusy:false,teamSaving:false});const socket=this.socket;this.socket=null;this.socketOpen=false;clearInterval(this.heartbeatTimer);clearTimeout(this.connectTimer);clearTimeout(this.reconnectTimer);this.heartbeatTimer=null;this.connectTimer=null;this.reconnectTimer=null;try{clearTimeout(this.copyResetTimer);}catch{}this.copyResetTimer=null;if(socket)socket.close();this.fetchSerial=(this.fetchSerial||0)+1;this.fetching=false;this.venueResourceSerial=(this.venueResourceSerial||0)+1;this.inviteSerial=(this.inviteSerial||0)+1;this.removeInviteImage?.();this.lifecycle=(this.lifecycle||0)+1;clearInterval(this.pollTimer);clearInterval(this.locTimer);clearTimeout(this.retryTimer);this.pollTimer=null;this.locTimer=null;this.retryTimer=null;this.locationPromise=null; },
+  stop() { this.active=false;if(this.data.roleSaving)this.setData({roleSaving:false});if(this.data.loading||this.data.readyBusy||this.data.teamSaving)this.setData({loading:false,readyBusy:false,teamSaving:false});const socket=this.socket;this.socket=null;this.socketOpen=false;clearInterval(this.heartbeatTimer);clearTimeout(this.connectTimer);clearTimeout(this.reconnectTimer);this.heartbeatTimer=null;this.connectTimer=null;this.reconnectTimer=null;try{clearTimeout(this.copyResetTimer);}catch{}this.copyResetTimer=null;if(socket)socket.close();this.fetchSerial=(this.fetchSerial||0)+1;this.fetching=false;this.venueResourceSerial=(this.venueResourceSerial||0)+1;this.inviteSerial=(this.inviteSerial||0)+1;this.removeInviteImage?.();this.lifecycle=(this.lifecycle||0)+1;clearInterval(this.pollTimer);clearInterval(this.locTimer);clearTimeout(this.retryTimer);this.pollTimer=null;this.locTimer=null;this.retryTimer=null;this.locationPromise=null; },
   clearError(){this.setData({error:'',needSetting:false});},
   checkBgLocation(){
     if(this.devPreview||typeof wx.getSetting!=='function')return;
@@ -362,7 +363,7 @@ Page({
     if(!own&&s.viewerId)return;
     this.lastSnapshot={viewerId:s.viewerId,roomId:s.roomId,version:s.version,serverTime:s.serverTime};
     const hostMode=s.hostMode==='referee'?'referee':'player',isReferee=!!s.isReferee;
-    this.applyRoom({code:s.code,mapRetry:false,lobbySimulatedPositions:s.owner?(s.lobbySimulatedPositions||[]):[],roster:s.roster,rules:s.rules,owner:s.owner,hostMode,isReferee,refereeId:s.refereeId||'',lobbyRoles:(s.owner||isReferee)?(s.lobbyRoles||{}):{},ready:!!own?.ready,staleReady:own?.startReady===false,match:s.match,matchVersion:s.version,venue:s.venue,mouseTeamVision:!!s.settings?.mouseTeamVision,supplySupported:!!s.supplySetup,supplyEnabled:!!s.supplySetup?.enabled,trackRecordingSupported:!!s.settings,error:'',connection:this.socketOpen?'实时连接':'轮询同步'});
+    this.applyRoom({code:s.code,selfId:own?.id,avatarPath:wx.getStorageSync('localPortrait')||'',mapRetry:false,lobbySimulatedPositions:s.owner?(s.lobbySimulatedPositions||[]):[],roster:s.roster,rules:s.rules,owner:s.owner,hostMode,isReferee,refereeId:s.refereeId||'',showLobbyRoles:s.showLobbyRoles===true,lobbyRoles:(s.owner||isReferee||s.showLobbyRoles===true)?(s.lobbyRoles||{}):{},ready:!!own?.ready,staleReady:own?.startReady===false,match:s.match,matchVersion:s.version,venue:s.venue,mouseTeamVision:!!s.settings?.mouseTeamVision,supplySupported:!!s.supplySetup,supplyEnabled:!!s.supplySetup?.enabled,trackRecordingSupported:!!s.settings,error:'',connection:this.socketOpen?'实时连接':'轮询同步'});
     if(s.match&&!['FINISHED','CANCELLED'].includes(s.match.phase)){this.stop();this.enterMap();return;}
     if(isReferee||this.data.foregroundDenied||!own){if(this.locTimer)clearInterval(this.locTimer);this.locTimer=null;return;}
     if(!this.locTimer&&(this.pollTimer||this.socket)){
@@ -406,7 +407,7 @@ Page({
       this.stop();
       this.setData({connection:closed?'已关闭':'身份失效',roomClosedModalOpen:true,closedReason:closed?'房主已关闭房间或房间已失效。':e.message,
         inviteModalOpen:false,inviteQrImage:'',teamModalOpen:false,memberSheetOpen:false,earlyStartModalOpen:false,kickModalOpen:false,deleteModalOpen:false,
-        leaveModalOpen:false,guideOpen:false,signalModalOpen:false,owner:false,code:'',roster:[],lobbyRoles:{},simulatedCount:0,gapItems:[],canStart:false,error:'',venue:null,mapPreviewMarkers:[]});
+        leaveModalOpen:false,guideOpen:false,signalModalOpen:false,owner:false,code:'',roster:[],lobbyRoles:{},showLobbyRoles:false,simulatedCount:0,gapItems:[],canStart:false,error:'',venue:null,mapPreviewMarkers:[]});
     }finally{
       if(serial===this.fetchSerial){this.fetching=false;if(this._refetch&&this.active){this._refetch=false;this.refresh();}}
     }
@@ -528,6 +529,26 @@ Page({
   confirmRoomClosed(){
     this.setData({roomClosedModalOpen:false});
     if(typeof wx!=='undefined'&&'reLaunch' in wx)wx.reLaunch({url:'/pages/index/index'});
+  },
+  portraitError(){this.setData({avatarPath:''});},
+  async toggleLobbyRoles(){
+    const {owner,roomId,loading,match,matchVersion,showLobbyRoles}=this.data;
+    if(!owner||loading||this.data.roleSaving||(match&&!['FINISHED','CANCELLED'].includes(match.phase)))return;
+    const next=!showLobbyRoles;
+    if(this.devPreview){this.applyRoom({showLobbyRoles:next});return;}
+    if(!roomId)return;
+    const run=this.lifecycle;
+    this.setData({roleSaving:true,error:''});
+    try{
+      const result=await api.settings(roomId,{commandId:makeUuid(),expectedVersion:matchVersion,showLobbyRoles:next});
+      if(result?.showLobbyRoles!==next)throw Error('请更新房间服务后重试');
+      if(this.active&&run===this.lifecycle)await this.refresh(true);
+    }catch(e){
+      if(this.active&&run===this.lifecycle){
+        if(e?.code==='VERSION_CONFLICT')await this.refresh(true);
+        this.setData({error:e?.code==='VERSION_CONFLICT'?'房间状态有变，请重新确认身份设置':'身份设置未确认，请刷新房间'});
+      }
+    }finally{if(run===this.lifecycle)this.setData({roleSaving:false});}
   },
   onTapMemberCard(e){
     if(!this.data.owner||this.data.loading)return;

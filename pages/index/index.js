@@ -1,3 +1,5 @@
+const {nicknameRisk}=require('../../utils/nickname');
+const alias='昵称违规';
 const presentation=require('../../utils/presentation');
 const api = require('../../utils/v2');
 const invitation=require('../../utils/qr-protocol');
@@ -8,7 +10,7 @@ const validCode=code=>/^[0-9A-F]{10}$/.test(code);
 const FUN_NAMES=['小橘','田鼠','松果','青苔','风铃','溪石','橡果','星露','草帽','露珠','树莓','薄荷','山雀','麦穗','云朵','向日葵'];
 Page({
   onResize(e) { this.setData(presentation.resize(e)); },
-  data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, code:'', joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
+  data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, nameWarning:'', avatarPath:'', code:'', joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
   onLoad(options={}) {
     this.active=true;this.unloaded=false;this.devPreview=preview.accepts(options.devPreview);
     this.setData({...presentation.metrics(),devPreview:this.devPreview,devAvailable:preview.enabled()});
@@ -41,7 +43,13 @@ Page({
     try{if(typeof wx!=='undefined'&&'getStorageSync' in wx){const raw=wx.getStorageSync('sdvTheme'),mode=raw==='night'||raw==='dusk'?raw:'day',n=mode!=='day',agreed=wx.getStorageSync('sdvSafetyPrivacyV1')==='1';if(mode!==this.data.themeMode||n!==!!this.data.nightMode||agreed!==!!this.data.consentAccepted)this.setData({themeMode:mode,nightMode:n,consentAccepted:agreed});}}catch{}
     const privacyRun=this.privacyRun=(this.privacyRun||0)+1;
     if(typeof wx!=='undefined'&&'getPrivacySetting' in wx){try{wx.getPrivacySetting({success:r=>{if(!this.unloaded&&this.privacyRun===privacyRun&&r)this.setData({needWxPrivacy:!!r.needAuthorization,privacyContractName:r.privacyContractName||'《猫鼠行迹小程序隐私保护指引》'});},fail:()=>{}});}catch{}}
-    if(!this.loadedNickname){this.loadedNickname=true;this.setData({nickname:this.data.nickname||wx.getStorageSync('nickname')||'',editingName:false});}
+    if(!this.loadedNickname){
+      this.loadedNickname=true;
+      const saved=this.data.nickname||wx.getStorageSync('nickname')||'';
+      const risk=saved===alias?'':nicknameRisk(saved);
+      this.setData({nickname:risk?'':saved,nameWarning:risk,avatarPath:wx.getStorageSync('localPortrait')||'',editingName:false});
+      if(risk)wx.removeStorageSync?.('nickname');
+    }
     const requestId=this.resumeRequestId=(this.resumeRequestId||0)+1;
     const roomId=wx.getStorageSync('v2RoomId');
     if (!roomId) { this.setData({resumeKind:''}); return; }
@@ -136,7 +144,7 @@ Page({
     });
   },
   toggleNightMode(){tapHaptic();const cur=this.data.themeMode||(this.data.nightMode?'night':'day');const next=cur==='day'?'dusk':cur==='dusk'?'night':'day';this.setData({themeMode:next,nightMode:next!=='day'});try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('sdvTheme',next);}catch{}},
-  randomNickname(){tapHaptic();const cur=(this.data.nickname||'').trim();const pool=FUN_NAMES.filter(n=>n!==cur);const next=pool[Math.floor(Math.random()*pool.length)]||FUN_NAMES[0];this.setData({nickname:next,error:''});if(!this.devPreview){try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('nickname',next);}catch{}}},
+  randomNickname(){tapHaptic();const cur=(this.data.nickname||'').trim();const pool=FUN_NAMES.filter(n=>n!==cur);const next=pool[Math.floor(Math.random()*pool.length)]||FUN_NAMES[0];this.reviewName='';this.setData({nickname:next,nameWarning:'',editingName:false,error:''});if(!this.devPreview){try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('nickname',next);}catch{}}},
   joinOrScan(){
     if(this.data.loading||this._navigating)return;
     if(!this.devPreview&&this.data.code&&!validCode(this.data.code))return this.codeError('请补全 10 位房间码，仅限数字和 A–F');
@@ -145,7 +153,7 @@ Page({
   },
   async officialCheckIn(){
     if(this.devPreview||this.data.loading)return;
-    if(!this.ensureConsent('officialCheckIn'))return;
+    if(!this.checkNickname()||!this.ensureConsent('officialCheckIn'))return;
     const code=this.data.code.trim().toUpperCase(),epoch=this.checkInEpoch;
     if(!/^[0-9A-F]{10}$/.test(code)){this.setData({error:'请先在上方填写活动的 10 位房间码，再点裁判报到'});return;}
     this.setData({loading:true,busyAction:'referee',error:''});
@@ -170,16 +178,66 @@ Page({
     finally{if(!this.unloaded&&this.checkInEpoch===epoch)this.setData({loading:false});}
   },
   scanInvite(){if(this.data.loading||this.scanning)return;if(!this.ensureConsent('scan'))return;tapHaptic();if(this.devPreview){this.setData({error:'演示模式不使用相机，请在真实首页扫码'});return;}this.scanning=true;wx.scanCode({scanType:['qrCode'],success:r=>{if(this.unloaded)return;try{this.fillCode(invitation.readInvite(r));}catch(e){this.codeError(e.message);}},fail:e=>{if(!this.unloaded&&!/cancel/.test(e.errMsg||''))this.codeError('扫码未完成，请检查相机权限');},complete:()=>{this.scanning=false;}});},
-  startEditName(){tapHaptic();this.setData({editingName:true});},
-  finishEditName(){
-    const clean=(this.data.nickname||'').trim();
-    this.setData({nickname:clean,editingName:false});
-    if(clean&&!this.devPreview&&typeof wx!=='undefined'&&'setStorageSync' in wx){
-      try{wx.setStorageSync('nickname',clean);}catch{}
+  choosePortrait(e){
+    const src=e.detail?.avatarUrl;
+    if(!src||this.unloaded)return;
+    if(this.devPreview){this.setData({avatarPath:src});return;}
+    const dir=wx.env.USER_DATA_PATH+'/catmouse-portrait-';
+    const dest=dir+Date.now()+'.jpg';
+    const previous=this.data.avatarPath;
+    const fs=wx.getFileSystemManager();
+    fs.copyFile({srcPath:src,destPath:dest,success:()=>{
+      try{wx.setStorageSync('localPortrait',dest);}
+      catch{fs.unlink({filePath:dest});return;}
+      if(!this.unloaded)this.setData({avatarPath:dest});
+      if(previous&&previous.startsWith(dir)&&previous!==dest)fs.unlink({filePath:previous});
+    },fail:()=>wx.showToast({icon:'none',title:'头像未保存，请重试'})});
+  },
+  clearPortrait(){
+    if(!this.devPreview)wx.removeStorageSync?.('localPortrait');
+    this.setData({avatarPath:''});
+  },
+  startEditName(){
+    tapHaptic();
+    this.setData({editingName:true,nickname:this.data.nickname===alias?'':this.data.nickname,nameWarning:''});
+  },
+  finishEditName(e){
+    const clean=(e?.detail?.value??this.data.nickname??'').trim();
+    if(this.data.nameWarning&&(!clean||this.reviewRejected===clean))return;
+    if(clean===alias&&!this.data.editingName)return;
+    this.reviewName=clean;
+    const risk=nicknameRisk(clean);
+    this.setData({nickname:clean,nameWarning:risk,editingName:false});
+    if(!this.devPreview){
+      try{
+        if(clean&&!risk)wx.setStorageSync('nickname',clean);
+        else wx.removeStorageSync?.('nickname');
+      }catch{}
     }
   },
+  nicknameReview(e){
+    if(e.detail?.pass!==false||this.unloaded||!this.reviewName||this.reviewName!==this.data.nickname.trim())return;
+    this.reviewRejected=this.reviewName;
+    this.setData({nameWarning:'微信昵称检查未通过',editingName:false});
+    if(!this.devPreview)wx.removeStorageSync?.('nickname');
+  },
+  useAlias(){
+    this.reviewName='';
+    this.setData({nameWarning:'',nickname:alias,editingName:false,error:''});
+    if(!this.devPreview)wx.setStorageSync('nickname',alias);
+  },
+  checkNickname(){
+    if(this.data.nickname===alias&&!this.data.editingName&&!this.data.nameWarning)return true;
+    const risk=this.data.nameWarning||nicknameRisk(this.data.nickname);
+    if(!risk)return true;
+    this.setData({nameWarning:risk,editingName:false});
+    return false;
+  },
   clearCode(){if(this.data.loading)return;tapHaptic();this.setData({code:'',joinLabel:'扫码加入',codePulse:false,codeFocus:true,inviteHint:'',error:''});},
-  nameInput(e) { this.setData({ nickname:e.detail.value, editingName:true }); },
+  nameInput(e) {
+    this.reviewName=e.detail.value.trim();this.reviewRejected='';
+    this.setData({nickname:e.detail.value,nameWarning:'',editingName:true});
+  },
   codeInput(e) {
     const code=e.detail.value.toUpperCase();
     const inviteHint=!code||validCode(code)?'':/[^0-9A-F]/.test(code)?'仅限数字和 A–F':'还差 '+(10-code.length)+' 位';
@@ -241,14 +299,25 @@ Page({
     this.setData({error:granted===null?'无法打开定位设置，请稍后重试':'定位仍未开启。再次点击后可选择「'+locSkipText+'」。'});
     return null;
   },
-  async prepare() { if(this.devPreview)return this.data.nickname.trim() || '演示成员';let nickname=this.data.nickname.trim(); if (!nickname){nickname=FUN_NAMES[Math.floor(Math.random()*FUN_NAMES.length)]||FUN_NAMES[0];this.setData({nickname,editingName:false});} wx.setStorageSync('nickname',nickname); await api.session(); return nickname; },
+  saveEntryName(){
+    const name=this.data.nickname.trim()||FUN_NAMES[Math.floor(Math.random()*FUN_NAMES.length)]||FUN_NAMES[0];
+    if(name!==this.data.nickname)this.setData({nickname:name,editingName:false});
+    wx.setStorageSync('nickname',name);
+    return name;
+  },
+  async prepare() {
+    if(this.devPreview)return this.data.nickname.trim() || '演示成员';
+    await api.session();
+    if(!this.checkNickname())throw Error('请修改昵称或选择使用代号');
+    return this.saveEntryName();
+  },
   enter(url,message){
     this._navigating=true;
     const fail=()=>{this._navigating=false;if(this.active)this.setData({error:message});};
     try{wx.navigateTo({url,fail,complete:()=>{this._navigating=false;}});}catch{fail();}
   },
   async create() {
-    if(!this.ensureConsent('create'))return;
+    if(!this.checkNickname()||!this.ensureConsent('create'))return;
     if(this.devPreview){wx.navigateTo({url:'/pages/room/room?devPreview=create'});return;}
     if (this.data.loading || this._navigating) return;
     const epoch=this.checkInEpoch;
@@ -256,9 +325,8 @@ Page({
     try {
       const permission=await this.locationPermission(epoch,'create');
       if(permission===null||this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
-      let nickname=this.data.nickname.trim();
-      if (!nickname){nickname=FUN_NAMES[Math.floor(Math.random()*FUN_NAMES.length)]||FUN_NAMES[0];this.setData({nickname,editingName:false});}
-      try{wx.setStorageSync('nickname',nickname);}catch{}
+      if(!this.checkNickname())return;
+      this.saveEntryName();
       if(typeof api.session==='function'){try{const p=api.session();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch{}}
       this.enter('/pages/room/room?mode=create'+permission,'未打开创建页，请重试');
     } catch(e) {
@@ -268,7 +336,7 @@ Page({
     }
   },
   async join() {
-    if(!this.ensureConsent('join'))return;
+    if(!this.checkNickname()||!this.ensureConsent('join'))return;
     if(this.devPreview){wx.navigateTo({url:'/pages/room/room?devPreview=ready'});return;}
     if (this.data.loading || this._navigating) return;
     const epoch=this.checkInEpoch;

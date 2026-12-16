@@ -104,7 +104,7 @@ test('home resume routes waiting room and finished match to the correct page',as
   const api={session:async()=>{},room:async()=>snapshot};
   const wx={getStorageSync:key=>storage[key],navigateTo:options=>navigations.push(options.url)};
   const code=fs.readFileSync(path.join(__dirname,'../../pages/index/index.js'),'utf8');
-  vm.runInNewContext(code,{Page:object=>page=object,require:()=>api,wx,encodeURIComponent,Error});
+  vm.runInNewContext(code,{Page:object=>page=object,require:p=>p.endsWith("/nickname")?require(p):api,wx,encodeURIComponent,Error});
   page.setData=function(patch){Object.assign(this.data,patch);};
   await page.onShow();assert.equal(page.data.resumeKind,'room');page.restore();
   assert.equal(navigations.pop(),'/pages/room/room?roomId=ABCDEF1234');

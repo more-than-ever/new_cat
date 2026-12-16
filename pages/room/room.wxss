@@ -12,15 +12,9 @@
 .createBody,.readyBody{width:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:visible}
 .createBody{padding:10px 12px 14px;justify-content:flex-start}
 .readyBody{padding:8px 12px 10px;gap:8px}
-.startSummary{display:flex;flex-direction:column;flex:none;padding:0 10px 8px;line-height:1.4;color:var(--sheet-ink)}
+.startSummary{display:flex;flex-direction:column;flex:none;padding:0 8px;line-height:1.4;color:var(--sheet-ink)}
 .startSummaryHead{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .startCount{font-size:calc(17px * var(--font-scale,1));font-weight:700}
-.startGaps,.startComplete,.startSimulation{font-size:calc(13px * var(--font-scale,1));color:var(--sheet-nut)}
-.startGaps{display:flex;flex-wrap:wrap;column-gap:14px}
-.startGaps text{white-space:nowrap}
-.startComplete{color:var(--sheet-ready)}
-.startSimulation{font-weight:700;margin-top:3px}
-.startVisibility{margin-top:6px;padding-top:5px;border-top:1px dashed var(--sheet-rule);font-size:calc(12px * var(--font-scale,1));color:var(--sheet-hint)}
 .roomScreen .rosterJump,.roomScreen .createFold{
   margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
   display:flex;align-items:center;gap:6px;min-height:44px;line-height:1.4;color:var(--sheet-nut);font-size:calc(13px * var(--font-scale,1))
@@ -47,12 +41,12 @@
 .inviteCard,.ruleSummaryCard{padding:8px 13px;gap:3px}
 .createBody .stepCard{padding:14px;gap:9px}
 .createBody .stepCard:not(.venueStepCard){padding-top:4px;padding-bottom:4px}
-.roomScreen .createBody .stepCard,.roomScreen .readyBody .inviteCard,.roomScreen .readyBody .ruleSummaryCard{
+.roomScreen .createBody .stepCard{
   border:0;border-image:none;filter:none;background:var(--sheet);box-shadow:inset 2px 0 #986536,inset -2px 0 #986536;
 }
 .roomScreen .createBody .stepCard+.stepCard,.roomScreen .readyBody .ruleSummaryCard{border-top:1px dashed var(--sheet-rule)}
-.roomScreen .createBody .hostModeCard,.roomScreen .readyBody .ruleSummaryCard{border-bottom:2px solid #653717}
-.roomScreen .readyBody .inviteCard{border-top:2px solid #653717}
+.roomScreen .createBody .hostModeCard{border-bottom:2px solid #653717}
+.roomScreen .readyBody .inviteCard{padding:10px 8px;gap:6px}
 .roomScreen .stepHeader .sdvIconTitle,.roomScreen .inviteTopRow .sdvIconTitle,.roomScreen .rosterHeading .sdvIconTitle{font-size:calc(15px * var(--font-scale,1));color:var(--sheet-ink)}
 .roomScreen .stepCard .sdvBadge,.roomScreen .readyBody .sdvBadge{border:0;box-shadow:none;background:transparent;padding:0;font-size:calc(12px * var(--font-scale,1))}
 .roomScreen .sdvBadgeGreen{color:var(--sheet-ready)}
@@ -121,9 +115,27 @@
 .codeIconGroup{display:flex;align-items:center;gap:4px;flex:none}
 .codeIconGroup .sdvIconBtnSm{width:40px!important;min-width:40px;height:40px;min-height:40px}
 .codeShareBtn{width:auto!important;flex:none;min-height:40px;padding:0 8px;font-size:calc(14px * var(--font-scale,1));gap:4px}
-.roomScreen .inviteCard .codeRow{padding:0;border:0;background:transparent;box-shadow:none}
+.lobbySheet{padding:0 3px 6px;flex:none;min-width:0}
+.lobbySheet .readyMapCard,.lobbySheet .rosterCard{border-top:1px dashed var(--sheet-rule);padding-top:8px}
+.lobbySheet .rosterCard{padding:10px 6px 0}
+.lobbySheet .playerCard{box-sizing:border-box}
+.roomScreen .inviteCard .codeRow{padding-top:5px;border-top:1px dashed var(--sheet-rule)}
+.codeIconGroup .sdvIconBtn+.sdvIconBtn{box-shadow:inset 1px 0 var(--sheet-rule)}
+.roomScreen .rolesToggle,.rolesValue{display:flex;align-items:center;gap:6px}
+.roomScreen .rolesToggle{justify-content:space-between;padding:0 2px;min-height:42px;width:100%;background:transparent;border:0;box-shadow:none;font-size:calc(13px * var(--font-scale,1));line-height:1.4;color:var(--sheet-nut)}
+.rolesToggle::after{border:0}
+.switchTrack{display:flex;width:34px;padding:2px;background:#90765a;border:2px solid #54351d}
+.switchOn{justify-content:flex-end;background:#488539}
+.switchThumb{width:15px;height:15px;background:#fff4d2;box-shadow:inset 0 -3px #dcb479}
+@media(max-width:360px){
+  .codeIconGroup{margin-left:auto;gap:0}
+  .codeIconGroup .sdvIconBtnSm{min-width:36px;width:36px!important}
+  .codeIconGroup .codeShareBtn{padding:0 5px;font-size:14px}
+  .roomScreen .inviteCard .roomCode{font-size:16px}
+}
+
 .roomScreen .readyBody .codeIconGroup .sdvIconBtnSm{border:0;border-image:none;background:transparent}
-.roomScreen .readyBody .ruleSummaryCard{margin-top:-8px;gap:0;padding:0 12px 6px}
+.roomScreen .readyBody .ruleSummaryCard{gap:0;padding:0 4px 8px}
 .roomScreen .readyBody .ruleSummaryCard>.sdvBtn{border:0;border-image:none;background:transparent;color:var(--sheet-nut);font-size:calc(13px * var(--font-scale,1));min-height:36px}
 .roomScreen .ruleSummaryCard .ruleMetricTile{border:0;border-image:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 5px;min-height:44px;min-width:0;text-align:center}
 .roomScreen .ruleSummaryCard .ruleMetricTile+.ruleMetricTile{border-left:1px dashed var(--sheet-rule)}
@@ -139,11 +151,13 @@
 .ruleMetricNum,.ruleMetricVal{min-width:0;overflow-wrap:anywhere;font-size:calc(13px * var(--font-scale,1));line-height:1.3;color:var(--sheet-ink)}
 .ruleMetricVal.metricHighlight{color:#2c6122;}
 .rosterCard{padding:4px 6px;gap:5px}
-.rosterHeading,.kickTip,.rosterFlexBar,.roomDangerBar,.bgLocTip{flex:none}
+.rosterHeading,.roomDangerBar,.bgLocTip{flex:none}
 .rosterScroll{flex:none;height:auto;max-height:310px;width:100%}
+.rosterScroll.longRoster{height:310px}
 .rosterHeadRight{display:flex;align-items:center;gap:8rpx;max-width:100%;flex-wrap:wrap}
 .roomLocationSignal{flex:none;--signal-bg:#fff2d4;--signal-border:2px solid #b58447;--signal-border-image:none;--signal-pad:2px 7px;--signal-min-h:26px;--signal-shadow:inset 0 1px 0 #fff9e8;--signal-filter:none;--signal-color:#3b1d0b;}
-.rosterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.rosterGrid{display:grid;grid-template-columns:1fr;column-gap:14px}
+@media(min-width:600px){.rosterGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .playerCard{display:flex;align-items:center;gap:5px;width:100%;min-width:0;min-height:44px;padding:4px 2px}
 .playerAvatar{display:block;flex:none;width:27px;height:27px;image-rendering:pixelated}
 .playerInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1rpx;}
@@ -165,7 +179,6 @@
 .readyDot{color:#6b4d2b;font-size:16px;line-height:1;}
 .playerCard.isOffline{opacity:.9}
 .isOffline .readyDot{font-size:20rpx;color:#8a4326}
-.kickTip{display:block;text-align:center;font-size:calc(12px * var(--font-scale,1));line-height:1.4;color:var(--sheet-hint);margin-top:auto}
 .roomScreen .rosterGrid .playerCard{border:0;border-top:1px dashed var(--sheet-rule);border-image:none;background:none;color:var(--sheet-ink)}
 .roomScreen .rosterGrid .hostMark,.roomScreen .rosterGrid .readyMark{background:none;border:0}
 .roomScreen.sdvNight .rosterGrid .playerName{color:var(--sheet-ink)}
@@ -173,9 +186,6 @@
 .roomScreen.sdvNight .rosterGrid .roleBadgeMouse{color:var(--sheet-ready)}
 .roomScreen .rosterGrid .playerLocStatus.locReady{color:var(--sheet-ready)}
 .roomScreen .rosterGrid .playerLocStatus.locWait,.roomScreen .rosterGrid .memberSimTag{color:var(--sheet-hint)}
-.rosterFlexBar{display:flex;align-items:center;justify-content:space-between;gap:8rpx;padding:4rpx 8rpx;background:#fff2d4;border:2px solid #b58447;box-shadow:inset 0 1px 0 #fff9e8;}
-.rosterFlexCopy{flex:1;min-width:0;font-size:calc(22rpx * var(--font-scale,1));color:#5e3616;}
-.rosterFlexBtn{min-height:28px;padding:2px 8px;font-size:calc(21rpx * var(--font-scale,1));}
 .roomDangerBar{display:flex;align-items:center;justify-content:center;gap:16px}
 .roomDangerBtn{flex:0 1 auto;min-width:0;min-height:42px;padding:4px 8px;font-size:calc(13px * var(--font-scale,1))}
 .teamModalBody{display:flex;flex-direction:column;gap:12rpx;}
@@ -204,7 +214,7 @@
 .roomScreen .nativeAction{padding:10px 14px;font-size:calc(18px * var(--action-scale,1));}
 .roomActions .nativeAction{font-size:calc(17px * var(--action-scale,1));padding:10px 8px;}
 .roomActionsReferee .nativeAction{font-size:calc(19px * var(--action-scale,1));padding:11px 14px;}
-.sdvNight .venueInfoPlate,.sdvNight .teamSuggestBar,.sdvNight .rosterFlexBar,.sdvNight .targetControlRow{background:#4d3826;border-color:#a36a35;box-shadow:none;color:#faecd0;}
+.sdvNight .venueInfoPlate,.sdvNight .teamSuggestBar,.sdvNight .targetControlRow{background:#4d3826;border-color:#a36a35;box-shadow:none;color:#faecd0;}
 .sdvNight .readyMapFrame{border-color:#a36a35;background:#2c3a27;box-shadow:none;}
 .sdvNight .readyMapPlaceholder{background:#3c2d1f;color:#d8c29e;}
 .sdvNight .readyMapName,.sdvNight .hostModeTitle{color:#faecd0;}
@@ -213,7 +223,7 @@
 .sdvNight .playerLocStatus.locWait{color:#d8c29e}
 .sdvNight .playerLocStatus.locOffline{color:#f5a393}
 .sdvNight .playerLocStatus.locReferee{color:#ffd269}
-.sdvNight .ruleMetricLabel,.sdvNight .teamSuggestLabel,.sdvNight .teamFieldSub,.sdvNight .rosterFlexCopy,.sdvNight .teamModalHint,.sdvNight .kickTip,.sdvNight .targetControlHint{color:#d8c29e;}
+.sdvNight .ruleMetricLabel,.sdvNight .teamSuggestLabel,.sdvNight .teamFieldSub,.sdvNight .teamModalHint,.sdvNight .targetControlHint{color:#d8c29e;}
 .sdvNight .venueInfoName,.sdvNight .ruleMetricNum,.sdvNight .ruleMetricVal,.sdvNight .teamSuggestRange,.sdvNight .teamFieldTitle,.sdvNight .teamInputBox .teamValue,.sdvNight .teamInputBox input.editing,.sdvNight .targetControlLabel{color:#faecd0;}
 .sdvNight .venueInfoMeta,.sdvNight .venueInfoArrow{color:#ffd269;}
 .sdvNight .ruleMetricVal.metricHighlight{color:#9be889;}
@@ -247,7 +257,6 @@
 .roomScreen.sdvNight .inviteCard .roomCode{color:var(--sheet-ink)}
 /* Keep a single column in large type or on phones where badges leave no room for names. */
 @media(max-width:370px){
-  .rosterGrid{grid-template-columns:1fr}
   .readyMapTitleWrap{flex-basis:100%}
   .readyMapMetaWrap{flex:1;justify-content:space-between}
   .createBody,.readyBody{padding:6px 8px}
@@ -276,7 +285,7 @@
 .fontLarge .hostModeGrid{grid-template-columns:1fr}
 .fontLarge .roomActions{flex-direction:column;gap:6px}
 .fontLarge .roomFooterBar .roomActions .pixelControl{flex:none}
-.fontLarge .venuePreviewRow,.fontLarge .rosterFlexBar,.fontLarge .roomDangerBar,.fontLarge .targetControlRow{flex-wrap:wrap}
+.fontLarge .venuePreviewRow,.fontLarge .roomDangerBar,.fontLarge .targetControlRow{flex-wrap:wrap}
 .fontLarge .codeIconGroup{margin-left:auto}
 .memberSimTag{font-size:calc(20rpx * var(--font-scale,1));line-height:1.3;color:var(--sdv-ink,#573a23)}
 .locationAccess{flex:none;box-sizing:border-box;width:100%;padding:4px 10px}
