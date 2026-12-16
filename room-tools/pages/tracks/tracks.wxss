@@ -82,7 +82,7 @@
   image-rendering:pixelated;
 }
 .emptyGuide{font-size:calc(12px * var(--font-scale,1));line-height:1.5}
-.sdvNight .tracksTitle,.sdvNight .tracksSub{color:#faecd0}
+.tracksScreen.sdvNight .trackMapCard .tracksTitle,.tracksScreen.sdvNight .trackMapCard .tracksSub{color:#faecd0}
 
 .sdvNight .trackEmpty{background:#4d3826;color:#faecd0}
 .sdvNight.sdvDusk .trackEmptyArt{filter:brightness(.82) saturate(.88)}
@@ -132,7 +132,9 @@
 }
 
 .trackPlayer{
+  min-height:30px;
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
   gap:10px;
@@ -149,7 +151,7 @@
   display:flex;
   align-items:center;
   gap:8px;
-  flex:1;
+  flex:1 1 86px;
   min-width:0;
 }
 
@@ -169,6 +171,7 @@
 }
 
 .trackPointCount{
+  margin-left:auto;
   flex:none;
   white-space:nowrap;
   font-size:calc(14px * var(--font-scale,1));
@@ -176,10 +179,9 @@
   font-variant-numeric:tabular-nums;
 }
 
-.tracksNotice,.trackError{margin:0}
 
 .trackExportCard{
-  padding:8px;
+  padding:0 10px 12px;
   display:flex;
   flex-direction:column;
   gap:10px;
@@ -203,18 +205,13 @@
   overflow-wrap:anywhere;
 }
 
-.trackFootnote{padding:10px 12px}
-
-.tracksFootText{
-  display:block;
-  font-size:calc(12px * var(--font-scale,1));
-  line-height:1.55;
-  color:#5e4c3c;
-  overflow-wrap:anywhere;
-}
-
-.fontLarge .trackActions{grid-template-columns:1fr}
-
+.trackList{display:block;width:100%;min-height:0}
+.trackListMany{height:calc(var(--vh,100vh) * .27);min-height:145px;max-height:252px}
+.listCue{font-size:11px;color:#705335}
+.sdvNight .trackLegendMuted,.sdvNight .listCue{color:#e3c9a4}
+.tracksNotice,.trackError{display:block;margin:0 10px 8px;padding:6px 10px;overflow-wrap:anywhere}
+.fontLarge .trackActions,.trackActionsSingle{grid-template-columns:1fr}
+@media(max-width:350px){.trackActions{gap:6px}.trackActions .sdvBtn{padding:0 3px}.trackPointCount{font-size:13px}}
 .trackMap{animation:trackEnter 200ms ease-out}
 @keyframes trackEnter{from{opacity:.2}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.trackMap{animation:none}}
