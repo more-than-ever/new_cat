@@ -1045,3 +1045,97 @@ test('private lobby by default, opt-in WS updates, names protected on create, jo
     assert.deepEqual((await read(a)).lobbyRoles,publicView.lobbyRoles);
   } finally {await env.cleanup();}
 });
+
+test('friend cards require the owner, lock observers to one team and delay only visible fixes', async () => {
+  const env = await setupServer();
+  try {
+    const user = async () => (await env.call('POST','/api/v2/session/test',{})).data;
+    const [a,b,c,d,e] = await Promise.all(Array.from({length:5},user));
+    const post = async (u,path,body) => (await env.call('POST','/api/v2/'+path,body,u?.token)).data;
+    const created = await post(a,'rooms',{total:2,cats:1,mice:1,nickname:'房主',venue:{lat:32,lng:118,radiusM:200,confirmed:true}});
+    const room = created.roomId, prefix = 'rooms/'+room;
+    const snapshot = async u => (await env.call('GET','/api/v2/'+prefix,undefined,u.token)).data;
+    const card = await post(a,'shares',{kind:'room',room});
+    assert.deepEqual(Object.keys(card),['token']);
+    assert.match(card.token,/^[0-9a-f]{48}$/);
+    const view = (u,link=card) => post(u,'shares/view',link);
+    assert.equal((await view(null)).error,'UNAUTHENTICATED');
+    assert.equal((await view(c,{token:'a'.repeat(48)})).error,'SHARE_EXPIRED');
+    assert.equal((await post(b,'shares',{kind:'room',room})).error,'ROOM_NOT_FOUND');
+    const homeCard = await post(c,'shares',{kind:'room',room:created.code});
+    assert.equal((await view(d,homeCard)).status,'lobby');
+    assert.equal((await view(b)).status,'lobby');
+    const apply = u => post(u,'shares/apply',{...card,nickname:'来客',approved:true});
+    assert.equal((await apply(b)).error,'LOBBY_OPEN');
+    assert.equal((await post(b,'shares/join',{...card,nickname:'来客'})).roomId,room);
+    assert.equal((await view(b)).status,'member');
+    assert.deepEqual((await snapshot(a)).friendRequests,[]);
+    let seq=0;
+    const locate=(u,lat)=>post(u,prefix+'/location',{lat,lng:118,accuracy:5,sampledAt:env.getNow(),sampleSeq:++seq,coordinateSystem:'gcj02'});
+    for (const u of [a,b]) {
+      await locate(u,32);
+      await post(u,prefix+'/ready',{ready:true});
+    }
+    const started=await post(a,prefix+'/start',{});
+    assert.equal(started.match.phase,'HIDING');
+    // A pre-opened card, legacy code and direct room ID must all hit the same lock.
+    assert.equal((await post(d,'shares/join',{...homeCard,nickname:'旧卡'})).error,'APPROVAL_REQUIRED');
+    assert.equal((await post(c,'rooms/'+created.code+'/join',{nickname:'扫码'})).error,'APPROVAL_REQUIRED');
+    assert.equal((await post(c,prefix+'/join',{nickname:'输码',approved:true})).error,'APPROVAL_REQUIRED');
+    assert.equal((await post(b,prefix+'/join',{nickname:'重连'})).roomId,room);
+    await apply(c); await apply(c);
+    assert.equal((await view(c)).status,'pending');
+    const list = (await snapshot(a)).friendRequests;
+    assert.equal(list.length,1);
+    assert.deepEqual(Object.keys(list[0]).sort(),['id','nickname']);
+    const decide = (u,id,approve) => post(u,prefix+'/friend-requests',{id,approve});
+    const id=list[0].id;
+    assert.equal((await snapshot(b)).friendRequests,undefined);
+    assert.equal((await decide(b,id,true)).error,'OWNER_ONLY');
+    await decide(a,id,false);
+    assert.equal((await view(c)).status,'rejected');
+    assert.equal((await decide(a,id,true)).error,'REQUEST_EXPIRED');
+    assert.equal((await post(c,'shares/join',card)).error,'APPROVAL_REQUIRED');
+    const matchId=started.match.id;
+    const other=await post(b,'shares',{kind:'room',room});
+    const [cat,mouse]=started.match.myRole==='cat'?[card,other]:[other,card];
+    const spectator=await user();
+    const first=await view(spectator,cat);
+    assert.equal(first.watch,'buffering');
+    assert.equal(first.waitSeconds,30);
+    assert.equal((await view(spectator,mouse)).watch,'locked');
+    assert.equal((await view(e,mouse)).watch,'buffering');
+    env.advanceNow(29999);
+    await locate(a,32.0001);await locate(b,32.0001);
+    assert.equal((await view(spectator,cat)).frame,undefined);
+    env.advanceNow(1);
+    const delayed=await view(spectator,cat);
+    assert.equal(delayed.ageSeconds,30);
+    assert.deepEqual(delayed.frame.players,[{lat:32,lng:118,role:'cat',self:true}]);
+    assert.equal((await view(e,mouse)).frame.players.length,2);
+    for (const secret of [created.code,room,matchId,a.id,b.id,'nickname','roster','accuracy']) {
+      assert.ok(!JSON.stringify(delayed).includes(secret));
+    }
+    await apply(d);
+    const lateId=(await snapshot(a)).friendRequests[0].id;
+    await decide(a,lateId,true);
+    assert.equal((await view(d)).status,'approved');
+    assert.equal((await post(e,'shares/join',card)).error,'APPROVAL_REQUIRED');
+    assert.equal((await post(d,'shares/join',card)).status,'joining');
+    assert.equal((await view(d)).frame,undefined);
+    await post(a,prefix+'/finish',{matchId,commandId:crypto.randomUUID()});
+    assert.equal((await view(c)).error,'SHARE_EXPIRED');
+    assert.equal((await post(c,'shares',{kind:'result',matchId})).error,'RESULT_UNAVAILABLE');
+    const result=await post(a,'shares',{kind:'result',matchId,actor:b.id});
+    const summary=await view(c,result);
+    assert.equal(summary.report.nickname,'房主');
+    assert.equal(summary.report.outcome,'mouse_win');
+    assert.equal(summary.report.seconds,30);
+    for (const secret of [room,created.code,matchId,a.id,b.id,'venue','players','lat','来客']) {
+      assert.ok(!JSON.stringify(summary).includes(secret));
+    }
+    assert.equal((await post(c,'shares/join',result)).error,'INVALID_SHARE');
+    env.advanceNow(7*86400000);
+    assert.equal((await view(c,result)).error,'SHARE_EXPIRED');
+  } finally { await env.cleanup(); }
+});

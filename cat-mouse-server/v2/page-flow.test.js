@@ -59,9 +59,12 @@ test('the legacy standalone code closes to an existing same-room map, otherwise 
   assert.equal(p.data.captureMoments.length,0);
  }
 });
-test('share link keeps the same room code and old independent routes remain reachable',()=>{
- const {p}=load('pages/room/room');p.data.code=code;
- assert.equal(p.onShareAppMessage().path,'/pages/index/index?roomCode='+code);
+test('share card hides the room code and old independent routes remain reachable',async()=>{
+ const token='a'.repeat(48);
+ const {p}=load('pages/room/room',{api:{request:async(method,url,b)=>{assert.equal(b.room,code);return {token};}}});p.data.code=code;
+ const card=p.onShareAppMessage();
+ assert.equal(card.path,'/pages/index/index');
+ assert.equal((await card.promise).path,'/room-tools/pages/friend/friend?token='+token);
  const app=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));
  const all=[...app.pages,...app.subPackages.flatMap(pkg=>pkg.pages.map(page=>pkg.root+'/'+page))];
  for(const key of ['pages/calibrate/calibrate','pages/qrcode/qrcode','room-tools/pages/invite/invite']){
@@ -243,4 +246,89 @@ test('no-point and malformed all-player results never enable export; share cance
  const job=p.sendFile();p.onHide();share.fail({errMsg:'cancel'});await job;p.onShow();
  assert.equal(reads,oldReads);assert.equal(p.exportPath,oldPath);assert.equal(p.data.polylines,lines);assert.match(p.data.error,/取消/);
  store.v2UserId='other';p.onHide();assert.equal(p.raw,null);assert.equal(p.data.players.length,0);p.onUnload();
+});
+
+test('every route has a menu card; home, terminal and private pages choose safe destinations',async()=>{
+ const app=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));
+ for(const route of [...app.pages,...app.subPackages.flatMap(p=>p.pages.map(f=>p.root+'/'+f))]){
+  const src=fs.readFileSync(path.join(root,route+'.js'),'utf8');
+  assert.equal((src.match(/\bonShareAppMessage\s*\(/g)||[]).length,1,route);
+  assert.ok(!src.includes('hideShareMenu'),route);
+ }
+ const token='b'.repeat(48), requests=[];
+ const api={request:async(method,url,body)=>{requests.push({method,url,...body});return {token};}};
+ const h=load('pages/index/index',{api}).p;
+ h.data.consentAccepted=true;
+ for(const incomplete of ['',code.slice(0,-1),'ZZZZZZZZZZ']){
+  h.data.code=incomplete;
+  assert.equal(h.onShareAppMessage().promise,undefined);
+ }
+ h.data.code=code;
+ const card=await h.onShareAppMessage().promise;
+ assert.equal(card.path,'/room-tools/pages/friend/friend?token='+token);
+ assert.ok(card.imageUrl && !JSON.stringify(card).includes(code));
+ const game=load('pages/map/map',{api}).p;
+ Object.assign(game.data,{roomId:'r',match:{id:'m'},terminal:false});
+ await game.onShareAppMessage().promise;
+ game.data.terminal=true;
+ await game.onShareAppMessage().promise;
+ assert.deepEqual(requests,[
+  {method:'POST',url:'/api/v2/shares',kind:'room',room:code},
+  {method:'POST',url:'/api/v2/shares',kind:'room',room:'r'},
+  {method:'POST',url:'/api/v2/shares',kind:'result',matchId:'m'}
+ ]);
+ const qr=load('pages/qrcode/qrcode').p;
+ qr.data.code=code;
+ assert.equal(qr.onShareAppMessage().path,'/pages/index/index');
+ const failure=load('pages/room/room',{api:{request:async()=>{throw Error('offline');}}}).p;
+ failure.data.code=code;
+ assert.deepEqual(await failure.onShareAppMessage().promise,qr.onShareAppMessage());
+});
+
+test('friend portal asks for consent, drops early frames, never joins or requests location while watching',async()=>{
+ const calls=[],nav=[];
+ let data={kind:'room',status:'lobby'};
+ const {p,store}=load('room-tools/pages/friend/friend',{api:{request:async (method,url,b)=>{
+  calls.push(url);
+  if(url.endsWith('/view'))return data;
+  if(url.endsWith('/apply')){data={...data,status:'pending'};return {ok:true};}
+  if(url.endsWith('/join'))return {roomId:'approved-room'};
+ }},wx:{authorize:o=>{calls.push(o.scope);o.fail();},reLaunch:o=>nav.push(o.url)}});
+ p.onLoad({token:'f'.repeat(48)});p.onShow();
+ try {
+  assert.equal(p.data.consentOpen,true);
+  assert.equal(calls.length,0);
+  p.confirmConsent();await tick();
+  assert.equal(p.data.status,'lobby');
+  data={kind:'room',status:'open',watch:'watching',ageSeconds:29,
+   frame:{role:'mouse',phase:'HIDING',players:[{self:true,role:'mouse',lat:32,lng:118}]}};
+  await p.load();
+  assert.deepEqual([...p.data.markers],[]);
+  data.ageSeconds=30;
+  await p.load();
+  assert.equal(p.data.markers.length,1);
+  await Promise.all([p.act(),p.act()]);await tick();
+  assert.equal(p.data.status,'pending');
+  assert.equal(calls.filter(x=>x.endsWith('/apply')).length,1);
+  assert.ok(!calls.includes('scope.userLocation')&&!calls.some(x=>x.endsWith('/join')));
+  data.status='approved';await p.load();
+  assert.equal(store.v2RoomId,undefined);
+  await p.act();
+  assert.equal(store.v2RoomId,'approved-room');
+  assert.equal(nav[0],'/pages/room/room?roomId=approved-room&locDenied=1');
+ }finally{p.onHide();}
+ assert.equal(p.data.frame,null);
+});
+
+test('direct room code redirects live entrants to the approval page without recording a false membership',async()=>{
+ const {p,urls,store}=load('pages/index/index',{api:{
+  join:async()=>{throw Object.assign(Error('approval'),{code:'APPROVAL_REQUIRED'});},
+  request:async()=>({token:'c'.repeat(48)})
+ }});
+ p.active=true;
+ p.prepare=async()=>'朋友';
+ Object.assign(p.data,{code,nickname:'朋友',consentAccepted:true});
+ await p.join();
+ assert.equal(urls[0],'/room-tools/pages/friend/friend?token='+'c'.repeat(48));
+ assert.equal(store.v2RoomId,undefined);
 });

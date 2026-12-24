@@ -52,6 +52,7 @@ async function fixture(run){
    while(now<end){now=Math.min(end,now+30000);for(const id of ids.slice(0,8))await locate(id);}
   };
   const started=await service.start(roomId,ids[0]);await finishHiding(started.match.endsAt);
+  await require("./test-support/grant")(service,roomId,ids.slice(8));
   const view=()=>service.read(roomId,ids[0]),initial=await view(),cat=initial.roster.find(p=>p.role==='cat').id,mice=initial.roster.filter(p=>p.role==='mouse').map(p=>p.id);
   const catchMouse=async mouse=>{const proof=await service.token(roomId,mouse);return service.capture(roomId,cat,{commandId:crypto.randomUUID(),matchId:proof.matchId,token:proof.token});};
   await run({store,service,ids,roomId,locate,view,initial,cat,mice,catchMouse,finishHiding,setNow:value=>now=value});
@@ -86,6 +87,7 @@ test('joining before a near-winning capture raises the target atomically and per
 }));
 test('waiting members retain their seats without holding the short admission throttle indefinitely',()=>fixture(async f=>{
  const waiting=Array.from({length:9},()=>crypto.randomUUID());
+ await require("./test-support/grant")(f.service,f.roomId,waiting);
  for(const actor of waiting.slice(0,8))await f.service.join(f.roomId,actor,'joining');
  await assert.rejects(f.service.join(f.roomId,waiting[8],'next'),/JOIN_BUSY/);
  f.setNow(f.initial.serverTime+30001);

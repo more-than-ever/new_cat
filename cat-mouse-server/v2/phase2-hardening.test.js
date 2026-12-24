@@ -416,7 +416,8 @@ test('revived player GPS unblock, needsTick idle silence, and lateJoin excluding
     const mice = (await call('GET', roomUrl, undefined, host.token)).data.roster.filter(p => p.role === 'mouse').map(p => [host, p2, p3].find(u => u.id === p.id));
     // Leave one mouse -> then lateUser joins -> targetMouseCount must NOT include the left mouse!
     await call('POST', roomUrl + '/leave', {}, mice[1].token);
-    await call('POST', roomUrl + '/join', { nickname: '补入' }, lateUser.token);
+    await require('./test-support/grant')(ctx.service,created.roomId,[lateUser.id]);
+    assert.equal((await call('POST', roomUrl + '/join', { nickname: '补入' }, lateUser.token)).status,200);
     const snapAfterJoin = (await call('GET', roomUrl, undefined, host.token)).data;
     assert.ok(snapAfterJoin.match.targetMouseCount <= 2, 'left mouse must not inflate targetMouseCount on late join');
     // Let mice[0] go silent 21s -> tick emits host_signal -> needsTick immediately afterward must be false (no 1s lock storm)

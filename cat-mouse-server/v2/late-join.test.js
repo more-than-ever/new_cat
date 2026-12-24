@@ -15,6 +15,7 @@ test('live reinforcements update the capture target, preserve identity and clock
  while(now<started.match.endsAt){now=Math.min(started.match.endsAt,now+30000);for(const a of people.slice(0,8))await locate(a);}
  const before=(await call('GET',url,undefined,host.token)).data;assert.equal(before.match.phase,'CHASING');
  const connect=a=>{const ws=new WebSocket('ws://127.0.0.1:'+ctx.server.address().port+'/api/v2/live?room='+id,{headers:{Authorization:'Bearer '+a.token}});ws.on('message',raw=>{const msg=JSON.parse(raw);if(msg.type==='SNAPSHOT')ws.latest=msg.payload;});ws.on('error',()=>{});sockets.push(ws);return ws;};
+ await require('./test-support/grant')(ctx.service,id,people.slice(8,11).map(u=>u.id));
  people.slice(0,8).forEach(connect);
  const joined=await Promise.all(people.slice(8,10).map(a=>call('POST',url+'/join',{nickname:'late',role:'cat',isOwner:true},a.token)));
  assert.ok(joined.every(r=>r.status===200));assert.deepEqual(joined.map(r=>r.data.role).sort(),['cat','mouse']);

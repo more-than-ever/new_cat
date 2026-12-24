@@ -170,6 +170,7 @@ test('custom target validates 1..mice and strategy-1 late join scales by configu
   const s1=(await req('POST',`/api/v2/rooms/${r1}/start`,{},players[0].token)).data;
   assert.equal(s1.match.target,4);
   for(let step=0;step<2;step++){now+=30000;for(const p of players.slice(0,6))await loc(r1,p.token);}
+  await require('./test-support/grant')(ctx.service,r1,players.slice(6).map(p=>p.id));
   let lateRole=null;
   for(const extra of players.slice(6)){
    const j=await req('POST',`/api/v2/rooms/${r1}/join`,{nickname:'补入'},extra.token);
@@ -191,6 +192,7 @@ test('custom target validates 1..mice and strategy-1 late join scales by configu
   const s2=(await req('POST',`/api/v2/rooms/${r2}/start`,{},players[0].token)).data;
   assert.equal(s2.match.target,2);
   for(let step=0;step<2;step++){now+=30000;for(const p of players.slice(0,6))await loc(r2,p.token);}
+  await require('./test-support/grant')(ctx.service,r2,players.slice(6).map(p=>p.id));
   let joinedMouse2=false;
   for(const extra of players.slice(6)){
    const j=await req('POST',`/api/v2/rooms/${r2}/join`,{nickname:'补入'},extra.token);

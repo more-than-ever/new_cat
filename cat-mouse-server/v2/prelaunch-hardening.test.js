@@ -304,6 +304,7 @@ test('3. Boundary matrix: polygon limits, GPS accuracy/distance thresholds, outs
 
     // A late arrival keeps its assigned role until it gets a fix.
     const late = crypto.randomUUID();
+    await require('./test-support/grant')(service,room.roomId,[late]);
     await service.join(room.roomId, late, '迟到者');
     for (let step = 0; step < 2; step++) {
       now += 30000;
@@ -672,6 +673,15 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     lateIdx.openConsent();lateIdx.confirmConsent();
     lateIdx.nameInput({ detail: { value: '迟到队友' } });
     await lateIdx.join();
+    const entry=new URL(clients[7].navigations.at(-1).url,'https://test.invalid');
+    assert.equal(entry.pathname,'/room-tools/pages/friend/friend');
+    const token=entry.searchParams.get('token');
+    const guestApi=clients[7].api();
+    await guestApi.request('POST','/api/v2/shares/apply',{token,nickname:'迟到队友'});
+    const pending=(await hostClient.api().room(roomId)).friendRequests;
+    assert.equal(pending.length,1);
+    await hostClient.api().request('POST','/api/v2/rooms/'+roomId+'/friend-requests',{id:pending[0].id,approve:true});
+    assert.equal((await guestApi.request('POST','/api/v2/shares/join',{token})).status,'joining');
     const lateMap = clients[7].loadPage('pages/map/map.js');
     pages.push(lateMap);
     lateMap.onLoad({ roomId });
@@ -684,6 +694,13 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     });
     await lateMap.poll();
     assert.equal(lateMap.data.match.myStatus, 'active');
+
+    // Test injections used high sequence numbers. Hand GPS back to the phones
+    // after the server freshness window, then wait for the actual callbacks.
+    srv.advance(6000);
+    initialClients.forEach((c,i)=>c.setGps(center.lat+i*0.00002,center.lng));
+    clients[7].setGps(center.lat+0.00001,center.lng);
+    await waitUntil(()=>[...mapPages,lateMap].every(p=>p.localQuality?.accepted && p.localQuality.at===srv.getNow()));
 
     // Verify dynamic target updated after mouse/cat reinforcement
     const activePlayers = [

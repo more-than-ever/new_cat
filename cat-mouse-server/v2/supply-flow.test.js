@@ -361,6 +361,7 @@ test('rollback, disk restart, paused time, deadline and replay isolate durable a
 
 test('reinforcement, lost GPS and delayed use commands cannot transfer or consume a later award',async t=>{
   const f=await roomFixture(t),{host,outsider}=f;await f.start();await f.chase();
+  await require('./test-support/grant')(f.ctx.service,f.roomId,[outsider.id]);
   await f.req(outsider,'POST','/join',{nickname:'补入'});
   const newcomer=await f.read(outsider);
   assert.equal(newcomer.supply,undefined);
@@ -382,6 +383,7 @@ test('reinforcement, lost GPS and delayed use commands cannot transfer or consum
   assert.equal((await f.read(outsider)).supply.held,true);
   const second={...first,commandId:randomUUID(),chargeWindow:1,level:3};
   const acknowledged=await f.req(outsider,'POST','/items/use',second);assert.equal(acknowledged.points,0);
+  await require('./test-support/grant')(f.ctx.service,f.roomId,[outsider.id]);
   await f.req(outsider,'POST','/join',{nickname:'补入'});assert.equal((await f.read(outsider)).supply.points,0);
   assert.equal((await f.read(host)).supply.points,6);
   f.step(31000);const stale=await f.read(outsider);

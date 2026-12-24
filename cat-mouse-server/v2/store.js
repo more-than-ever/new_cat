@@ -16,6 +16,10 @@ class Store {
     await this.query('CREATE TABLE IF NOT EXISTS commands (match_id UUID NOT NULL, actor_id UUID NOT NULL, command_id UUID NOT NULL, result JSONB NOT NULL, PRIMARY KEY(match_id, actor_id, command_id))');
     await this.query('ALTER TABLE commands ADD COLUMN IF NOT EXISTS created_at BIGINT NOT NULL DEFAULT (floor(extract(epoch FROM statement_timestamp())*1000)::bigint)');
     await this.query('CREATE TABLE IF NOT EXISTS match_results (match_id UUID PRIMARY KEY, room_id UUID NOT NULL, result JSONB NOT NULL)');
+    await this.query('CREATE TABLE IF NOT EXISTS friend_shares (token_hash TEXT PRIMARY KEY, kind TEXT NOT NULL, target_id UUID NOT NULL, actor_id UUID NOT NULL, round_no INT NOT NULL, expires_at BIGINT NOT NULL)');
+    await this.query('CREATE INDEX IF NOT EXISTS friend_share_expiry ON friend_shares(expires_at)');
+    await this.query('CREATE TABLE IF NOT EXISTS friend_views (match_id UUID NOT NULL, viewer_id UUID NOT NULL, side TEXT NOT NULL, expires_at BIGINT NOT NULL, PRIMARY KEY(match_id,viewer_id))');
+    await this.query('CREATE INDEX IF NOT EXISTS friend_view_expiry ON friend_views(expires_at)');
     await this.query('CREATE INDEX IF NOT EXISTS match_results_by_room ON match_results(room_id)');
     await this.query(`CREATE TABLE IF NOT EXISTS organizer_access (
       digest TEXT PRIMARY KEY, kind TEXT NOT NULL, room_id UUID REFERENCES rooms(id) ON DELETE CASCADE,
@@ -75,6 +79,8 @@ class Store {
   }
   async purgeExpired(now = Date.now()) {
     for (const [k, v] of this.sessionCache) if (v.until <= now || v.expiresAt <= now) this.sessionCache.delete(k);
+    await this.query('DELETE FROM friend_shares WHERE expires_at<=$1', [now]);
+    await this.query('DELETE FROM friend_views WHERE expires_at<=$1', [now]);
     await this.query('DELETE FROM sessions WHERE expires_at<=$1', [now]);
     await this.query('DELETE FROM organizer_access WHERE expires_at<=$1', [now]);
     await this.query('DELETE FROM organizer_screens WHERE expires_at<=$1', [now]);

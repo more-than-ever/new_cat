@@ -162,7 +162,7 @@ class Service {
       mapCalibration:m.mapCalibration || null, ownerId:room.owner_id, refereeId:room.state.refereeId || null, hostMode:room.state.hostMode || 'player', settings:m.settings || {mouseTeamVision:false},
       trackVersion:m.trackVersion || null, participants:m.participants.map(p=>{
         const member=room.state.members.find(x=>x.id===p.id);
-        return {...p,...(member?.simulated ? {simulated:true} : {}),nickname:member?.nickname || '玩家'};
+        return {...p,...(m.playerScores ? {personalPoints:m.playerScores[p.id] || 0} : {}),...(member?.simulated ? {simulated:true} : {}),nickname:member?.nickname || '玩家'};
       })
     };
     await db.query('INSERT INTO match_results VALUES ($1,$2,$3) ON CONFLICT (match_id) DO NOTHING', [m.id, room.id, JSON.stringify(result)]);
@@ -330,7 +330,7 @@ class Service {
       return result;
     },undefined,platform?'operator':false);
   }
-  async join(id, actor, nickname) {
+  async join(id, actor, nickname, shareGrant) {
     let completed, dropKeys = [];
     const joined = await this.store.tx(async db => {
       const room = await this.store.room(id, db, true); if (!room) fail('ROOM_NOT_FOUND');
@@ -347,6 +347,7 @@ class Service {
           await this.archiveRound(room, db, true);
           completed = {match:room.state.match,roomId:room.id};
         }
+        nickname = require('./friend-shares').admission(room,actor,shareGrant,nickname,this.now());
         member = {id:actor,nickname:playerName(nickname,actor),ready:false};
         await this.admitMember(room,db,member);
         await this.store.save(db, room);
@@ -581,6 +582,7 @@ class Service {
         isOwner: p.id === room.owner_id, isReferee: refFlag, role: mp?.role || (refFlag ? 'referee' : null), status: mp?.status || (m && refFlag ? 'left' : null), presence: now - (this.lastSeen.get(p.id) || 0) <= 15000 ? 'online' : 'reconnecting' };
     });
     const base = { protocolVersion: 2, viewerId: actor, serverTime: now, roomId: room.id, code: room.code, owner: room.owner_id === actor, hostMode, refereeId, isReferee: isRef, godView: false, notices: (s.notices || []).filter(n => !n.audience || n.audience === 'all' || (n.audience === 'host' && this.canManage(room, actor))).slice(-16), version: s.version, venue: s.venue, mapRevision: s.mapRevision || venueImages.find(i => i.id === (s.venue.mapId || 'xuanwu-v4'))?.sha256, rules: s.rules, mapCalibration: s.mapCalibration || null, roster, match: m ? { id: m.id, phase: m.phase, endsAt: m.endsAt, remainingMs: m.phase === 'PAUSED' ? m.remainingMs : Math.max(0, m.endsAt - now), pauseReason: m.pauseReason || null, resumePhase: m.resumePhase || null, target: m.target, captured: m.captured, outcome: m.outcome || null, reason: m.reason || null, eventSeq: m.eventSeq, myRole: me?.role || (isRef ? 'referee' : undefined), myStatus: me?.status || (isRef ? 'left' : undefined), joinPolicy: m.joinPolicy || 'reinforce-v1', targetMouseCount: m.targetMouseCount || null, initialTeams: m.initialTeams || null, joinDeadline: null } : null, visiblePositions: [], intel: [], nearbyCat: false, events: [] };
+    if (base.owner) base.friendRequests = require('./friend-shares').pending(room, now);
     base.organizerRole = activity.deskRole(room, actor);
     if(me?.role==='mouse')base.catAlertRadiusM=visibility.ALERT_M;
     if(base.owner&&(!m||terminal(m))){
@@ -868,6 +870,7 @@ class Service {
     const initialTarget = Number.isInteger(s.rules.target) && s.rules.target >= 1 && s.rules.target <= s.rules.mice ? s.rules.target : targetFor(s.rules.mice);
     const targetRatio = Number.isInteger(s.rules.target) && s.rules.target !== targetFor(s.rules.mice) ? initialTarget / s.rules.mice : 0.6;
     const m = { id: crypto.randomUUID(), release:this.release, phase: 'HIDING', endsAt: now + s.rules.hidingMs, lastTickAt: now, participants: assignedParticipants, target: initialTarget, targetRatio, captured: 0, eventSeq: 0, publicEvents: [], tokens: {}, usedTokens: {}, pauseUsedMs: 0, vision: s.rules.vision };
+    s.friendRound = (s.friendRound || 0) + 1;
     m.playerScores = {};
     if (s.supplyConfig?.enabled && s.supplyConfig.placement===supply.PLACEMENT) m.supply = supply.begin(s.supplyConfig, s.rules.chasingMs);
     m.startedAt=now;m.rulesVersion=s.rules.version;m.hidingMs=s.rules.hidingMs;m.capturedSpectate=!!s.rules.capturedSpectate;m.trackVersion='tracks-v1';m.trackSegment=0;m.settings={mouseTeamVision:false,...(m.supply?{supplyRules:supply.VERSION}:{})};m.venue=structuredClone(s.venue);m.mapCalibration=structuredClone(s.mapCalibration||null);m.initialTeams={cats:s.rules.cats,mice:s.rules.mice};m.joinPolicy='reinforce-v2';m.targetMouseCount=s.rules.mice;s.match = m; s.history.push(m.id); if (s.history.length > 50) s.history = s.history.slice(-50); s.version++; await this.event(db, m, 'START', { phase: m.phase, rule:activity.rule(m) }); return this.view(room, actor);
@@ -1460,4 +1463,4 @@ function playerName(value,actor) {
 }
 function name(x) { if (typeof x !== 'string') fail('INVALID_NAME'); const s = x.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim(); if (!s || s.length > 20) fail('INVALID_NAME'); return s; }
 function coordinate(p) { return { lat: p.lat, lng: p.lng, accuracy: p.accuracy, receivedAt: p.receivedAt }; }
-module.exports = { Service };
+module.exports = { Service, playerName };
