@@ -9,6 +9,7 @@ const afterRender=fn=>typeof wx.nextTick==='function'?wx.nextTick(fn):fn();
 const validCode=code=>/^[0-9A-F]{10}$/.test(code);
 const FUN_NAMES=['小橘','田鼠','松果','青苔','风铃','溪石','橡果','星露','草帽','露珠','树莓','薄荷','山雀','麦穗','云朵','向日葵'];
 Page({
+  onShareAppMessage(){return require('../../utils/friend-share').card(this,'home',require('../../utils/v2'));},
   onResize(e) { this.setData(presentation.resize(e)); },
   data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, nameWarning:'', avatarPath:'', code:'', joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
   onLoad(options={}) {
@@ -348,7 +349,13 @@ Page({
       if(permission===null||this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
       const nickname=await this.prepare();
       if(this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
-      const joined=await api.join(code,nickname);
+      let joined;
+      try{joined=await api.join(code,nickname);}
+      catch(e){
+        if(e.code!=='APPROVAL_REQUIRED'||this.checkInEpoch!==epoch)throw e;
+        await require('../../utils/friend-share').gate(this,api,code,wx);
+        return;
+      }
       if(this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
       const id=joined?.roomId||code;wx.setStorageSync('v2RoomId',id);
       this.resumeRequestId=(this.resumeRequestId||0)+1;

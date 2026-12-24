@@ -3,6 +3,7 @@ const catalog=require('../../utils/venue-catalog'),venueResources=require('../..
 const hints={CALIBRATION_IMAGE_OR_CRS:'图片或坐标系不匹配，请从当前房间重新进入标定',CALIBRATION_POINTS:'请补齐至少3控制点和2核验点',CALIBRATION_CHECKS_REQUIRED:'请补充2个不参与拟合的核验点',CALIBRATION_DUPLICATE:'两点太近或重复，请改选分散地标',CALIBRATION_DEGENERATE:'控制点共线或覆盖太小，请向四周分散选点',CALIBRATION_ERROR:'配准误差超标，请复查图片与真实地标是否相同',CALIBRATION_CHECK_OUTSIDE:'核验点应位于控制点围成的区域内',CALIBRATION_SPREAD:'地标跨度过大，请检查是否选错场地'};
 const uuid=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return(c==='x'?r:(r&3|8)).toString(16);});
 Page({
+  onShareAppMessage(){return require('../../utils/friend-share').card(this);},
  data:{themeMode:'day',nightMode:false,calStep:'pick',mapId:catalog.DEFAULT_ID,venueSource:catalog.get().src,venueName:catalog.get().label,scrollTop:0,points:[],displayPoints:[],pins:[],pending:null,pendingLabel:'',kind:'control',error:'',notice:'',summary:'至少3个控制点 + 2个独立核验点',ready:false,busy:false,canSave:false,owner:false,roomId:'',version:0,devPreview:false,centerLat:32.073,centerLng:118.789},
  async onLoad(options){this.active=true;this.serial=0;this.setData({...presentation.metrics(),roomId:options.roomId||''});
   const dev=options.devPreview==='calibrate'&&preview.enabled();if(options.devPreview&&!dev){wx.reLaunch({url:'/pages/index/index'});return;}this.setData({devPreview:dev});

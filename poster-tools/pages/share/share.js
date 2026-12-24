@@ -2,6 +2,7 @@ const api=require('../../../utils/v2'),presentation=require('../../../utils/pres
 const {usableSegments}=require('../../../utils/track-export');
 const live=p=>p.active&&p.viewer===wx.getStorageSync('v2UserId');
 Page({
+  onShareAppMessage(){return require('../../../utils/friend-share').card(this,'result',require('../../../utils/v2'));},
  data:{matchId:'',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,needAlbumSetting:false,loading:false,saving:false,action:'',feedback:'',posterPath:'',notice:'',error:'',sourceLabel:''},
  onLoad(o){this.serial=0;this.files=new Set();this.disposed=false;this.setData({...presentation.metrics(),matchId:o.matchId||''});},
  onShow(){this.active=true;const viewer=wx.getStorageSync('v2UserId');if(this.viewer&&this.viewer!==viewer){this.serial++;this.cleanFiles();this.actionResult=null;this.setData({posterPath:'',notice:'',loading:false,error:'',feedback:'',needAlbumSetting:false});}try{if(typeof wx!=='undefined'&&'getStorageSync' in wx){const raw=wx.getStorageSync('sdvTheme'),mode=raw==='night'||raw==='dusk'?raw:'day',n=mode!=='day';if(mode!==this.data.themeMode||n!==!!this.data.nightMode)this.setData({themeMode:mode,nightMode:n});}}catch{}this.viewer=viewer;const result=this.actionResult;this.actionResult=null;this.setData({saving:!!this.pendingAction,action:this.pendingAction?.kind||'',...(result&&result.viewer===viewer&&result.path===this.data.posterPath?result.status:{})});if(!this.data.posterPath&&!this.data.loading)this.load();},

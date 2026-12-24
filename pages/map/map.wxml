@@ -60,6 +60,7 @@
 <text class="statLabel">我的积分</text><text class="statValue">{{match.myScore}}</text>
 </view>
 </view>
+<button wx:if="{{!devPreview && !isReferee && (match.myRole==='cat' || match.myRole==='mouse')}}" class="sdvBtn sdvBtnPaper sdvBtnSm" open-type="share">分享我的战报</button>
 </view>
 <view wx:if="{{uiState==='mouseWin' || uiState==='catWin' || uiState==='cancelled'}}" class="sdvPaperCard resultMapCard {{uiState==='cancelled'?'resultCancelledCard':''}}">
 <block wx:if="{{uiState==='mouseWin' || uiState==='catWin'}}">
@@ -150,9 +151,12 @@
 <text class="metricCaption">集合点 ›</text><view class="meetingValue"><pixel-glyph kind="flag" size="13" tone="amber"/><text>{{meetingGuideText || '查看位置'}}</text></view>
 </button>
 </view>
+<view class="friendHud">
 <button wx:if="{{!isReferee && !terminal && locationSignal}}" class="cornerSignal" catchtap="openSignalCheck" aria-label="定位精度 {{locationSignal.text}}，查看信号详情">
 <location-signal class="mapLocationSignal" signal="{{locationSignal}}" font-scale="{{fontScale}}" passive="{{true}}" />
 </button>
+<button wx:if="{{owner && !terminal && !offline && friendRequests.length}}" class="sdvBtn sdvBtnGreen sdvBtnSm" catchtap="reviewFriends">参赛申请 {{friendRequests.length}} ›</button>
+</view>
 <view wx:if="{{canManage && !terminal && !offline && sosList.length}}" class="sosAlertBanner" role="alert">
 <view class="sosAlertCopy" bindtap="focusSos" data-id="{{sosList[0].playerId}}">
 <text class="sosAlertBadge">SOS</text>

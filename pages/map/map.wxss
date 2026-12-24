@@ -74,3 +74,6 @@ background-size:96px 96px;
 .sdvNight .pieceStatus,.sdvNight .pieceRange,.sdvNight .pieceCard .pieceCardNav,.sdvNight .pieceCard .pieceCardClose{color:#f1d39b}
 .pieceInfo .pieceName{word-break:break-all}
 @media(max-width:360px){.pieceCard .piecePortrait{width:30px;height:32px}.playField .pieceCard{gap:2px;padding-left:4px}}
+
+.playHud .friendHud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.playHud .friendHud .sdvBtn{pointer-events:auto;width:auto!important;min-height:36px;padding:0 9px;margin:0}

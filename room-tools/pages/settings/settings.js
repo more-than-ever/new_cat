@@ -18,6 +18,7 @@ function legacyChase(minutes){
  return minutes<min||minutes>max?minutes:null;
 }
 Page({
+  onShareAppMessage(){return require('../../../utils/friend-share').card(this,'room',require('../../../utils/v2'));},
  data:{roomId:'',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,mouseTeamVision:false,editable:false,canEditRules:false,hidingSeconds:60,chaseMinutes:6,catVisionM:300,mouseVisionM:200,clueBufferM:200,catTeamShare:true,mouseTeamShare:true,visionShareLabel:'猫鼠都共享',capturedSpectate:false,allowLateJoin:true,dirty:false,loading:false,saving:false,loaded:false,error:'',notice:'',
   ranges,legacyMinutes:null,drag:null,supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
  onLoad(o){this.channel=this.getOpenerEventChannel?.();this.setData({...presentation.metrics(),roomId:o.roomId||''});this.serial=0;},

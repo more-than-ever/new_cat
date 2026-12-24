@@ -2,6 +2,7 @@ const {ITEMS,PATHS,paint}=require('../../utils/item-rehearsal');
 const presentation=require('../../../utils/presentation');
 const choices=Object.keys(ITEMS).map(kind=>({kind,name:ITEMS[kind].name,icon:PATHS[kind]}));
 Page({
+  onShareAppMessage(){return require('../../../utils/friend-share').card(this);},
   data:{choices,levels:[1,2,3],kind:'quiet',level:1,opponent:false,loading:true,error:'',status:'',themeMode:'day',nightMode:false,fontScale:1,navHeight:64,viewportWidth:390,viewportHeight:844,safeBottom:0},
   onLoad(query){this.setData(presentation.metrics());this.revise(ITEMS[query.kind]?query.kind:'quiet',1);},
   onShow(){this.visible=true;this.setData(presentation.metrics());if(this.ctx){this.started=Date.now();this.draw();}},

@@ -1,0 +1,50 @@
+<view class="screen friendPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <nav-bar pinned="{{true}}" title="{{kind==='result'?'好友战报':'猫鼠行迹'}}" appearance="{{themeMode}}" />
+  <view class="sdvWoodCard shareSheet">
+    <view wx:if="{{error}}" class="standby">
+      <text>{{error}}</text>
+      <button wx:if="{{!expired}}" class="sdvBtn sdvBtnPaper" bindtap="load">重新加载</button>
+    </view>
+    <block wx:elif="{{kind==='result'}}">
+      <text class="eyebrow">好 友 战 报　·　{{team}}</text>
+      <view class="headline">{{result}}</view>
+      <image mode="widthFix" class="scene" src="/assets/sdv-v1/{{report.outcome==='cat_win'?'result-cat-sdv.png':report.outcome==='mouse_win'?'result-mouse-sdv.png':'home-bridge-chase.png'}}"/>
+      <view class="line"><text>参赛好友</text><text class="name">{{report.nickname}}</text></view>
+      <view class="line"><text>捕获 / 目标</text><text>{{report.captured}} / {{report.target}}</text></view>
+      <view class="line"><text>本场用时</text><text>{{duration}}</text></view>
+      <view wx:if="{{report.points != null}}" class="line"><text>好友积分</text><text>{{report.points}} 分</text></view>
+      <view class="note">个人战报不包含位置和行动轨迹</view>
+    </block>
+    <block wx:elif="{{kind==='room'}}">
+      <view class="headline">{{status==='member'?'你已在房间中':status==='approved'?'房主已同意':'好友邀请你一起玩'}}</view>
+      <image wx:if="{{status==='lobby'}}" mode="widthFix" class="scene" src="/assets/sdv-v1/home-bridge-chase.png" />
+      <block wx:elif="{{status!=='member'}}">
+        <view wx:if="{{watch==='noSource'}}" class="delay">本场已开始 · 参赛需审批</view>
+        <view wx:else class="delay"><text>只读观战 · 延迟 {{age}} 秒</text><text wx:if="{{frame}}">{{team}}视角</text></view>
+        <block wx:if="{{frame}}">
+          <map class="spectatorMap" latitude="{{lat}}" longitude="{{lng}}" scale="16" markers="{{markers}}" enable-rotate="{{false}}" show-location="{{false}}"></map>
+          <view class="line"><text>{{phase}}</text><text>已抓 {{frame.captured}} / {{frame.target}}</text></view>
+        </block>
+        <view wx:else class="standby">
+          <image mode="widthFix" class="scene" src="/assets/sdv-v1/home-bridge-chase.png" />
+          <text>{{hint}}</text>
+        </view>
+      </block>
+      <block wx:if="{{status==='open' || status==='lobby'}}">
+        <input class="nickname" maxlength="20" type="nickname" value="{{nickname}}" placeholder="参赛昵称" bindinput="input" bindblur="input" bindnicknamereview="reviewName" />
+        <text wx:if="{{status==='lobby'}}" class="note">准备中 · 现在可直接加入，开局后需房主同意。</text>
+        <text wx:elif="{{watch!=='noSource'}}" class="note">参赛需房主同意。只观战无需申请，也不会上报你的位置。</text>
+      </block>
+      <view wx:elif="{{status==='closed'}}" class="note">本场不允许中途加入{{watch==='noSource'?'':'，可以继续观战'}}</view>
+      <view wx:elif="{{status==='pending'}}" class="note">已申请 · 等待房主同意，申请保留 5 分钟</view>
+      <view wx:elif="{{status==='rejected'}}" class="note">房主未同意本次申请{{watch==='noSource'?'':'，可以继续观战'}}</view>
+      <view wx:if="{{notice}}" class="note">{{notice}}</view>
+      <button wx:if="{{status==='lobby' || status==='open' || status==='approved' || status==='member'}}" class="sdvBtn sdvBtnGreen" bindtap="act" disabled="{{busy}}">{{busy?'正在确认…':status==='lobby'?'直接加入房间':status==='open'?'申请参赛':'进入房间'}}</button>
+    </block>
+    <view wx:else class="standby">{{consentOpen?'请阅读并确认须知':'正在打开好友分享…'}}</view>
+  </view>
+  <button class="sdvBtn sdvBtnPaper" bindtap="home">回到首页</button>
+  <sdv-modal visible="{{consentOpen}}" mode="dialog" title="户外安全与用户隐私须知" showCancel="{{true}}" cancelText="暂不" confirmText="同意并继续" confirmTone="green" confirmOpenType="{{needWxPrivacy?'agreePrivacyAuthorization':''}}" confirmId="agree-btn" fontScale="{{fontScale}}" bindconfirm="confirmConsent" bindcancel="closeConsent" bindclose="closeConsent">
+    <safety-copy night="{{nightMode}}" contract-name="{{privacyContractName}}" />
+  </sdv-modal>
+</view>

@@ -56,6 +56,7 @@
       "root": "room-tools",
       "pages": [
         "pages/invite/invite",
+        "pages/friend/friend",
         "pages/safety/safety",
         "pages/settings/settings",
         "pages/tracks/tracks",

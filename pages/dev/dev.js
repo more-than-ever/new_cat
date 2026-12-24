@@ -1,6 +1,7 @@
 const presentation=require('../../utils/presentation');
 const preview = require('../../utils/dev-preview');
 Page({
+  onShareAppMessage(){return require('../../utils/friend-share').card(this);},
   onResize(e) { this.setData(presentation.resize(e)); },
   data:{cases:[],available:false,themeMode:'day',nightMode:false},
   onLoad(){this.setData(presentation.metrics());const available=preview.enabled();this.setData({available,cases:available?preview.cases:[],groups:available?preview.groups:[]});if(!available)wx.reLaunch({url:'/pages/index/index'});},

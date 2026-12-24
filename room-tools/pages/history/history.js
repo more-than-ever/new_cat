@@ -30,6 +30,7 @@ function enrich(list,viewerId){
   });
 }
 Page({
+  onShareAppMessage(){return require('../../../utils/friend-share').card(this);},
   data:{fontScale:1,navHeight:64,viewportWidth:390,viewportHeight:844,safeBottom:0,themeMode:'day',nightMode:false,records:[],totalCount:0,winCount:0,captureSum:0,clearModalOpen:false},
   onLoad(){this.setData(presentation.metrics());},
   onShow(){

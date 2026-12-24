@@ -4,6 +4,7 @@ const proof=require('../../utils/capture-proof').create(api,wx);
 function boostBrightness(ctx){presentation.boostBrightness?.(ctx);}
 function restoreBrightness(ctx){presentation.restoreBrightness?.(ctx);}
 Page({
+  onShareAppMessage(){return require('../../utils/friend-share').card(this);},
   onResize(e) { this.setData(presentation.resize(e)); },
   data:{fontScale:1,themeMode:'day',nightMode:false,roomId:'',image:'',seconds:0,error:'',devPreview:false},
   onLoad(o){this.setData(presentation.metrics());this.devPreview=preview.accepts(o.devPreview);if(o.devPreview && !this.devPreview){this.previewDenied=true;wx.reLaunch({url:'/pages/index/index'});return;}const fallbackId=typeof wx!=='undefined'&&'getStorageSync' in wx?wx.getStorageSync('v2RoomId'):'';this.setData({roomId:this.devPreview?'dev-preview-room':(o.roomId||fallbackId||''),devPreview:this.devPreview});},

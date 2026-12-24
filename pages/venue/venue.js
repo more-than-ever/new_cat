@@ -10,6 +10,7 @@ function layoutKey(metrics) {
 }
 
 Page({
+  onShareAppMessage(){return require('../../utils/friend-share').card(this);},
   data: {
     navHeight:64, viewportWidth:390, viewportHeight:844, fontScale:1, safeBottom:0, themeMode:'day', nightMode:false,
     mapId:catalog.DEFAULT_ID,venueOptions:catalog.options,venueMapIndex:0,venueName:catalog.get().label,venueSheetOpen:false,venueSheetItems:[],layoutKey:'', venueSource:catalog.get().src,locationOn:false,locDenied:false,locationText:'点定位图标，查看真实本人位置',locationError:'',coordinateText:'',geoData:{points:[],regions:[]},artMode:true,modelMode:false,layerLoading:false,layerSheetOpen:false,layerOptions:[],markers:[],latitude:32.0584,longitude:118.7968,hasPosition:false,mapScale:17

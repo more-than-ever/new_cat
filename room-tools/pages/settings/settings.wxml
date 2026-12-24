@@ -121,7 +121,7 @@
           </button>
         </view>
         <view class="switchRow">
-          <view class="switchText"><text class="settingTitle">允许中途加入</text><text class="settingSub">关闭后，开局不再接受新成员。</text></view>
+          <view class="switchText"><text class="settingTitle">允许中途加入</text><text class="settingSub">开启后，新成员需房主同意才能参赛。</text></view>
           <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleAllowLateJoin" aria-role="switch" aria-checked="{{allowLateJoin}}" aria-label="允许中途加入">
             <template is="knob" data="{{on:allowLateJoin}}" />
           </button>

@@ -14,6 +14,7 @@ function playerMetrics(p){
  return distM>0&&timeText?distText+' · '+timeText:pts.length+' 点';
 }
 Page({
+  onShareAppMessage(){return require('../../../utils/friend-share').card(this,'result',require('../../../utils/v2'));},
  data:{matchId:'',scope:'self',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,loading:false,exporting:false,loaded:false,error:'',notice:'',pointCount:0,playerCount:0,fileName:'',players:[],polylines:[],markers:[],latitude:32.0584,longitude:118.7968,exportSheetOpen:false,exportSheetItems:[{id:'csv',label:'导出 CSV 表格',hint:'保留 GCJ-02 原始坐标、时间戳与精度'},{id:'geojson',label:'导出 GeoJSON 路线',hint:'转换为近似 WGS84，适合地图工具打开'}]},
  onLoad(o){this.serial=0;this.files=new Set();this.setData({...presentation.metrics(),matchId:o.matchId||'',scope:o.scope==='all'?'all':'self'});},
  onShow(){
