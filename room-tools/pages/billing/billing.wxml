@@ -28,7 +28,7 @@
               <view wx:for="{{cards.slots}}" wx:key="*this" class="ticket ticket-{{item}}">
                 <image class="ticketPaper" mode="aspectFit" src="/assets/letter/golden-pass.svg"/>
                 <text class="ticketName">房间卡</text>
-                <image class="mascot" mode="aspectFit" src="{{item==='left'||item==='pairLeft'?'/assets/sdv-v1/team-cat.png':item==='right'||item==='pairRight'?'/assets/sdv-v1/team-mouse.png':'/assets/sdv-v1/demo-cat-mouse.png'}}"/>
+                <image class="mascot" mode="aspectFit" src="/assets/sdv-v1/demo-cat-mouse.png"/>
               </view>
               <image class="cardPocket" mode="aspectFit" src="/assets/letter/pocket.svg"/>
               <image class="cardSeal" mode="aspectFit" src="/assets/letter/seal.svg"/>

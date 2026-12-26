@@ -115,23 +115,24 @@
 .allowance .ticket .ticketName{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:14px;line-height:18px;color:#fff5c5;text-shadow:0 1px #58371e;font-weight:bold}
 .ticket .mascot{position:absolute;left:9px;top:30px;width:64px;height:38px}
 .cardFan.emptyFan{height:105px}
-.ticket-left .mascot,.ticket-pairLeft .mascot,.ticket-right .mascot,.ticket-pairRight .mascot{height:30px;top:28px}
-.ticket-left .mascot{left:16px}
-.ticket-right .mascot{left:2px}
+.cardFan .ticket-left,.cardFan .ticket-right{clip-path:inset(0 0 21% 0)}
+.ticket-left .mascot,.ticket-right .mascot{top:25px;width:47px;height:25px}
+.ticket-left .mascot{left:23px}
+.ticket-right .mascot{left:12px}
 /* Same card, same benefits. More space between tickets shows all three faces. */
 @media(min-width:356px){
   .cardJournal .cardFan{width:280px;height:183px}
   .cardJournal .emptyFan{height:130px}
-  .cardJournal .cardInside,.cardJournal .cardPocket{left:22px;width:236px;height:132px}
+  .cardJournal .cardInside,.cardJournal .cardPocket{left:22px;width:236px;height:126px}
   .cardJournal .cardInside{left:29px;width:222px;height:121px}
   .cardJournal .cardSeal{left:115px;width:50px;height:50px;bottom:24px}
   .cardJournal .ticket{left:94px;width:92px;height:126px}
   .cardJournal .ticket .mascot{top:35px;left:10px;width:72px;height:42px}
-  .cardJournal .ticket-left .mascot,.cardJournal .ticket-right .mascot{top:32px;height:35px}
-  .cardJournal .ticket-left .mascot{left:19px}
-  .cardJournal .ticket-right .mascot{left:1px}
-  .cardJournal .ticket-left{transform:translate(-65px,5px) rotate(-13deg)}
-  .cardJournal .ticket-right{transform:translate(65px,5px) rotate(13deg)}
+  .cardJournal .ticket-left .mascot,.cardJournal .ticket-right .mascot{top:26px;width:56px;height:27px}
+  .cardJournal .ticket-left .mascot{left:23px}
+  .cardJournal .ticket-right .mascot{left:13px}
+  .cardJournal .ticket-left{transform:translate(-65px,2px) rotate(-13deg)}
+  .cardJournal .ticket-right{transform:translate(65px,2px) rotate(13deg)}
   .cardJournal .cardFan::before,.cardJournal .cardFan::after{
     content:"";position:absolute;left:28px;bottom:9px;width:6px;height:6px;z-index:1;
     background:#ffb90b;box-shadow:0 -6px #fffde9,0 6px #ffd,6px 0 #fffde9,-6px 0 #ffd,
