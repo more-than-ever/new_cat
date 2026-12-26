@@ -55,5 +55,18 @@ Page({
    else{this.remove(action.path);this.files.delete(action.path);}if(live(this)){this.setData({saving:!!this.pendingAction,action:this.pendingAction?.kind||''});if(!this.data.posterPath&&!this.data.loading)this.load();}
   }
  },
+ showInfo(){
+  const {posterPath,notice,sourceLabel}=this.data;
+  if(!live(this)||!posterPath||this.rawViewer!==this.viewer)return;
+  wx.showModal({
+   title:'个人轨迹说明',
+   content:[
+    '仅含本人有效 GPS 轨迹。服务器按地图中心取图，个人轨迹在手机上绘制。',
+    notice,
+    sourceLabel?'底图来自'+sourceLabel:''
+   ].filter(Boolean).join('\n\n'),
+   showCancel:false,confirmText:'知道了'
+  });
+ },
  saveImage(){return this.imageAction('save');},shareImage(){return this.imageAction('share');},previewImage(){return this.imageAction('preview');}
 });

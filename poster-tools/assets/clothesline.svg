@@ -1,0 +1,7 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 28" fill="none" preserveAspectRatio="none">
+  <defs><path id="line" d="M-2 4Q53 16 119 18T195 20Q264 20 319 15T392 4"/></defs>
+  <use xlink:href="#line" stroke="#663714" stroke-width="7"/>
+  <use xlink:href="#line" stroke="#bd722c" stroke-width="5"/>
+  <use xlink:href="#line" stroke="#f9b95c" stroke-width="3.5" transform="translate(0 -1)"/>
+  <use xlink:href="#line" stroke="#fff1a3" stroke-width="2.5" stroke-dasharray="5 5" transform="translate(0 -1.3)"/>
+</svg>

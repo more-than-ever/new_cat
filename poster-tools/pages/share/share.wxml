@@ -1,14 +1,17 @@
 <view class="screen shareScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <image class="lakeScene" src="/poster-tools/assets/bridge-lake-day.jpg" mode="aspectFill" aria-hidden="true" />
   <view class="journalSky">
-    <image class="journalHill" src="/assets/sdv-v1/journal-day.jpg" mode="aspectFill" aria-hidden="true" />
     <nav-bar custom="{{true}}" back="{{true}}" appearance="{{themeMode}}" title="个人轨迹海报">
       <text class="journalTitle">个人轨迹海报</text>
     </nav-bar>
   </view>
   <scroll-view scroll-y class="shareWrap">
-    <view class="sheetFlow">
-      <view class="posterCard journalFrame {{posterPath?'readyPhoto':''}} {{sourceLabel==='腾讯地图'?'tallPhoto':''}}">
-        <view class="journalPaper">
+    <view class="sheetFlow {{needAlbumSetting ? 'albumHelp' : ''}}">
+      <image class="clothesline" src="/poster-tools/assets/clothesline.svg" mode="scaleToFill" aria-hidden="true" />
+      <view class="posterCard {{posterPath?'readyPhoto':''}} {{sourceLabel==='腾讯地图'?'tallPhoto':''}}">
+        <image class="peg leftPeg" src="/poster-tools/assets/peg.svg" mode="aspectFit" aria-hidden="true" />
+        <image class="peg rightPeg" src="/poster-tools/assets/peg.svg" mode="aspectFit" aria-hidden="true" />
+        <view class="postcard">
           <image wx:if="{{posterPath}}" class="posterImage" src="{{posterPath}}" mode="widthFix"
             show-menu-by-longpress="{{true}}" aria-label="点开查看本人轨迹海报原图" bindtap="previewImage" />
           <view wx:else class="shareEmpty">
@@ -18,15 +21,13 @@
             <text wx:if="{{error}}" class="sdvError shareError" role="alert">{{error}}</text>
             <button wx:if="{{!loading}}" class="sdvBtn bridgeButton retry" hover-class="sdvPressed" bindtap="load">重试</button>
           </view>
+          <view wx:if="{{posterPath}}" class="signature">
+            <view class="photoHint" bindtap="previewImage" role="button"><text>点开看原图</text></view>
+            <button class="photoInfo" bindtap="showInfo" aria-label="查看轨迹与海报说明">
+              <map-icon kind="info" size="16" tone="ink" />
+            </button>
+          </view>
         </view>
-      </view>
-      <view class="shareMiniNote">
-        <view wx:if="{{posterPath}}" class="photoHint" bindtap="previewImage" role="button">
-          <map-icon kind="eye" size="16" tone="ink" /><text>点海报看原图 · 仅含本人轨迹</text>
-        </view>
-        <text wx:if="{{notice}}" class="shareBanner">{{notice}}</text>
-        <text class="mapLayerPrivacy">服务器按地图中心取图，个人轨迹在手机上绘制</text>
-        <text>仅含本人有效 GPS · 断线不连线<block wx:if="{{sourceLabel}}"> · {{sourceLabel}}</block></text>
       </view>
     </view>
   </scroll-view>
@@ -37,11 +38,11 @@
     <button wx:if="{{needAlbumSetting}}" class="sdvBtn bridgeButton bridgeCream permLinkBtn" hover-class="sdvPressed" bindtap="openAlbumSetting">去开启相册权限</button>
     <view class="shareActions">
       <button class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="saveImage" disabled="{{!posterPath || loading || saving}}" loading="{{saving && action==='save'}}">
-        <map-icon kind="download" size="16" tone="ink" />
+        <map-icon kind="download" size="19" tone="leaf" />
         <text>保存相册</text>
       </button>
-      <button class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="shareImage" disabled="{{!posterPath || loading || saving}}" loading="{{saving && action==='share'}}">
-        <map-icon kind="share" size="16" tone="light" />
+      <button class="sdvBtn bridgeButton shareGreen" hover-class="sdvPressed" bindtap="shareImage" disabled="{{!posterPath || loading || saving}}" loading="{{saving && action==='share'}}">
+        <map-icon kind="share" size="19" tone="light" />
         <text>转发海报</text>
       </button>
     </view>
