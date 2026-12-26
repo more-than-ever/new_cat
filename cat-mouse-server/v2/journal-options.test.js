@@ -181,3 +181,75 @@ test('moving from real road samples to an empty one leaves player markers but no
     }
   }
 });
+
+test('privacy has a short reading order and keeps the full consent topics accessible', () => {
+  const page=mount('components/safety-copy/safety-copy');
+  const {topics,inlineTopics}=page.data;
+  assert.equal(inlineTopics[0].id,'outdoor');
+  assert.deepEqual([...topics].map(t=>t.id).sort(),[...inlineTopics].map(t=>t.id).sort());
+  assert.ok(inlineTopics.every(t=>t.paragraphs.length));
+  assert.ok(page.data.expanded.location);
+  page.toggleTopic(tap({id:'profile'}));
+  assert.ok(page.data.expanded.profile && page.data.expanded.location);
+  page.toggleTopic(tap({id:'missing'}));
+  assert.equal('missing' in page.data.expanded,false);
+  page.toggleAll();
+  assert.equal(page.data.extended,true);
+  assert.ok(topics.every(t=>page.data.expanded[t.id]));
+  page.toggleAll();
+  assert.equal(page.data.extended,false);
+  assert.deepEqual(Object.keys(page.data.expanded),[]);
+});
+
+test('rehearsal markers and 50 m rings use the native map coordinates on every local sheet', () => {
+  const samples=require('../../room-tools/pages/supply-preview/samples');
+  const view=mount('room-tools/pages/supply-preview/supply-preview',{
+    require: id=>id==='./samples'?samples:{enabled:()=>true}
+  });
+  const at=(css,venue,p)=>{
+    const match=css.match(/^left:([\d.]+)%;top:([\d.]+)%/);
+    assert.ok(match);
+    const x=(Number(match[1])-50)*6, y=(50-Number(match[2]))*6;
+    const expectedX=(p.longitude-venue.lng)*111195*Math.cos(venue.lat*Math.PI/180);
+    assert.ok(Math.abs(x-expectedX)<.001);
+    assert.ok(Math.abs(y-(p.latitude-venue.lat)*111195)<.001);
+  };
+  view.onLoad();
+  assert.equal(view.data.nativeMap,false);
+  view.toggleNotes();
+  view.toggleRoads();
+  view.toggleBase();
+  for(const [i,venue] of samples.entries()){
+    view.changeMap({detail:{value:String(i)}});
+    const current=view.data.sheetKey;
+    for(const [j,layout] of venue.scenarios.entries()){
+      view.changeLayout({detail:{value:String(j)}});
+      for(let w=0;w<Math.max(1,layout.waves.length);w++){
+        const {sheet,markers,hasSite,showRoads,showNotes,nativeMap,sheetKey}=view.data;
+        assert.equal(sheetKey,current);
+        assert.equal(sheetKey[0],i);
+        assert.equal(nativeMap,true);
+        assert.equal(showRoads,false);
+        assert.equal(showNotes,true);
+        assert.equal(sheet.diameter*3,50);
+        assert.equal(sheet.boundary*3,venue.venueRadius);
+        assert.equal(sheet.players.length,6);
+        assert.equal(sheet.options.length,venue.sites.length-Number(hasSite));
+        if(hasSite)at(sheet.target,venue,markers[0]);
+        else assert.equal(sheet.target,'');
+        for(const m of sheet.players)at(m.point,venue,markers.find(p=>p.id===m.id));
+        for(const c of sheet.options){
+          const p=venue.sites.find(p=>p.id===c.id);
+          at(c.style,venue,{latitude:p.lat,longitude:p.lng});
+        }
+        view.next();
+      }
+    }
+  }
+  view.toggleBase();
+  assert.equal(view.data.nativeMap,false);
+  view.showNative();
+  assert.equal(view.data.nativeMap,true);
+  assert.equal(view.data.hasSite,false);
+  assert.equal(view.data.sheet.target,'');
+});
