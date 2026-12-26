@@ -10,6 +10,9 @@
   background:var(--paper,#fffaec);border:2px solid var(--paper-rim,#925523);
   box-shadow:0 4px #422b1c68,inset 0 4px var(--paper-glint,#ffdf99)
 }
+.sdvDialogPanel{clip-path:var(--guide-cut,none);border-color:var(--guide-border,var(--paper-rim,#925523));
+  box-shadow:0 4px #422b1c68,inset 0 4px var(--paper-glint,#ffdf99),inset 0 0 0 3px var(--guide-frame,transparent)}
+.sdvDialogPanel .sdvModalBtn{clip-path:var(--guide-cut,none)}
 .sdvModalSheetMode{align-items:flex-end;padding:0}
 .sdvSheetPanel{
   max-width:540px;border-width:4px 0 0;animation-name:liftSheet;

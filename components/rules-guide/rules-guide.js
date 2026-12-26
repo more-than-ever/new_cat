@@ -13,8 +13,11 @@ Component({
   methods: {
     closeGuide() { this.triggerEvent('close'); },
     toggleSection(event) {
-      const section=event.currentTarget.dataset.section;
-      this.setData({section:this.data.section===section?'':section});
+      const key=event.currentTarget.dataset.section;
+      const section=key==='start'?'':key;
+      if (['', 'vision', 'supply', 'safety'].includes(section) && section !== this.data.section) {
+        this.setData({section});
+      }
     }
   }
 });

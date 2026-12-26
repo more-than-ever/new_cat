@@ -1,32 +1,50 @@
-<sdv-modal style="--modal-body-clip:inset(0)" visible="{{true}}" title="玩法规则" showCancel="{{false}}" confirmText="知道了" fontScale="{{fontScale}}" bindconfirm="closeGuide" bindclose="closeGuide">
+<sdv-modal style="--modal-body-clip:inset(0);--guide-cut:var(--bridge-cut);--guide-border:var(--bridge-walnut);--guide-frame:var(--bridge-gilt)" visible="{{true}}" title="怎么玩" showCancel="{{false}}" confirmTone="amber" confirmText="知道了" fontScale="{{fontScale}}" bindconfirm="closeGuide" bindclose="closeGuide">
   <view class="guide {{night?'night':''}}" style="--guide-scale:{{fontScale}}">
-    <view class="timing"><map-icon kind="clock" size="20" tone="amber" /><text>{{inRoom?'本场':'默认'}}：躲藏 {{hidingSeconds}} 秒 · 追逐 {{chaseMinutes}} 分钟</text></view>
-    <text class="opening">到旗帜处集合，点「准备」，开场后按阵营行动。</text>
-    <view class="role cat">
-      <view class="portrait"><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true"/></view>
-      <view class="words"><text class="title">猫队 · 出发去找鼠</text><text class="body">先在集合点等候。追逐开始后看地图找鼠，{{target>0?'抓到 '+target+' 只就赢。':'抓满目标就赢。'}}</text></view>
+    <view class="chapters">
+      <button id="guideStart" class="chapter {{!section?'selected':''}}" data-section="start" bindtap="toggleSection" aria-pressed="{{!section}}">开始</button>
+      <button id="guideVision" class="chapter {{section==='vision'?'selected':''}}" data-section="vision" bindtap="toggleSection" aria-pressed="{{section==='vision'}}">视野</button>
+      <button id="guideItems" class="chapter {{section==='supply'?'selected':''}}" data-section="supply" bindtap="toggleSection" aria-pressed="{{section==='supply'}}">道具</button>
+      <button id="guideSafety" class="chapter {{section==='safety'?'selected':''}}" data-section="safety" bindtap="toggleSection" aria-pressed="{{section==='safety'}}" aria-label="户外安全与用户隐私须知">安全</button>
     </view>
-    <view class="role mouse">
-      <view class="portrait"><image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true"/></view>
-      <view class="words"><text class="title">鼠队 · 守到最后一秒</text><text class="body">一开场就往边界内分散。时间到，猫还没抓够，你们就赢。</text></view>
-    </view>
-    <view class="capture"><map-icon kind="scan" size="24" tone="amber" /><view class="words"><text class="title">追上了？先停稳，再扫码</text><text class="body">鼠亮出动态码，猫扫一扫。核验成功后，已抓人数加一，被抓的鼠本轮出局。</text></view></view>
-    <view class="extras">
-      <button id="guideVision" class="toggle" data-section="vision" bindtap="toggleSection" aria-expanded="{{section==='vision'}}"><map-icon kind="eye" size="20" tone="leaf"/><text>地图与视野</text><map-icon kind="{{section==='vision'?'chevronUp':'chevronDown'}}" size="16"/></button>
-      <view wx:if="{{section==='vision'}}" class="details">
-        <text>蓝色光点是你，旗帜是集合点。叹号代表视野内的对手，紫色链标代表共享的对手。点棋子看详情，点准星回到自己。</text>
-        <text>躲藏时，猫看不到鼠，鼠仍能看见靠近的猫。追逐时，{{inRoom?'本场':'默认'}}猫看 {{catVision}} 米，鼠看 {{mouseVision}} 米。开启同队共享后，队友看见的对手也会出现在你的地图上。</text>
-        <text>橙圈只提示大致区域。可见的猫距你 100 米内，地图边缘会亮红，50 米内可自动放大。灰色棋子可能是旧位置，点开确认。</text>
+    <scroll-view wx:if="{{!section}}" class="chapterPage" scroll-y>
+      <text class="lead">{{inRoom?'本场':'默认'}} · 到旗帜处集合，定位准备</text>
+      <view class="step">
+        <view class="waypoint"><map-icon kind="flag" size="26" tone="amber" /></view>
+        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>猫留在集合点，鼠在边界内分散。</text></view>
       </view>
-      <button id="guideItems" class="toggle" data-section="supply" bindtap="toggleSection" aria-expanded="{{section==='supply'}}"><map-icon kind="bag" size="20" tone="amber"/><text>补给与结算</text><map-icon kind="{{section==='supply'?'chevronUp':'chevronDown'}}" size="16"/></button>
-      <view wx:if="{{section==='supply'}}" class="details">
-        <text>开启道具的场次会出现公共补给圈。背包留一个空位，备足 2 点，进圈连续停稳 10 秒即可领取。同一轮补给只能领一次。遇到封路，告诉房主重投。</text>
-        <text>静步靴让猫暂时从鼠队地图和预警中消失。隐身斗篷让鼠暂时从猫队地图消失。两种道具都不影响扫码，隐身时也能被抓。</text>
-        <text>每人开局有 6 点道具点，与战绩积分分开。使用一级、二级、三级分别花 2、3、4 点，等级越高持续越久。</text>
-        <text>默认抓满鼠人数的六成就赢，小数向上取整。比如 6 只鼠要抓 4 只。本场以地图上的「已抓 / 目标」为准。场次取消不计胜负。</text>
+      <view class="step">
+        <view class="waypoint"><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" /></view>
+        <view class="words"><text class="title">追逐 · {{chaseMinutes}} 分钟</text><text>猫看地图找鼠，鼠躲开附近的猫。</text></view>
       </view>
-      <button id="guideSafety" class="toggle" data-section="safety" bindtap="toggleSection" aria-expanded="{{section==='safety'}}"><map-icon kind="warning" size="20" tone="amber"/><text>户外安全与用户隐私须知</text><map-icon kind="{{section==='safety'?'chevronUp':'chevronDown'}}" size="16"/></button>
-      <view wx:if="{{section==='safety'}}" class="details"><safety-copy night="{{night}}" /></view>
-    </view>
+      <view class="step finish">
+        <view class="waypoint"><map-icon kind="scan" size="25" tone="leaf" /></view>
+        <view class="words"><text class="title">遇见对方 · 先停稳</text><text>鼠亮出动态码，猫扫码。核验成功才计数，被抓的鼠本轮出局。</text></view>
+      </view>
+      <text class="verdict">猫队{{target>0?'抓到 '+target+' 只':'抓满目标'}}就赢。时间到还没抓够，鼠队赢。</text>
+    </scroll-view>
+    <scroll-view wx:if="{{section==='vision'}}" class="chapterPage" scroll-y>
+      <view class="legendLine">
+        <image src="/assets/board-pieces/fix.png" mode="aspectFit" aria-hidden="true" /><text>你的位置</text>
+        <image src="/assets/map-markers-v3/track-cat.png" mode="aspectFit" aria-hidden="true" /><text>猫</text>
+        <image src="/assets/map-markers-v3/track-mouse.png" mode="aspectFit" aria-hidden="true" /><text>鼠</text>
+      </view>
+      <text class="title">{{inRoom?'本场':'默认'}} · 猫看 {{catVision}} 米，鼠看 {{mouseVision}} 米</text>
+      <text>躲藏时，猫看不到鼠，鼠能看到靠近的猫。追逐时，亮区是视野，橙圈只提示大致范围。</text>
+      <text class="title">叹号是对手，斜箭头是队友发现</text>
+      <text>开启同队共享后，队友发现的对手也会出现在你的地图上。问号表示信号弱，可能是上次位置。</text>
+      <text class="title">红边亮了，附近有猫</text>
+      <text>可见的猫距你 100 米内，地图边缘会亮红。50 米内可自动放大。点图钉看详情，点准星回到自己。</text>
+    </scroll-view>
+    <scroll-view wx:if="{{section==='supply'}}" class="chapterPage" scroll-y>
+      <text class="title">进补给圈，连续停稳 10 秒</text>
+      <text>本场开启道具时，背包留空、备足 2 点即可领取。同一轮只领一次。遇到封路，告诉房主重投。</text>
+      <view class="itemLine"><map-icon kind="boot" size="24" tone="amber" /><text>猫用静步靴，暂时从鼠的地图和预警中消失。</text></view>
+      <view class="itemLine"><map-icon kind="cloak" size="24" tone="leaf" /><text>鼠用隐身斗篷，暂时从猫的地图消失。两种道具都不影响扫码。</text></view>
+      <text class="title">怎么使用道具点？</text>
+      <text>每人开局有 6 点，与战绩积分分开。一、二、三级分别花 2、3、4 点，等级越高持续越久。</text>
+      <text class="title">怎么算赢？</text>
+      <text>默认抓满鼠人数的六成就赢，小数向上取整。6 只鼠要抓 4 只。实际以「已抓 / 目标」为准，取消不计胜负。</text>
+    </scroll-view>
+    <scroll-view wx:if="{{section==='safety'}}" class="chapterPage" scroll-y><safety-copy night="{{night}}" /></scroll-view>
   </view>
 </sdv-modal>
