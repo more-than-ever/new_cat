@@ -68,17 +68,25 @@
 /* Pocket guide only. Keep the mask and the close/confirm buttons out of the scrollable chapter. */
 .sdvModalWrap.fieldGuide{flex-direction:column;padding-inline:clamp(9px,3.5vw,18px)}
 .fieldGuide .journalPals{position:relative;right:auto;bottom:auto;flex:none;margin:0 0 clamp(-21px,-4.8vw,-10px);
-  width:clamp(116px,49vw,220px);height:clamp(58px,24.5vw,110px)}
-.fieldGuide .sdvModalPanel{max-height:min(78vh,calc(100% - 72px));border-width:3px}
+  width:clamp(116px,54vw,224px);height:clamp(58px,27vw,112px)}
+.fieldGuide .sdvModalPanel{max-height:min(78vh,calc(100% - 72px));border-width:3px;
+  box-shadow:inset 0 0 0 3px var(--bridge-gilt,#e3a349),inset 0 0 0 4px var(--bridge-walnut,#783d18)}
 .fieldGuide .sdvModalHeader{padding:6px 7px 0 18px}
 .fieldGuide .sdvModalTitle{font-size:calc(23px * var(--font-scale,1))}
 .fieldGuide .sdvModalBody{padding:0 16px 6px}
 .fieldGuide .sdvModalFooter{border:0;padding:12px 16px 20px}
-.fieldGuide .sdvModalBtn{font-size:calc(18px * var(--font-scale,1));min-height:54px;
+.fieldGuide .sdvModalBtn{font-size:calc(20px * var(--font-scale,1));min-height:54px;clip-path:var(--bridge-cut);
   background:#dc6716;box-shadow:inset 0 3px #ffc567,inset 0 -4px #a4400e,inset 3px 0 #ef943e}
 @media(max-width:355px),(max-height:680px){
   .fieldGuide .journalPals{width:116px;height:58px;margin-bottom:-12px}
   .fieldGuide .sdvModalBody{padding:0 11px 4px}
   .fieldGuide .sdvModalFooter{padding:5px 11px 11px}
   .fieldGuide .sdvModalBtn{min-height:44px}
+}
+
+/* The guide and its peeking animals share the visual centre of the screen. */
+@media(min-width:356px) and (min-height:780px){
+  .sdvModalWrap.fieldGuide{padding-bottom:max(62px,env(safe-area-inset-bottom))}
+  .fieldGuide .sdvModalHeader{padding-top:14px}
+  .fieldGuide .sdvModalFooter{padding-top:17px;padding-bottom:25px}
 }

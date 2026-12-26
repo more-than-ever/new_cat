@@ -10,7 +10,7 @@
 .noticeLandscape{display:block;width:100%;height:clamp(90px,27.5vw,175px);image-rendering:pixelated}
 .sdvNight .noticeLandscape{filter:brightness(.65) saturate(.85)}
 .safetyPage .safetyPaper{box-sizing:border-box;max-width:660px;margin:-10px auto 0;width:96.4%}
-.safetyPaper .journalPaper{padding:7px clamp(10px,3.4vw,24px) 15px}
+.safetyPaper .journalPaper{padding:7px clamp(10px,3.4vw,24px) 7px}
 .noticeTitle,.seekHelp,.sign{display:flex;align-items:center;justify-content:center}
 .noticeTitle{gap:7px;margin-bottom:7px;font-size:calc(clamp(21px,6.65vw,30px) * var(--font-scale,1));
   line-height:1.33;font-weight:bold;color:var(--paper-ink);text-wrap:balance}
@@ -39,3 +39,12 @@
  .sign trail-icon{width:59px;justify-content:center}
  .noticeTitle{font-size:calc(19px * var(--font-scale,1))}
 }
+
+/* Two pairs of notebook rings sit in the margin, outside the topic buttons. */
+.safetyPage .safetyPaper::before,.safetyPage .safetyPaper::after{
+  content:"";position:absolute;z-index:1;top:-3px;pointer-events:none;
+  width:6px;height:13px;border:2px solid #59371c;background:linear-gradient(90deg,#ffe798,#fffde7 55%,#d28a44);
+  box-shadow:14px 0 0 -2px #ffedb8,14px 0 #59371c,0 2px 0 #80431d70,14px 2px 0 #80431d70
+}
+.safetyPage .safetyPaper::before{left:7%}
+.safetyPage .safetyPaper::after{right:11%}

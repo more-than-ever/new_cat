@@ -16,7 +16,9 @@
 .folding .expanded{background:var(--read)}
 .folding .expanded .heading{background:var(--intro)}
 .folding .expanded .topicText{display:block;padding:3px 10px 7px}
-.folding .expandAll{min-height:48px;justify-content:center;border-top:1px solid var(--rule);font-size:calc(15px * var(--font-scale,1))}
+.folding .noticeActions{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;border-top:1px solid var(--rule);gap:0 10px}
+.folding .noticeActions button{width:auto;min-height:44px;justify-content:center;font-size:calc(15px * var(--font-scale,1))}
+.folding .expandAll{gap:4px}
 .notice .contract{margin:12px 0 0;padding:5px 0;min-height:44px;color:#245b77;
   font-size:calc(15px * var(--font-scale,1));font-weight:400;text-decoration:underline;overflow-wrap:anywhere}
 .folding .contract{margin:0;text-align:center;justify-content:center}

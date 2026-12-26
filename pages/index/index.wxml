@@ -13,7 +13,7 @@
         <image class="homeDuo" src="/assets/sdv-v1/spring-bridge.jpg" mode="widthFix" aria-label="春日木桥上，橘猫和小灰鼠跑过溪流"/>
       </view>
       <view class="springShade"></view>
-      <view class="springMast" aria-label="猫鼠行迹">
+      <view class="springMast" style="visibility:{{guideOpen?'hidden':'visible'}}" aria-label="猫鼠行迹">
         <view class="springGlimmer"></view>
         <view class="springName"><text class="springGold">猫鼠</text>行迹</view>
         <view class="springGlimmer after"></view>

@@ -6,18 +6,20 @@
 }
 .screen.paperPage.rehearsal.sdvNight{background-color:#415342;background-blend-mode:multiply}
 .screen.paperPage.rehearsal.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
-.rehearsal .journalSky{height:calc(var(--nav-height,64px) + 49px)}
-.rehearsal .dropFrame{max-width:626px;width:96.4%;margin:-4px auto 0}
-.dropFrame .journalPaper{padding:8px 8px 4px}
+.rehearsal .journalSky{height:calc(var(--nav-height,64px) + 42px)}
+.rehearsal .dropFrame{max-width:626px;width:99.5%;margin:-4px auto 0}
+.dropFrame .journalPaper{padding:15px 11px 4px}
 .filters,.legend,.roadLegend,.row,.metrics,.choice{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .filters{margin-bottom:8px}
 .filters picker{min-width:120px;flex:1}
 .filters picker:first-child{flex-grow:1.23}
-.choice{padding:6px 8px;gap:4px;flex-wrap:nowrap;justify-content:space-between;background:var(--paper-sunk);color:var(--paper-amber);min-height:42px;border:1px solid var(--paper-line)}
+.choice{font-size:calc(16px * var(--font-scale,1));padding:6px 8px;gap:4px;flex-wrap:nowrap;justify-content:space-between;background:var(--paper-sunk);color:var(--paper-amber);min-height:42px;border:1px solid var(--paper-line)}
 .choice text{min-width:0}
-.mapWindow{position:relative;width:100%;height:0;padding-bottom:100%;overflow:hidden;background:var(--paper-sunk)}
+.mapWindow{position:relative;width:calc(100% + 18px);margin-inline:-9px;height:0;padding-bottom:calc(92% + 16.56px);overflow:hidden;background:var(--paper-sunk)}
 .mapInner,.terrain,.roadPlot{position:absolute;left:0;top:0;width:100%;height:100%}
 .field,.mapSheet{display:block;width:100%;height:100%;box-sizing:border-box}
+/* Crop only the blank perimeter. The terrain, road overlay and 50 m circle share one square. */
+.mapInner movable-area.field{position:absolute;left:0;top:-4.347826%;height:108.695652%}
 .mapSheet{position:relative}
 .terrain,.roadPlot,.playerBadge,.gift{image-rendering:pixelated;pointer-events:none}
 .roadPlot[hidden]{display:none}
@@ -46,12 +48,12 @@
 .metrics{gap:0}
 .metrics>view{flex:1;text-align:center;font-size:calc(13px * var(--font-scale,1))}
 .metrics>view+view{border-left:1px solid var(--paper-line)}
-.num{color:var(--paper-amber);font-size:calc(32px * var(--font-scale,1));font-weight:bold}
+.num{color:var(--paper-amber);font-size:calc(34px * var(--font-scale,1));font-weight:bold}
 .note{font-size:calc(14px * var(--font-scale,1))}
 .site,.foot,.subRow{color:var(--paper-muted);font-size:calc(13px * var(--font-scale,1))}
 .foot text{display:block;margin:4px 0 8px;line-height:1.55}
 .legend button::after,.next::after,.subRow button::after{border:0}
-.rehearsal .next{display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;margin:7px 0 0;font-size:calc(20px * var(--font-scale,1))}
+.rehearsal .next{display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;margin:14px 0 0;font-size:calc(20px * var(--font-scale,1))}
 .playMark{display:inline-block;border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-right:10px}
 .subRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:6px;margin-top:5px}
 .subRow button{font:inherit;line-height:1.5;min-height:44px;padding:0 2px;margin:0;background:none;color:inherit}

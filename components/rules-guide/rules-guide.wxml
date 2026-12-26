@@ -8,21 +8,21 @@
     </view>
     <scroll-view wx:if="{{!section}}" class="chapterPage" scroll-y>
       <view class="step">
-        <view class="waypoint"><trail-icon kind="flag" size="48" /></view>
-        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>到集合点定位准备。猫留在原地，鼠在边界内先出发。</text></view>
+        <view class="waypoint"><trail-icon kind="flag" size="54" /></view>
+        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>猫留在集合点，鼠队先出发。</text></view>
       </view>
       <view class="step">
         <view class="waypoint pair" aria-hidden="true">
-          <image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" />
-          <image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" />
+          <trail-icon kind="cat" size="51" />
+          <trail-icon kind="mouse" size="37" />
         </view>
         <view class="words"><text class="title">追逐 · {{chaseMinutes}} 分钟</text><text>猫看地图找鼠，鼠躲开附近的猫。</text></view>
       </view>
       <view class="step finish">
-        <view class="waypoint"><map-icon kind="scan" size="36" tone="leaf" /></view>
-        <view class="words"><text class="title">碰面 · 先停稳</text><text>鼠亮码，猫扫码。核验成功才计数，鼠本轮出局。</text></view>
+        <view class="waypoint"><map-icon kind="code" size="43" tone="leaf" /></view>
+        <view class="words"><text class="title">碰面 · 先停稳</text><text>鼠亮码，猫扫码，核验成功计数。</text></view>
       </view>
-      <view class="verdict"><map-icon kind="check" tone="leaf" size="20" /><text>猫队{{target>0?'抓到 '+target+' 只':'抓满目标'}}就赢。时间到还没抓够，鼠队赢。</text></view>
+      <view class="verdict"><map-icon kind="check" tone="leaf" size="20" /><text>{{target>0?'抓到 '+target+' 只':'抓满目标'}}猫队赢，超时则鼠队赢。</text></view>
     </scroll-view>
     <scroll-view wx:if="{{section==='vision'}}" class="chapterPage" scroll-y>
       <view class="legendLine">
@@ -30,7 +30,11 @@
         <image src="/assets/map-markers-v3/track-cat.png" mode="aspectFit" aria-hidden="true" /><text>猫</text>
         <image src="/assets/map-markers-v3/track-mouse.png" mode="aspectFit" aria-hidden="true" /><text>鼠</text>
       </view>
-      <text class="title">{{inRoom?'本场':'默认'}} · 猫看 {{catVision}} 米，鼠看 {{mouseVision}} 米</text>
+      <view class="viewRadii">
+        <text>{{inRoom?'本场':'默认'}}视野</text>
+        <view><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true"/><text>猫 {{catVision}} 米</text></view>
+        <view><image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true"/><text>鼠 {{mouseVision}} 米</text></view>
+      </view>
       <text>躲藏时，猫看不到鼠，鼠能看到靠近的猫。追逐时，亮区是视野，橙圈只提示大致范围。</text>
       <text class="title">叹号是对手，斜箭头是队友发现</text>
       <text>开启同队共享后，队友发现的对手也会出现在你的地图上。问号表示信号弱，可能是上次位置。</text>

@@ -10,12 +10,12 @@
       <view class="journalPins"></view>
       <view class="choices" aria-label="选择道具">
         <button wx:for="{{choices}}" wx:key="kind" class="choice {{item.kind===kind?'selected':''}}" hover-class="sdvPressed" data-kind="{{item.kind}}" bindtap="choose" aria-label="{{item.name}}" aria-pressed="{{item.kind===kind}}">
-          <trail-icon kind="{{item.kind}}" size="45" />
+          <trail-icon kind="{{item.kind}}" size="48" />
           <text>{{item.name}}</text>
         </button>
       </view>
       <view class="itemIntro">
-        <view class="runner" aria-hidden="true"><trail-icon kind="{{team==='猫'?'cat':'mouse'}}" size="69" /></view>
+        <view class="runner" aria-hidden="true"><trail-icon kind="{{team==='猫'?'cat':'mouse'}}" size="72" /></view>
         <view class="info">
           <view class="titleRow">
             <text class="itemName">{{name}}</text>

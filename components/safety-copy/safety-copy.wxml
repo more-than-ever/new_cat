@@ -11,9 +11,11 @@
       <text wx:for="{{item.paragraphs}}" wx:key="*this" wx:for-item="paragraph" class="copy {{item.brief?'longCopy':''}}">{{paragraph}}</text>
     </view>
   </view>
-  <button wx:if="{{journal}}" class="expandAll" bindtap="toggleAll" aria-expanded="{{extended}}">
-    <text>{{extended?'收起全部':'展开全部'}}</text>
-    <map-icon kind="{{extended?'chevronUp':'chevronDown'}}" size="18" tone="leaf" />
-  </button>
-  <button class="contract" bindtap="openContract">查看{{contractName}} ›</button>
+  <view class="noticeActions">
+    <button wx:if="{{journal}}" class="expandAll" bindtap="toggleAll" aria-expanded="{{extended}}">
+      <text>{{extended?'收起全部':'展开全部'}}</text>
+      <map-icon kind="{{extended?'chevronUp':'chevronDown'}}" size="18" tone="leaf" />
+    </button>
+    <button class="contract" bindtap="openContract">{{journal?'微信隐私保护指引':'查看'+contractName}} ›</button>
+  </view>
 </view>

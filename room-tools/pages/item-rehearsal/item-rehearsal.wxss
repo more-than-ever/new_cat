@@ -7,9 +7,9 @@
 }
 .screen.paperPage.book.sdvNight{background-color:#415342;background-blend-mode:multiply}
 .screen.paperPage.book.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
-.book .journalSky{height:calc(var(--nav-height,64px) + 25px)}
+.book .journalSky{height:calc(var(--nav-height,64px) + 7px)}
 .book .bookContent{width:96.4%;max-width:526px;align-self:center}
-.bookContent .journalPaper{padding:9px 12px 15px}
+.bookContent .journalPaper{padding:9px 9px 15px}
 .choices,.titleRow,.levelRow,.levels,.actionsRow,.timer{display:flex;align-items:center}
 .choices{align-items:stretch;border-bottom:1px solid var(--paper-line)}
 .bookContent .choice,.bookContent .levelBtn{
@@ -27,11 +27,11 @@
 .bookContent .choice.selected{
   background:var(--paper-sunk);border-color:var(--bridge-amber);color:var(--paper-amber);font-weight:bold
 }
-.itemIntro{display:flex;align-items:center;gap:7px;margin:9px 0 10px}
+.itemIntro{display:flex;align-items:center;gap:7px;margin:5px 0 6px}
 .runner{flex:none;display:flex;align-items:center}
 .info{flex:1;min-width:0}
 .titleRow,.levelRow{flex-wrap:wrap;gap:3px 8px}
-.itemName{font-size:calc(20px * var(--font-scale,1));font-weight:bold;color:var(--paper-amber)}
+.itemName{font-size:calc(21px * var(--font-scale,1));font-weight:bold;color:var(--paper-amber)}
 .itemTeam,.itemDuration,.viewLabel{font-size:calc(13px * var(--font-scale,1));color:var(--paper-leaf)}
 .itemTeam{padding:1px 5px;background:var(--paper-sunk);color:var(--paper-ink);box-shadow:inset 0 0 0 1px var(--paper-line);font-weight:bold}
 .itemTeam.locked{color:var(--paper-muted)}
@@ -44,7 +44,7 @@
 .attribution{margin-left:auto;font-size:11px}
 .message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:var(--paper-sunk);gap:12px;padding:12px;text-align:center}
-.timer{gap:7px;padding:3px 0;min-height:32px}
+.timer{gap:7px;padding:5px 0;min-height:35px}
 .timerBadge{color:var(--paper-ink);font-size:calc(16px * var(--font-scale,1));font-weight:bold}
 .timeRail{position:relative;flex:1;height:18px;background:var(--paper-sunk);border:2px solid var(--bridge-walnut);padding:2px}
 .timeRail::after{content:"";position:absolute;inset:2px;background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333% - 2px),var(--paper-sunk) calc(8.333% - 2px),var(--paper-sunk) 8.333%)}
@@ -58,7 +58,7 @@
 .actionsRow{gap:8px;flex-wrap:wrap}
 .book .sdvBtn.bridgeButton{flex:1;min-height:49px;margin:0;padding:6px 3px 8px;
   display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.35;font-size:calc(15px * var(--font-scale,1))}
-.book .actionsRow .sdvBtn.runDemo{background:#3c8734;text-shadow:0 2px #1a4b18;border-color:#274415;
+.book .actionsRow .sdvBtn.runDemo{font-size:calc(17px * var(--font-scale,1));background:#3c8734;text-shadow:0 2px #1a4b18;border-color:#274415;
   box-shadow:inset 0 3px #9bc965,inset 0 -5px #1d5f1e,inset 3px 0 #6fac50,inset -3px 0 #2c7920}
 .book .message .sdvBtn{width:60%;flex:none}
 .book.fontLarge .actionsRow .sdvBtn{flex-basis:100%}

@@ -31,7 +31,7 @@ function paint(ctx,size,imgs,kind,level,elapsed,opponent=false) {
   }
   ctx.clearRect(0,0,size,size);
   ctx.imageSmoothingEnabled=true;ctx.drawImage(imgs.map,0,0,size,size);
-  ctx.fillStyle='rgba(248,232,192,.15)';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='rgba(248,232,192,.05)';ctx.fillRect(0,0,size,size);
   // The rectified artwork spans 1000 m. Distances scale with the viewport.
   const trailX=s=>center+Math.sin(s*.79-1.08)*size*.231;
   const trailY=s=>center+Math.cos(s*.79-1.08)*size*.145;
@@ -54,14 +54,23 @@ function paint(ctx,size,imgs,kind,level,elapsed,opponent=false) {
       if(phase>.24)for(let j=0;j<6;j++){const a=TAU*j/6+i*.3;sprite('ripple',x+Math.cos(a)*r,y+Math.sin(a)*r,13*px,5*px,a+Math.PI/2,1-phase);}
     }
   }
-  if(active && kind==='quiet')for(let i=8;i>0;i--){
-    const pt=t-i*.33;
-    if(pt>=0)sprite('paw',trailX(pt),trailY(pt),16*px,16*px,Math.sin(pt*.54)*.5,1-i*.035);
+  if(active && kind==='quiet'){
+    // Leave each print where the paw touched down instead of sliding it with
+    // the moving cat. The small 14 px sprite reads best on the pixel grid.
+    const spacing=.44,step=Math.floor(t/spacing);
+    for(let i=6;i>=0;i--){
+      const pt=(step-i)*spacing;
+      if(pt<0||t-pt<.23)continue;
+      const u=Math.round(trailX(pt)),v=Math.round(trailY(pt));
+      ctx.beginPath();ctx.arc(u,v,8*px,0,TAU);
+      ctx.fillStyle='rgba(255,247,205,.86)';ctx.fill();
+      sprite('paw',u,v,14,14,0,1-i*.045);
+    }
   }
   // The opposing view drops all effects belonging to the cloaked target.
   const hidden=active&&opponent&&kind==='cloak';
   if(!hidden){
-    if(kind==='quiet')sprite('cat',x,y-10*px,31*px);
+    if(kind==='quiet')sprite('cat',x,y-11*px,35*px);
     else sprite(active&&kind==='cloak'?'ghost':'self',x,y-9*px,44*px);
     if(active&&kind==='cloak')sprite('spark',x+15*px,y-21*px,13*px,13*px,0,.35+.55*(1+Math.sin(t*5))/2);
     if(active&&kind==='gold'){sprite('shell',x,y-11*px,62*px,54*px);
