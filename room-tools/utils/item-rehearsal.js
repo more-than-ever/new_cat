@@ -10,7 +10,7 @@ const ITEMS={
   gold:{name:'金身',team:'鼠',seconds:[8,14,20],windup:4,locked:true,hint:'先有 4 秒前摇，再出现保护壳与剩余时间环。'}
 };
 const artRoot='/assets/item-tokens/';
-const PATHS={map:'/room-tools/assets/item-field.jpg',self:'/assets/board-pieces/self-1.png',target:'/assets/map-markers-v3/track-mouse.png'};
+const PATHS={map:'/room-tools/assets/item-field.jpg',cat:'/assets/sdv-v1/team-cat.png',self:'/assets/board-pieces/self-1.png',target:'/assets/map-markers-v3/track-mouse.png'};
 for (const id of [...Object.keys(ITEMS),'paw','spark','ray','tick','ripple','shell','ghost','lock']) PATHS[id]=artRoot+id+'.png';
 const TAU=Math.PI*2;
 
@@ -33,8 +33,10 @@ function paint(ctx,size,imgs,kind,level,elapsed,opponent=false) {
   ctx.imageSmoothingEnabled=true;ctx.drawImage(imgs.map,0,0,size,size);
   ctx.fillStyle='rgba(248,232,192,.15)';ctx.fillRect(0,0,size,size);
   // The rectified artwork spans 1000 m. Distances scale with the viewport.
-  const x=kind==='quiet'?center+Math.sin(t*.54)*size*.16:center;
-  const y=kind==='quiet'?center-Math.sin(t*.81)*size*.055:center;
+  const trailX=s=>center+Math.sin(s*.79-1.08)*size*.231;
+  const trailY=s=>center+Math.cos(s*.79-1.08)*size*.145;
+  const x=kind==='quiet'?trailX(t):center;
+  const y=kind==='quiet'?trailY(t):center;
   if(active && kind==='eagle'){
     ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,radius,angle-.42,angle);ctx.closePath();
     ctx.fillStyle='rgba(255,190,55,.18)';ctx.fill();arc(x,y,radius,'#5c3925',3*px);arc(x,y,radius,'#ffe198',1.4*px);
@@ -52,12 +54,15 @@ function paint(ctx,size,imgs,kind,level,elapsed,opponent=false) {
       if(phase>.24)for(let j=0;j<6;j++){const a=TAU*j/6+i*.3;sprite('ripple',x+Math.cos(a)*r,y+Math.sin(a)*r,13*px,5*px,a+Math.PI/2,1-phase);}
     }
   }
-  if(active && kind==='quiet')for(let i=3;i>0;i--){const pt=Math.max(0,t-i*.37);
-    if(pt<t && t>i*.37)sprite('paw',center+Math.sin(pt*.54)*size*.16,center-Math.sin(pt*.81)*size*.055,13*px,13*px,Math.sin(pt*.54)*.5,.85-i*.17);}
+  if(active && kind==='quiet')for(let i=8;i>0;i--){
+    const pt=t-i*.33;
+    if(pt>=0)sprite('paw',trailX(pt),trailY(pt),16*px,16*px,Math.sin(pt*.54)*.5,1-i*.035);
+  }
   // The opposing view drops all effects belonging to the cloaked target.
   const hidden=active&&opponent&&kind==='cloak';
   if(!hidden){
-    sprite(active&&kind==='cloak'?'ghost':'self',x,y-9*px,44*px,44*px,0,active&&kind==='quiet'?.53:1);
+    if(kind==='quiet')sprite('cat',x,y-10*px,31*px);
+    else sprite(active&&kind==='cloak'?'ghost':'self',x,y-9*px,44*px);
     if(active&&kind==='cloak')sprite('spark',x+15*px,y-21*px,13*px,13*px,0,.35+.55*(1+Math.sin(t*5))/2);
     if(active&&kind==='gold'){sprite('shell',x,y-11*px,62*px,54*px);
       arc(x,y-9*px,33*px,'#5a3827',3*px);
@@ -70,9 +75,12 @@ function paint(ctx,size,imgs,kind,level,elapsed,opponent=false) {
       ctx.fillStyle='#fff3d0';ctx.fillText(label,x+9*px+w/2,y+10*px);
     }
   }
-  const left=12*px,bottom=size-14*px;
+  // Only the outer bands of the 1 km square are outside the journal window.
+  const left=12*px,bottom=size*(1+fieldHeightPct(kind)/100)/2-14*px;
   ctx.fillStyle='rgba(51,38,26,.82)';ctx.fillRect(left-5*px,bottom-17*px,size/10+12*px,24*px);
   ctx.fillStyle='#fff3d0';ctx.fillRect(left,bottom,size/10,2*px);ctx.font=font(9);ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText('100 m',left,bottom-2*px);
   return remaining;
 }
-module.exports={ITEMS,PATHS,paint};
+// Leave room for the entire 435 m eagle scan without stretching the map.
+function fieldHeightPct(kind){return kind==='eagle'?95:79;}
+module.exports={ITEMS,PATHS,paint,fieldHeightPct};

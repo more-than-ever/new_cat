@@ -10,26 +10,33 @@
       <view class="journalPins"></view>
       <view class="choices" aria-label="选择道具">
         <button wx:for="{{choices}}" wx:key="kind" class="choice {{item.kind===kind?'selected':''}}" hover-class="sdvPressed" data-kind="{{item.kind}}" bindtap="choose" aria-label="{{item.name}}" aria-pressed="{{item.kind===kind}}">
-          <image src="{{item.icon}}" mode="aspectFit" />
+          <trail-icon kind="{{item.kind}}" size="45" />
           <text>{{item.name}}</text>
         </button>
       </view>
-      <view class="titleRow">
-        <text class="itemName">{{name}}</text>
-        <text class="itemTeam {{locked?'locked':''}}">{{team}}队 · {{locked?'仅演示':'实战道具'}}</text>
-        <text class="itemDuration">{{range?range+' 米 · ':''}}{{seconds}} 秒</text>
+      <view class="itemIntro">
+        <view class="runner" aria-hidden="true"><trail-icon kind="{{team==='猫'?'cat':'mouse'}}" size="69" /></view>
+        <view class="info">
+          <view class="titleRow">
+            <text class="itemName">{{name}}</text>
+            <text class="itemTeam {{locked?'locked':''}}">{{team}}队{{locked?' · 仅演示':''}}</text>
+            <text class="itemDuration">{{range?range+' 米 · ':''}}{{seconds}} 秒</text>
+          </view>
+          <text class="hintText">{{hint}}</text>
+        </view>
       </view>
-      <text class="hintText">{{hint}}</text>
-      <view class="stage">
-        <canvas type="2d" id="sampleField" class="field" aria-label="在九龙湖校园演示道具效果" />
+      <view class="stage" style="padding-bottom:{{fieldPct}}%">
+        <view class="mapSquare">
+          <canvas type="2d" id="sampleField" class="field" aria-label="在九龙湖校园演示道具效果" />
+        </view>
         <view wx:if="{{loading||error}}" class="message">
           <text>{{error||'加载地图…'}}</text>
           <button wx:if="{{error}}" class="sdvBtn bridgeButton bridgeCream sdvBtnSm sdvBtnInline" hover-class="sdvPressed" bindtap="loadCanvas">重试</button>
         </view>
       </view>
-      <text class="mapCredit">九龙湖 · 演示位置 · © OpenStreetMap contributors</text>
+      <view class="mapCredit"><map-icon kind="pin" size="14" tone="amber" /><text>九龙湖 · 演示位置</text><text class="attribution">© OpenStreetMap contributors</text></view>
       <view class="timer" aria-live="off">
-        <text class="timerBadge">{{status || '准备演示'}}</text>
+        <trail-icon kind="time" size="26" /><text class="timerBadge">{{status || '准备演示'}}</text>
         <view class="timeRail" aria-hidden="true"><view class="remaining" style="width:{{remainingPct}}%"></view></view>
       </view>
       <view class="levelRow">
@@ -40,7 +47,7 @@
         <text wx:if="{{kind==='cloak'}}" class="viewLabel">{{opponent?'猫方视角':'本人视角'}}</text>
       </view>
       <view class="actionsRow">
-        <button class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="restart">
+        <button class="sdvBtn bridgeButton runDemo" hover-class="sdvPressed" bindtap="restart">
           <map-icon kind="undo" size="16" tone="light" />重新演示
         </button>
         <button wx:if="{{kind==='cloak'}}" class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="changeView">

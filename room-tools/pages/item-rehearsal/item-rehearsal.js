@@ -1,6 +1,6 @@
-const {ITEMS,PATHS,paint}=require('../../utils/item-rehearsal');
+const {ITEMS,PATHS,paint,fieldHeightPct}=require('../../utils/item-rehearsal');
 const presentation=require('../../../utils/presentation');
-const choices=Object.keys(ITEMS).map(kind=>({kind,name:ITEMS[kind].name,icon:PATHS[kind]}));
+const choices=Object.keys(ITEMS).map(kind=>({kind,name:ITEMS[kind].name}));
 Page({
   onShareAppMessage(){return require('../../../utils/friend-share').card(this);},
   data:{choices,levels:[1,2,3],kind:'quiet',level:1,opponent:false,loading:true,error:'',status:'',remainingPct:100,themeMode:'day',nightMode:false,fontScale:1,navHeight:64,viewportWidth:390,viewportHeight:844,safeBottom:0},
@@ -36,7 +36,7 @@ Page({
   revise(kind,level){
     if(!this.data.levels.includes(level)||!choices.some(choice=>choice.kind===kind))return;
     const item=ITEMS[kind];
-    this.setData({kind,level,opponent:false,name:item.name,team:item.team,hint:item.hint,locked:!!item.locked,
+    this.setData({kind,level,opponent:false,fieldPct:fieldHeightPct(kind),name:item.name,team:item.team,hint:item.hint,locked:!!item.locked,
       range:item.range?.[level-1]||0,seconds:item.seconds[level-1]});
     this.restart();
   },
