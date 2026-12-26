@@ -1,14 +1,18 @@
 // Never let WeChat's default screenshot expose the map, a room code or a capture QR.
 const home = {title:'猫鼠行迹 · 一起出发吧',path:'/pages/index/index',imageUrl:'/assets/sdv-v1/home-bridge-chase.png'};
+const qr = require('./qr-protocol');
+function roomLink(room,roomRef) {
+  return {kind:'room',room,...(qr.short(room)&&roomRef?{roomRef}:{})};
+}
 function card(page, context, api) {
   const d = page.data || {};
   if (page.devPreview || d.devPreview) return {...home};
   if (context === 'map') context = d.terminal ? 'result' : 'room';
   const code = String(d.code || '').trim().toUpperCase();
-  const room = (context === 'room' && d.roomId) || (/^[0-9A-F]{10}$/.test(code) && code);
+  const room = (context === 'room' && d.roomId) || (qr.code(code) && code);
   const matchId = d.match?.id || d.matchId || page.id;
   let body;
-  if ((context === 'home' || context === 'room') && room) body = {kind:'room',room};
+  if ((context === 'home' || context === 'room') && room) body = roomLink(room,page.inviteRoomId);
   if (context === 'result' && matchId) body = {kind:'result',matchId};
   if (!body || !api || (context === 'home' && !d.consentAccepted)) return {...home};
   const promise = Promise.resolve().then(() => api.session())
@@ -45,8 +49,8 @@ function review(page, api) {
   });
 }
 // A code identifies a room, never an observer's source team.
-async function gate(page,api,code,wx,replace=false) {
-  const {token} = await api.request('POST','/api/v2/shares',{kind:'room',room:code});
+async function gate(page,api,code,wx,replace=false,roomRef=page.inviteRoomId) {
+  const {token} = await api.request('POST','/api/v2/shares',roomLink(code,roomRef));
   if (!/^[a-f0-9]{48}$/.test(token)) throw Error('INVALID_SHARE');
   if (page.active) wx[replace?'redirectTo':'navigateTo']({url:'/room-tools/pages/friend/friend?token='+token,
     fail:()=>page.setData({error:'请重新打开参赛申请'})});

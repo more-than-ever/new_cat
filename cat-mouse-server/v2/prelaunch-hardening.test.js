@@ -574,7 +574,7 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     hostRoomPage.setData({ venue: { ...center, mapId: 'native-gcj02-v1', confirmed: true, boundary } });
     await hostRoomPage.create();
     assert.ok(hostRoomPage.data.roomId);
-    assert.match(hostRoomPage.data.code, /^[0-9A-F]{10}$/);
+    assert.match(hostRoomPage.data.code, /^\d{4}$/);
     const roomId = hostRoomPage.data.roomId;
     const roomCode = hostRoomPage.data.code;
 
@@ -586,7 +586,7 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     for (let i = 1; i <= 4; i++) {
       const idx = clients[i].loadPage('pages/index/index.js');
       pages.push(idx);
-      idx.onLoad({ roomCode });
+      idx.onLoad({ roomCode, roomRef:roomId });
       idx.openConsent();idx.confirmConsent();
       idx.nameInput({ detail: { value: `队员${i}` } });
       await idx.join();
@@ -599,7 +599,7 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     // Zombie player joins as 6th member, then stops/disconnects
     const zombieIdx = clients[6].loadPage('pages/index/index.js');
     pages.push(zombieIdx);
-    zombieIdx.onLoad({ roomCode });
+    zombieIdx.onLoad({ roomCode, roomRef:roomId });
     zombieIdx.openConsent();zombieIdx.confirmConsent();
     zombieIdx.nameInput({ detail: { value: '掉线僵尸' } });
     await zombieIdx.join();
@@ -617,7 +617,7 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     // Real 6th player joins
     const p5Idx = clients[5].loadPage('pages/index/index.js');
     pages.push(p5Idx);
-    p5Idx.onLoad({ roomCode });
+    p5Idx.onLoad({ roomCode, roomRef:roomId });
     p5Idx.openConsent();p5Idx.confirmConsent();
     p5Idx.nameInput({ detail: { value: '队员5' } });
     await p5Idx.join();
@@ -669,7 +669,7 @@ test('4. Full E2E Frontend + Backend real scenario: 8 players, kick offline zomb
     // 4. Late join: player 7 joins mid-match and completes location within 30s
     const lateIdx = clients[7].loadPage('pages/index/index.js');
     pages.push(lateIdx);
-    lateIdx.onLoad({ roomCode });
+    lateIdx.onLoad({ roomCode, roomRef:roomId });
     lateIdx.openConsent();lateIdx.confirmConsent();
     lateIdx.nameInput({ detail: { value: '迟到队友' } });
     await lateIdx.join();

@@ -144,6 +144,7 @@ test('idle paid room retains only its usable workspace and balance, not a roster
   const billing=require('./room-billing');
   service.billingMode='enforce';
   service.maxRoomsPerUser=1;
+  const originalCode=(await store.room(id)).code;
   await service.join(id,guest,'临时成员');
   await service.mutate(id,host,room=>{
     billing.apply(room,billing.quote(room,{capacity:15},f.now()),f.now());
@@ -161,6 +162,11 @@ test('idle paid room retains only its usable workspace and balance, not a roster
   assert.equal(await roomIdle.poll(),0);
   const saved=await store.room(id);
   assert.deepEqual(saved.state.members,[{id:host,nickname:'房主',ready:false}]);
+  assert.equal(saved.code,null);
+  assert.equal(await store.room(originalCode),null);
+  await assert.rejects(service.join(id,guest,'旧邀请'),/ROOM_NOT_FOUND/);
+  await roomIdle.seen(id,guest);
+  assert.equal((await store.room(id)).code,null);
   assert.equal(saved.state.match,null);
   assert.equal(saved.state.billing.totalHours,2);
   assert.equal(saved.state.billing.usedMs,started.billing.roundSeconds*1000);
@@ -174,6 +180,12 @@ test('idle paid room retains only its usable workspace and balance, not a roster
   const second=await service.create(host,game);
   await service.deleteRoom(second.roomId,host);
   await roomIdle.seen(id,host);
+  const renewed=await store.room(id);
+  assert.match(renewed.code,/^\d{4}$/);
+  assert.notEqual(renewed.code,originalCode);
+  assert.equal((await store.room(renewed.code)).id,id);
+  const archive=await store.query("SELECT result->>'roomCode' AS code FROM match_results WHERE room_id=$1",[id]);
+  assert.equal(archive.rows[0].code,originalCode);
   await assert.rejects(service.create(host,game),/ROOM_LIMIT_REACHED/);
   service.billingMode='enforce';
   assert.equal((await service.read(id,host)).billing.remainingSeconds,7200-started.billing.roundSeconds);

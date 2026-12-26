@@ -1,6 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const {hash, isUuid} = require('./store');
+const {checkInvite} = require('./room-numbers');
 const {visionFor} = require('./rules');
 const {rangeSight} = require('./visibility');
 
@@ -130,7 +131,8 @@ function register({app,route,auth,rateLimit,service,store}) {
       ttl = 7*24*HOUR;
     } else if (body.kind === 'room') {
       const room = await store.room(body.room);
-      if (!room || (isUuid(body.room) && !member(room,actor))) fail('ROOM_NOT_FOUND');
+      checkInvite(room,body.roomRef);
+      if (!room?.code || (isUuid(body.room) && !member(room,actor))) fail('ROOM_NOT_FOUND');
       target = room.id;
       epoch = round(room.state);
     } else fail('INVALID_SHARE');

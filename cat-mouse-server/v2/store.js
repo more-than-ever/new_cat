@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const qr = require('../shared/qr-protocol');
 const { PGlite } = require('@electric-sql/pglite');
 const { Pool } = require('pg');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -8,7 +9,10 @@ class Store {
   async init() {
     this.db = this.embedded ? new PGlite(this.dataDir || './data') : new Pool({ connectionString: this.url, ...(process.env.PGPASSWORD ? { password: process.env.PGPASSWORD } : {}), max: 8, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000, query_timeout: 10000 });
     await this.query('CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id UUID NOT NULL, expires_at BIGINT NOT NULL)');
-    await this.query('CREATE TABLE IF NOT EXISTS rooms (id UUID PRIMARY KEY, code TEXT UNIQUE NOT NULL, owner_id UUID NOT NULL, state JSONB NOT NULL)');
+    await this.query('CREATE TABLE IF NOT EXISTS rooms (id UUID PRIMARY KEY, code TEXT UNIQUE, owner_id UUID NOT NULL, state JSONB NOT NULL)');
+    // Dormant rooms with credits keep their UUID and relinquish the short number.
+    await this.query('ALTER TABLE rooms ALTER COLUMN code DROP NOT NULL');
+    await this.query("CREATE TABLE IF NOT EXISTS room_number_cooldown (code TEXT PRIMARY KEY CHECK(code ~ '^[0-9]{4}$'), reusable_at BIGINT NOT NULL)");
     // A stable statement timestamp gives every pre-existing room its full first grace period.
     await this.query('ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_human_at BIGINT NOT NULL DEFAULT (floor(extract(epoch FROM statement_timestamp())*1000)::bigint)');
     await this.query('CREATE INDEX IF NOT EXISTS rooms_by_human_activity ON rooms(last_human_at,id)');
@@ -111,7 +115,7 @@ class Store {
   async room(idOrCode, db = this.db, lock = false) {
     if (typeof idOrCode !== 'string') return null;
     const byId = isUuid(idOrCode);
-    if (!byId && !/^[0-9A-F]{10}$/i.test(idOrCode)) return null;
+    if (!byId && !qr.code(idOrCode.toUpperCase())) return null;
     const value = byId ? idOrCode : idOrCode.toUpperCase();
     const sql = `SELECT * FROM rooms WHERE ${byId ? 'id' : 'code'}=$1${lock && !this.embedded ? ' FOR UPDATE' : ''}`;
     const r = await (db === this.db ? this.query(sql, [value]) : db.query(sql, [value]));

@@ -1,6 +1,8 @@
 'use strict';
 
 const {isUuid}=require('./store');
+const qr=require('../shared/qr-protocol');
+const roomNumbers=require('./room-numbers');
 const IDLE_MS=2*3600000;
 const WINDOW_MS=10000;
 const SWEEP_MS=30000;
@@ -20,16 +22,31 @@ function startRoomIdle(store,service,clock){
   const socketWrites=new Set();
   const timestamp=()=>clock?clock():null;
   async function seen(id,actor=null,transaction=null){
-    if(stopped||(!isUuid(id)&&!(typeof id==='string'&&/^[0-9a-f]{10}$/i.test(id))))return;
+    if(stopped||(!isUuid(id)&&!(typeof id==='string'&&qr.code(id.toUpperCase()))))return;
     const byId=isUuid(id);
     const sql=`WITH observation AS (SELECT ${clockSql} AS at)
-      UPDATE rooms SET last_human_at=observation.at FROM observation
-      WHERE ${byId?'id':'code'}=$2 AND last_human_at < observation.at - mod(observation.at,${WINDOW_MS})
+      UPDATE rooms SET last_human_at=CASE WHEN code IS NULL THEN last_human_at ELSE observation.at END FROM observation
+      WHERE ${byId?'id':'code'}=$2 AND (code IS NULL OR last_human_at < observation.at - mod(observation.at,${WINDOW_MS}))
       AND ($3::text IS NULL OR EXISTS (
         SELECT 1 FROM jsonb_array_elements(state->'members') p
         WHERE p->>'id'=$3 AND COALESCE(p->>'simulated','false')<>'true'
-      ) OR EXISTS (SELECT 1 FROM jsonb_array_elements(state->'officials') p WHERE p->>'id'=$3 AND p->>'approved'='true'))`;
-    const execute=db=>db.query(sql,[timestamp(),byId?id:id.toUpperCase(),actor]);
+      ) OR EXISTS (SELECT 1 FROM jsonb_array_elements(state->'officials') p WHERE p->>'id'=$3 AND p->>'approved'='true'))
+      RETURNING rooms.id,rooms.code,observation.at`;
+    const execute=async db=>{
+      const {rows:[row]}=await db.query(sql,[timestamp(),byId?id:id.toUpperCase(),actor]);
+      if(row?.code!==null)return row?.code;
+      // Only an authorized observation may reactivate a parked UUID. Keep
+      // last_human_at and the new number atomic even when the pool is full.
+      const wake=async tx=>{
+        const room=await store.room(row.id,tx,true);
+        if(!room||room.code)return room?.code;
+        if(actor&&actor!==room.owner_id)return;
+        const code=await roomNumbers.allocate(tx,store.embedded,Number(row.at));
+        await tx.query('UPDATE rooms SET code=$2,last_human_at=$3 WHERE id=$1',[row.id,code,row.at]);
+        return code;
+      };
+      return db===store?store.tx(wake):wake(db);
+    };
     if(transaction)return execute(transaction);
     if(store.embedded)return store.tx(execute);
     return execute(store);
@@ -65,7 +82,8 @@ function startRoomIdle(store,service,clock){
     return store.tx(async db=>{
       const room=await store.room(id,db,true);
       authorize(room);
-      await seen(room.id,null,db);
+      const current=await seen(room.id,null,db);
+      if(current)room.code=current;
       return room;
     });
   }

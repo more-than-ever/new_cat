@@ -6,17 +6,18 @@ const invitation=require('../../utils/qr-protocol');
 const preview = require('../../utils/dev-preview');
 const tapHaptic=(type='light')=>{try{if(typeof wx!=='undefined'&&'vibrateShort' in wx)wx.vibrateShort({type});}catch{}};
 const afterRender=fn=>typeof wx.nextTick==='function'?wx.nextTick(fn):fn();
-const validCode=code=>/^[0-9A-F]{10}$/.test(code);
+const validCode=code=>typeof code==='string'&&/^(?:\d{4}|[0-9A-F]{10})$/.test(code);
+const codeHelp='请输入 4 位数字房间号，旧版 10 位码也可使用';
 const FUN_NAMES=['小橘','田鼠','松果','青苔','风铃','溪石','橡果','星露','草帽','露珠','树莓','薄荷','山雀','麦穗','云朵','向日葵'];
 Page({
   onShareAppMessage(){return require('../../utils/friend-share').card(this,'home',require('../../utils/v2'));},
   onResize(e) { this.setData(presentation.resize(e)); },
-  data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, nameWarning:'', avatarPath:'', code:'', joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
+  data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, nameWarning:'', avatarPath:'', code:'', codeValid:false, joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
   onLoad(options={}) {
     this.active=true;this.unloaded=false;this.devPreview=preview.accepts(options.devPreview);
     this.setData({...presentation.metrics(),devPreview:this.devPreview,devAvailable:preview.enabled()});
     const code=invitation.launch(options);
-    if(code)this.fillCode(code);
+    if(code)this.fillCode(code,options.roomRef);
     else if(options.roomCode)this.codeError('分享的房间码无效，请重新输入');
   },
   onHide(){
@@ -133,8 +134,10 @@ Page({
       else if(next==='paste')this.readClipboardCode();
     });
   },
-  fillCode(code){
-    this.setData({code,joinLabel:'加入 · '+code.slice(-4),codeFocus:false,codePulse:false,inviteHint:'核对房间码后，再点加入',error:''});
+  fillCode(code,roomRef){
+    if(!validCode(code))return this.codeError(codeHelp);
+    this.inviteRoomId=code.length===4&&invitation.uuid(roomRef)?roomRef:'';
+    this.setData({code,codeValid:true,joinLabel:'加入 · '+code.slice(-4),codeFocus:false,codePulse:false,inviteHint:'核对房间号后，再点加入',error:''});
     afterRender(()=>{if(!this.unloaded&&this.data.code===code)this.setData({codePulse:true});});
   },
   codeError(message){
@@ -145,16 +148,16 @@ Page({
   readClipboardCode(){
     if(!this.ensureConsent('paste'))return;
     tapHaptic();
-    if(this.devPreview){this.fillCode('A1B2C3D4E5');return;}
+    if(this.devPreview){this.fillCode('0427');return;}
     if(typeof wx==='undefined'||!('getClipboardData' in wx)){this.setData({error:'当前环境不支持读取剪贴板'});return;}
     this.pasting=true;
     wx.getClipboardData({
       success:r=>{
         this.pasting=false;
         if(this.unloaded)return;
-        const m=String(r?.data||'').trim().toUpperCase().match(/\b([0-9A-F]{10})\b/);
-        if(m)this.fillCode(m[1]);
-        else this.codeError('剪贴板中未检测到 10 位房间码');
+        const code=invitation.clipboardCode(r?.data);
+        if(code)this.fillCode(code);
+        else this.codeError('未找到房间号，请粘贴 4 位数字或旧版 10 位码');
       },
       fail:()=>{this.pasting=false;if(!this.unloaded)this.codeError('无法读取剪贴板，请直接输入或扫码');}
     });
@@ -163,24 +166,25 @@ Page({
   randomNickname(){tapHaptic();const cur=(this.data.nickname||'').trim();const pool=FUN_NAMES.filter(n=>n!==cur);const next=pool[Math.floor(Math.random()*pool.length)]||FUN_NAMES[0];this.reviewName='';this.setData({nickname:next,nameWarning:'',editingName:false,error:''});if(!this.devPreview){try{if(typeof wx!=='undefined'&&'setStorageSync' in wx)wx.setStorageSync('nickname',next);}catch{}}},
   joinOrScan(){
     if(this.data.loading||this._navigating)return;
-    if(!this.devPreview&&this.data.code&&!validCode(this.data.code))return this.codeError('请补全 10 位房间码，仅限数字和 A–F');
+    if(!this.devPreview&&this.data.code&&!validCode(this.data.code))return this.codeError(codeHelp);
     if(this.data.code||this.devPreview)return this.join();
     this.scanInvite();
   },
   async officialCheckIn(){
     if(this.devPreview||this.data.loading)return;
     if(!this.checkNickname()||!this.ensureConsent('officialCheckIn'))return;
-    const code=this.data.code.trim().toUpperCase(),epoch=this.checkInEpoch;
-    if(!/^[0-9A-F]{10}$/.test(code)){this.setData({error:'请先在上方填写活动的 10 位房间码，再点裁判报到'});return;}
+    const code=this.data.code.trim().toUpperCase(),epoch=this.checkInEpoch,roomRef=this.inviteRoomId;
+    if(!validCode(code)){this.setData({error:codeHelp});return;}
     this.setData({loading:true,busyAction:'referee',error:''});
     try{
       const nickname=await this.prepare(),viewer=wx.getStorageSync('v2UserId');
       const current=()=>!this.unloaded&&this.checkInEpoch===epoch&&this.data.code.trim().toUpperCase()===code&&wx.getStorageSync('v2UserId')===viewer;
       if(!current())return;
-      const result=await api.officialCheckIn(code,nickname);
+      const result=await api.officialCheckIn(code,nickname,roomRef);
       if(!current())return;
       if(!result.approved){this.setData({inviteHint:'已申请场外裁判，主持人同意后再次点击「裁判报到」取得配对码'});return;}
-      const ticket=await api.organizerPair(code);
+      if(code.length===4&&!invitation.uuid(result.roomId))throw Error('房间已更新，请重新报到');
+      const ticket=await api.organizerPair(result.roomId||code);
       if(!current())return;
       if(ticket?.role!=='referee'||!/^[0-9A-F]{12}$/.test(ticket.code))throw new Error('未取得本场裁判配对码，请重新报到');
       wx.showModal({
@@ -193,7 +197,7 @@ Page({
     }catch(e){if(!this.unloaded&&this.checkInEpoch===epoch)this.setData({error:e.message});}
     finally{if(!this.unloaded&&this.checkInEpoch===epoch)this.setData({loading:false});}
   },
-  scanInvite(){if(this.data.loading||this.scanning)return;if(!this.ensureConsent('scan'))return;tapHaptic();if(this.devPreview){this.setData({error:'演示模式不使用相机，请在真实首页扫码'});return;}this.scanning=true;wx.scanCode({scanType:['qrCode'],success:r=>{if(this.unloaded)return;try{this.fillCode(invitation.readInvite(r));}catch(e){this.codeError(e.message);}},fail:e=>{if(!this.unloaded&&!/cancel/.test(e.errMsg||''))this.codeError('扫码未完成，请检查相机权限');},complete:()=>{this.scanning=false;}});},
+  scanInvite(){if(this.data.loading||this.scanning)return;if(!this.ensureConsent('scan'))return;tapHaptic();if(this.devPreview){this.setData({error:'演示模式不使用相机，请在真实首页扫码'});return;}this.scanning=true;wx.scanCode({scanType:['qrCode'],success:r=>{if(this.unloaded)return;try{const link=invitation.readEntry(r);this.fillCode(link.code,link.roomRef);}catch(e){this.codeError(e.message);}},fail:e=>{if(!this.unloaded&&!/cancel/.test(e.errMsg||''))this.codeError('扫码未完成，请检查相机权限');},complete:()=>{this.scanning=false;}});},
   choosePortrait(e){
     const src=e.detail?.avatarUrl;
     if(!src||this.unloaded)return;
@@ -249,15 +253,18 @@ Page({
     this.setData({nameWarning:risk,editingName:false});
     return false;
   },
-  clearCode(){if(this.data.loading)return;tapHaptic();this.setData({code:'',joinLabel:'扫码加入',codePulse:false,codeFocus:true,inviteHint:'',error:''});},
+  clearCode(){if(this.data.loading)return;tapHaptic();this.inviteRoomId='';this.setData({code:'',codeValid:false,joinLabel:'扫码加入',codePulse:false,codeFocus:true,inviteHint:'',error:''});},
   nameInput(e) {
     this.reviewName=e.detail.value.trim();this.reviewRejected='';
     this.setData({nickname:e.detail.value,nameWarning:'',editingName:true});
   },
   codeInput(e) {
-    const code=e.detail.value.toUpperCase();
-    const inviteHint=!code||validCode(code)?'':/[^0-9A-F]/.test(code)?'仅限数字和 A–F':'还差 '+(10-code.length)+' 位';
-    this.setData({code,joinLabel:validCode(code)?'加入 · '+code.slice(-4):code?'加入房间':'扫码加入',inviteHint,error:'',codePulse:false});
+    if(this.data.loading)return this.data.code;
+    const code=e.detail.value.toUpperCase(),codeValid=validCode(code);
+    if(code!==this.data.code)this.inviteRoomId='';
+    const length=/^\d{1,4}$/.test(code)?4:10;
+    const inviteHint=!code||codeValid?'':/[^0-9A-F]/.test(code)||code.length>10?codeHelp:'还差 '+(length-code.length)+' 位';
+    this.setData({code,codeValid,joinLabel:codeValid?'加入 · '+code.slice(-4):code?'加入房间':'扫码加入',inviteHint,error:'',codePulse:false});
     return code;
   },
   resolveLocation(choice){
@@ -359,20 +366,21 @@ Page({
     const epoch=this.checkInEpoch;
     this.setData({loading:true,busyAction:'join',error:''});
     try {
-      const code=this.data.code.trim();
-      if(!validCode(code))throw Error('请输入 10 位房间码，仅限数字和 A–F');
+      const code=this.data.code.trim(),roomRef=this.inviteRoomId;
+      if(!validCode(code))throw Error(codeHelp);
       const permission=await this.locationPermission(epoch,'join');
       if(permission===null||this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
       const nickname=await this.prepare();
       if(this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
       let joined;
-      try{joined=await api.join(code,nickname);}
+      try{joined=roomRef?await api.join(code,nickname,roomRef):await api.join(code,nickname);}
       catch(e){
         if(e.code!=='APPROVAL_REQUIRED'||this.checkInEpoch!==epoch)throw e;
-        await require('../../utils/friend-share').gate(this,api,code,wx);
+        await require('../../utils/friend-share').gate(this,api,code,wx,false,roomRef);
         return;
       }
       if(this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
+      if(code.length===4&&!invitation.uuid(joined?.roomId))throw Error('加入结果未确认，请重新加入');
       const id=joined?.roomId||code;wx.setStorageSync('v2RoomId',id);
       this.resumeRequestId=(this.resumeRequestId||0)+1;
       this.setData({resumeKind:joined?.status?'match':'room',resumeSuffix:' · '+code.slice(-4),inviteHint:''});

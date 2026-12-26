@@ -17,6 +17,8 @@ async function createServer(options = {}) {
   // Fail before database recovery if the release contains a mismatched visibility module.
   if (typeof require('./visibility').retainSight !== 'function') throw Error('VISION_MODULE_MISMATCH');
   const env = options.env || process.env;
+  const roomCodeMode=env.ROOM_CODE_MODE||'short';
+  if(!['short','legacy'].includes(roomCodeMode))throw Error('INVALID_ROOM_CODE_MODE');
   if (env.NODE_ENV === 'production' && !env.DATABASE_URL) throw new Error('DATABASE_URL_REQUIRED');
   const release={
     version:require('../package.json').version,
@@ -36,6 +38,7 @@ async function createServer(options = {}) {
   await operatorPassword.dropRetired(store,passwordOperator);
   const service = new Service(store, { release, localTest, now: options.now, operatorIds,passwordOperatorId:passwordOperator?.actorId, maxRoomsPerUser: env.MAX_ROOMS_PER_USER });
   service.billingMode = billingConfig.mode;
+  service.roomCodeMode = roomCodeMode;
   service.paymentReady = billingConfig.ready;
   await service.recover();await tracks.purge(store,service.now());await store.purgeExpired(service.now());
   const metrics=createMetrics({emit:env.NODE_ENV==='test'?()=>{}:console.log});
@@ -49,7 +52,7 @@ async function createServer(options = {}) {
   const rateLimit=(key,limit,windowMs)=>{const now=service.now(),b=buckets.get(key);if(!b||now>=b.resetAt){if(!b&&buckets.size>=MAX_BUCKETS){for(const [k,v] of buckets)if(now>=v.resetAt)buckets.delete(k);while(buckets.size>=MAX_BUCKETS)buckets.delete(buckets.keys().next().value);}buckets.set(key,{count:1,resetAt:now+windowMs});return;}if(++b.count>limit){const e=new Error('RATE_LIMITED');e.code='RATE_LIMITED';throw e;}};
   app.get('/health', (_, res) => res.json({ ok: true }));
   app.get('/ready', async (_, res) => { try { await store.query('SELECT 1'); res.json({ ready: true }); } catch { res.status(503).json({ ready: false }); } });
-  app.get('/api/version', (_, res) => res.json({ ...release,rulesVersion:TEAM_VISION_RULE_VERSION,supportedRuleVersions:['pilot-0.2','pilot-0.3',RANGE_RULE_VERSION,TEAM_VISION_RULE_VERSION],capabilities:{roomBilling:service.billingMode,friendShare:"approval-delay-v1",roomDelta:1,captureFeedback:true,maxLocationAccuracyM:MAX_ACCURACY_M,locationLossPolicy:'keep-playing-v1',personalCatAlertM:require('./visibility').ALERT_M,posterMap:'poster-map-v1',organizerRoomDeletion:true,roomIdleTimeoutSeconds:IDLE_MS/1000,organizerSimulatedPlayers:'room-bots-v1',organizerMap:'room-map-v1',organizerConsole:'organizer-v1',supplyZones:require('./supply-zones').VERSION,automaticRoadSupply:true,supplyPlacement:require('./supply-zones').PLACEMENT,ownerSupplyRelocation:true,nativeMapVenues:true,mapCalibration:true,customTeams:true,lobbyTeamEdit:true,deleteRoom:true,customTarget:true,multiVenueMaps:true,polygonVenues:true,mapCatalog:true,roomInvites:true,createCommands:true,captureProtocol:'capture-v1',lateJoin:'reinforce-v2',dynamicCaptureTarget:'joined-mice-60-v1',roundReadiness:'fresh-v1',snapshotViewer:true,matchBoundLocation:true,rangeVision:TEAM_RANGE_VISION.version,trackExport:'tracks-v1',trackHighlights:'track-highlights-v1',refereeConsole:true,extendTime:true,participatingHostRulings:true,teamScopedOrganizerMap:false,pairedHostMapScope:'field',pairedHostTrackAccess:true} }));
+  app.get('/api/version', (_, res) => res.json({ ...release,rulesVersion:TEAM_VISION_RULE_VERSION,supportedRuleVersions:['pilot-0.2','pilot-0.3',RANGE_RULE_VERSION,TEAM_VISION_RULE_VERSION],capabilities:{roomCode:'digits4-v2',newRoomCode:service.roomCodeMode,roomBilling:service.billingMode,friendShare:"approval-delay-v1",roomDelta:1,captureFeedback:true,maxLocationAccuracyM:MAX_ACCURACY_M,locationLossPolicy:'keep-playing-v1',personalCatAlertM:require('./visibility').ALERT_M,posterMap:'poster-map-v1',organizerRoomDeletion:true,roomIdleTimeoutSeconds:IDLE_MS/1000,organizerSimulatedPlayers:'room-bots-v1',organizerMap:'room-map-v1',organizerConsole:'organizer-v1',supplyZones:require('./supply-zones').VERSION,automaticRoadSupply:true,supplyPlacement:require('./supply-zones').PLACEMENT,ownerSupplyRelocation:true,nativeMapVenues:true,mapCalibration:true,customTeams:true,lobbyTeamEdit:true,deleteRoom:true,customTarget:true,multiVenueMaps:true,polygonVenues:true,mapCatalog:true,roomInvites:true,createCommands:true,captureProtocol:'capture-v1',lateJoin:'reinforce-v2',dynamicCaptureTarget:'joined-mice-60-v1',roundReadiness:'fresh-v1',snapshotViewer:true,matchBoundLocation:true,rangeVision:TEAM_RANGE_VISION.version,trackExport:'tracks-v1',trackHighlights:'track-highlights-v1',refereeConsole:true,extendTime:true,participatingHostRulings:true,teamScopedOrganizerMap:false,pairedHostMapScope:'field',pairedHostTrackAccess:true} }));
   app.get('/api/v2/maps',(_,res)=>res.json(maps.list()));
   const route = fn => async (req, res) => {
     try { res.json(await fn(req, res)); }
@@ -71,11 +74,22 @@ async function createServer(options = {}) {
       res.status(status).json({error:code,requestId:req.requestId,detailCode});
     }
   };
+  // One budget covers manual join, shares, official entry and code aliases.
+  // A normal client switches to the stable UUID immediately after admission.
+  // Leave enough IP capacity for a large group behind a single campus NAT.
+  const countNumberLookup = actor => {
+    rateLimit('number-minute:'+actor,8,60000);
+    rateLimit('number-hour:'+actor,30,3600000);
+  };
   const auth = async req => {
+    const roomRoute=req.route.path.startsWith('/api/v2/rooms/:id');
+    const number=roomRoute?req.params.id:req.route.path==='/api/v2/shares'?req.body?.room:null;
+    if(qr.short(number))rateLimit('number-ip:'+(req.ip||'unknown'),180,60000);
     const token=/^Bearer (.+)$/.exec(req.headers.authorization||'')?.[1],id=await store.session(token);
     if(!id)throw Error('UNAUTHENTICATED');
+    if(qr.short(number))countNumberLookup(id);
     service.touch(id);
-    if(req.params.id&&req.route.path.startsWith('/api/v2/rooms/:id'))await roomIdle.seen(req.params.id,id);
+    if(roomRoute&&req.params.id)await roomIdle.seen(req.params.id,id);
     return id;
   };
   const closeBilling = billingRoutes.register({app,store,service,auth,route,rateLimit,broadcastRoom,config:billingConfig});
@@ -125,7 +139,11 @@ async function createServer(options = {}) {
   }));
   require('./friend-shares').register({app,route,auth,rateLimit,service,store});
   app.post('/api/v2/rooms', route(async req => { const actor = await auth(req); rateLimit('create:' + actor, 15, 60000); return metrics.measure('create','create',()=>service.create(actor, req.body)); }));
-  app.post('/api/v2/rooms/:id/join', route(async req => { const actor = await auth(req); rateLimit('join:' + actor, 60, 60000); return service.join(req.params.id, actor, req.body?.nickname); }));
+  app.post('/api/v2/rooms/:id/join', route(async req => {
+    const actor = await auth(req);
+    rateLimit('join:' + actor, 60, 60000);
+    return service.join(req.params.id, actor, req.body?.nickname, undefined, req.body?.roomRef);
+  }));
   app.post('/api/v2/rooms/:id/simulated-players', route(async req=>{
     const actor=await auth(req);
     rateLimit('map-write:'+actor,80,60000);
@@ -141,10 +159,16 @@ async function createServer(options = {}) {
   app.get('/api/v2/rooms/:id/invite',route(async req=>{
     const actor=await auth(req);rateLimit('invite:'+actor,30,60000);
     const s=await service.read(req.params.id,actor);
-    let b64=inviteQrCache.get(s.code);
-    if(!b64){const png=await require('qrcode').toBuffer(JSON.stringify(qr.invite(s.code)),{type:'png',margin:3,width:360});b64=png.toString('base64');if(inviteQrCache.size>=128)inviteQrCache.delete(inviteQrCache.keys().next().value);inviteQrCache.set(s.code,b64);}
+    const key=s.roomId+':'+s.code;
+    let b64=inviteQrCache.get(key);
+    if(!b64){
+      const png=await require('qrcode').toBuffer(JSON.stringify(qr.invite(s.code,s.roomId)),{type:'png',margin:3,width:360});
+      b64=png.toString('base64');
+      if(inviteQrCache.size>=128)inviteQrCache.delete(inviteQrCache.keys().next().value);
+      inviteQrCache.set(key,b64);
+    }
     const live=s.match&&!['FINISHED','CANCELLED'].includes(s.match.phase),participantCount=s.roster.filter(p=>!p.isReferee).length,lateAllowed=s.rules?.allowLateJoin!==false,availableSlots=live&&!lateAllowed?0:Math.max(0,(live?60:s.rules.total)-participantCount);
-    return {roomId:s.roomId,code:s.code,path:'/pages/index/index?roomCode='+s.code,qrPngBase64:b64,scanInsideApp:true,availableSlots,canNewPlayerJoin:availableSlots>0,lateJoin:!!live,joinPolicy:s.match?.joinPolicy||'reinforce-v2'};
+    return {roomId:s.roomId,code:s.code,path:qr.path(s.code,s.roomId),qrPngBase64:b64,scanInsideApp:true,availableSlots,canNewPlayerJoin:availableSlots>0,lateJoin:!!live,joinPolicy:s.match?.joinPolicy||'reinforce-v2'};
   }));
   app.put('/api/v2/rooms/:id/calibration',route(async req=>{const actor=await auth(req);rateLimit('setup:'+actor,30,60000);return service.calibrate(req.params.id,actor,req.body);}));
   app.put('/api/v2/rooms/:id/venue',route(async req=>{const actor=await auth(req);rateLimit('setup:'+actor,30,60000);return service.setVenue(req.params.id,actor,req.body);}));
@@ -251,8 +275,11 @@ async function createServer(options = {}) {
       }
       if(!originOk || url.pathname!=='/api/v2/live')throw Error();
       const token=/^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
-      const actor = await store.session(token), roomId = url.searchParams.get('room');
+      const roomId = url.searchParams.get('room');
+      if(qr.short(roomId))rateLimit('number-ip:'+(req.socket.remoteAddress||'unknown'),180,60000);
+      const actor = await store.session(token);
       if (!actor || !roomId) throw Error();
+      if(qr.short(roomId))countNumberLookup(actor);
       rateLimit('ws:' + actor, 60, 60000);
       const snap = await service.read(roomId, actor);
       const canonicalRoomId = snap.roomId;

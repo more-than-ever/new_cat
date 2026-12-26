@@ -65,7 +65,7 @@ function mapSnapshot(id, me, mapId=catalog.DEFAULT_ID) {
 
 function roomData(id) {
   if(id==='create')return {roomId:'',total:8,venue:{lat:32.0584,lng:118.7968,radiusM:200,confirmed:true}};
-  return {roomId:'dev-preview-room',code:'A1B2C3D4E5',owner:true,ready:true,rules:{version:'pilot-0.5',total:8,cats:2,mice:6,hidingMs:60000,chasingMs:360000,vision:demoVision},
+  return {roomId:'dev-preview-room',code:'0427',owner:true,ready:true,rules:{version:'pilot-0.5',total:8,cats:2,mice:6,hidingMs:60000,chasingMs:360000,vision:demoVision},
     roster:['我 · 演示','小橘','小米','阿青','可可','小林','圆圆','阿川'].map((nickname,i)=>({id:i?'dev-player-'+i:'dev-me',nickname,ready:true})),match:null};
 }
 

@@ -10,6 +10,7 @@ const {roadSites}=require('./supply-roads');
 const {createBasemap}=require('./organizer/basemap');
 const activity = require('./organizer/activity');
 const billing = require('./room-billing');
+const roomNumbers = require('./room-numbers');
 const { preset, targetFor, distance, nextRoundRules, visionFor, MAX_ACCURACY_M, acceptsAccuracy } = require('./rules');
 const { hash, isUuid } = require('./store');
 const fail = code => { const e = new Error(code); e.code = code; throw e; };
@@ -24,6 +25,7 @@ const BROADCAST_PRESETS = Object.freeze({
 class Service {
   constructor(store, options = {}) { this.store = store; this.positions = new Map(); this.outside = new Map(); this.lastSeen = new Map(); this.localTest = !!options.localTest; this.now = options.now || Date.now;
     this.release=options.release;
+    this.roomCodeMode='short';
     this.billingMode='off';
     this.paymentReady=false;
     this.operators = new Set(options.operatorIds || []);
@@ -140,11 +142,24 @@ class Service {
     if(input.activityName!==undefined)state.activityName=name(input.activityName);
     const digest=hash(JSON.stringify({rules,venue,mapRevision:image.sha256,nickname:state.members[0].nickname,hostMode,...(state.activityName?{activityName:state.activityName}:{})}));
     return this.store.tx(async db=>{
-      if(input.commandId){await this.store.commandLock(db,'create-room',actor,input.commandId);const prior=await this.receipt(db,'create-room',actor,input.commandId,digest);if(prior)return prior;}
+      if(input.commandId){
+        await this.store.commandLock(db,'create-room',actor,input.commandId);
+        const prior=await this.receipt(db,'create-room',actor,input.commandId,digest);
+        if(prior){
+          const saved=await this.store.room(prior.roomId,db,true);
+          if(!saved||saved.owner_id!==actor)fail('ROOM_NOT_FOUND');
+          const current=saved.code||await this.roomIdle?.seen(saved.id,actor,db);
+          if(!current)fail('ROOM_NOT_FOUND');
+          return {roomId:saved.id,code:current};
+        }
+      }
+      await this.store.commandLock(db,'create-quota',actor,actor);
       const owned = await db.query("SELECT COUNT(*)::int AS n FROM rooms WHERE owner_id=$1 AND state#>>'{billing,idleAt}' IS DISTINCT FROM last_human_at::text", [actor]);
       if ((owned.rows[0]?.n || 0) >= this.maxRoomsPerUser) fail('ROOM_LIMIT_REACHED');
       for(let attempt=0;attempt<3;attempt++) {
-        const id = crypto.randomUUID(), code = crypto.randomBytes(5).toString('hex').toUpperCase();
+        const id = crypto.randomUUID(), code = this.roomCodeMode==='legacy'
+          ? crypto.randomBytes(5).toString('hex').toUpperCase()
+          : await roomNumbers.allocate(db,this.store.embedded,this.now());
         const inserted=await db.query('INSERT INTO rooms VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id', [id, code, actor, JSON.stringify(state)]);
         if(!inserted.rows.length)continue;const result={roomId:id,code};
         if(input.commandId)await this.saveReceipt(db,'create-room',actor,input.commandId,digest,result);return result;
@@ -334,10 +349,13 @@ class Service {
       return result;
     },undefined,platform?'operator':false);
   }
-  async join(id, actor, nickname, shareGrant) {
+  async join(id, actor, nickname, shareGrant, roomRef) {
     let completed, dropKeys = [];
     const joined = await this.store.tx(async db => {
-      const room = await this.store.room(id, db, true); if (!room) fail('ROOM_NOT_FOUND');
+      const room = await this.store.room(id, db, true);
+      roomNumbers.checkInvite(room,roomRef);
+      if (shareGrant && !room?.code) fail('SHARE_EXPIRED');
+      if (!room || (!room.code && room.owner_id !== actor)) fail('ROOM_NOT_FOUND');
       let member = room.state.members.find(p => p.id === actor);
       if (!member) {
         if (room.state.officials?.some(p => p.id === actor && p.approved)) fail('OFFICIAL_SEAT');
@@ -399,12 +417,13 @@ class Service {
     }
   }
   async requestOfficial(id, actor, input) {
-    activity.fields(input,['nickname']);
+    activity.fields(input,input?.roomRef===undefined?['nickname']:['nickname','roomRef']);
     const nickname = playerName(input.nickname,actor);
     return this.store.tx(async db => {
       const room = await this.store.room(id,db,true);
-      if (!room) fail('ROOM_NOT_FOUND');
-      if (activity.deskRole(room,actor)) return {approved:true};
+      roomNumbers.checkInvite(room,input.roomRef);
+      if (!room?.code) fail('ROOM_NOT_FOUND');
+      if (activity.deskRole(room,actor)) return {approved:true,...(roomNumbers.short(id)?{roomId:room.id}:{})};
       if (room.state.members.some(p => p.id===actor)) fail('ALREADY_PLAYER');
       const entries = (room.state.officials || []).filter(p => p.approved || p.requestedAt+900000>this.now());
       if (entries.some(p => p.id===actor)) return {approved:false};
@@ -1334,10 +1353,15 @@ class Service {
       }
       await this.archiveRound(room,db,!wasTerminal);
     }
+    await roomNumbers.release(db,this.store.embedded,room.code,this.now());
     // Idle cleanup is distinct from an explicit deletion. Preserve only the
     // workspace needed to use a balance, not the roster, fixes or desk access.
     const s=room.state, b=s.billing;
     if(reason==='room_idle' && (pendingOrder || b?.totalHours*3600000 > (b?.usedMs || 0))){
+      if(roomNumbers.short(room.code)){
+        await db.query('UPDATE rooms SET code=NULL WHERE id=$1',[room.id]);
+        room.code=null;
+      }
       await db.query('DELETE FROM organizer_access WHERE room_id=$1',[room.id]);
       await db.query('DELETE FROM organizer_screens WHERE room_id=$1',[room.id]);
       const rules=s.baseRules || s.rules;

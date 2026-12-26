@@ -41,7 +41,7 @@
 <view class="entryRow">
 <view class="entryValue">
 <map-icon kind="code" size="24" />
-<input class="entryInput codeInput" value="{{code}}" focus="{{codeFocus}}" bindblur="codeBlur" disabled="{{loading}}" maxlength="10" placeholder="输入10位房间码" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="10 位房间码" />
+<input class="entryInput codeInput" value="{{code}}" focus="{{codeFocus}}" bindblur="codeBlur" disabled="{{loading}}" maxlength="10" placeholder="输入4位房间号" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号" />
 <button wx:if="{{code}}" class="clearCodeBtn" hover-class="sdvPressed" bindtap="clearCode" disabled="{{loading}}" aria-label="清空房间码"><map-icon kind="close" size="19" /></button>
 </view>
 <button class="entryTool pasteIconBtn" hover-class="sdvPressed" bindtap="readClipboardCode" disabled="{{loading}}" aria-label="从剪贴板粘贴房间码">

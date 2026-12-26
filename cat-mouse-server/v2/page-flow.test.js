@@ -152,6 +152,53 @@ test('closing map code restores a manually chosen viewport on native, art and mo
  }
 });
 const home='pages/index/index';
+test('four-digit entries preserve leading zeroes, binding, manual edits and explicit single-flight admission',async()=>{
+ const roomRef=require('node:crypto').randomUUID(),qr=require('../../utils/qr-protocol');
+ const code='0042';
+ for(const source of ['scan','paste','share','manual']){
+  const {p,wx,jobs,urls,api,store}=load(home,{store:{sdvSafetyPrivacyV1:'1'}});
+  const bound=source==='scan'||source==='share';
+  p.onLoad(source==='share'?{roomCode:code,roomRef}:{});await p.onShow();
+  if(source==='paste'){
+   wx.getClipboardData=o=>o.success({data:'房间号：'+code});p.readClipboardCode();
+  }else if(source==='scan'){
+   wx.scanCode=o=>{o.success({result:JSON.stringify(qr.invite(code,roomRef))});o.complete();};p.scanInvite();
+  }else if(source==='manual'){
+   for(const value of ['0','00','004','0042'])p.codeInput({detail:{value}});
+  }
+  assert.equal(p.data.code,code);assert.equal(p.data.codeValid,true);assert.equal(p.data.joinLabel,'加入 · 0042');
+  assert.equal(p.inviteRoomId||'',bound?roomRef:'');
+  assert.equal(jobs.length,0);assert.equal(urls.length,0);
+  api.join=async(...args)=>{jobs.push(args);return {roomId:roomRef};};
+  const pending=p.joinOrScan();
+  assert.equal(p.codeInput({detail:{value:'8765'}}),code);
+  await Promise.all([pending,p.joinOrScan(),p.join()]);
+  assert.deepEqual(jobs,[bound?[code,'原昵称',roomRef]:[code,'原昵称']]);
+  assert.equal(store.v2RoomId,roomRef);
+  assert.deepEqual(urls,['/pages/room/room?roomId='+roomRef]);
+ }
+});
+test('old or incorrect short links never autojoin; admission retry and re-sharing retain the original UUID',async()=>{
+ const roomRef=require('node:crypto').randomUUID(),code='0000';
+ const {p,api,jobs,urls}=load(home,{store:{sdvSafetyPrivacyV1:'1'}});
+ p.onLoad({roomCode:code});await p.onShow();
+ assert.equal(p.data.code,'');assert.ok(p.data.error);assert.equal(jobs.length,0);
+ p.fillCode(code,roomRef);
+ const requests=[];
+ api.request=async(method,path,body)=>{requests.push(body);return {token:'a'.repeat(48)};};
+ api.join=async()=>{throw Object.assign(new Error('需审批'),{code:'APPROVAL_REQUIRED'});};
+ await p.join();
+ assert.equal(requests[0].roomRef,roomRef);
+ assert.match(urls[0],/friend\?token=/);
+ await p.onShareAppMessage().promise;
+ assert.equal(requests[1].roomRef,roomRef);
+ p.codeInput({detail:{value:'0001'}});
+ assert.equal(p.inviteRoomId,'');
+ await p.onShareAppMessage().promise;
+ assert.deepEqual(requests[2],{kind:'room',room:'0001'});
+ p.fillCode(code,roomRef);p.clearCode();
+ assert.equal(p.inviteRoomId,'');assert.equal(p.data.codeValid,false);
+});
 test('share, clipboard and scanner only prefill; explicit confirmation joins once, failure restores edit focus',async()=>{
  for(const source of ['scan','paste','share']){
   const {p,wx,jobs,urls,api}=load(home,{store:{sdvSafetyPrivacyV1:'1'}});

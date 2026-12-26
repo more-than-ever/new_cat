@@ -113,7 +113,7 @@ function registerWorkspace({app,store,service,route,identify,rateLimit}){
   require('./basemap').registerBasemap({app,prefix,identity,permitted,rateLimit,route,getTile:service.getMapTile});
   app.get(prefix,route(async req=>{
     const access=await identity(req);
-    const {rows}=await store.query(`SELECT id,code,state->>'activityName' AS name,state->'venue'->>'mapId' AS venue,
+    const {rows}=await store.query(`SELECT id,COALESCE(code,'休眠') AS code,state->>'activityName' AS name,state->'venue'->>'mapId' AS venue,
       COALESCE(state->'match'->>'phase','LOBBY') AS phase,
       state->'members' @> '[{"simulated":true}]'::jsonb AS rehearsal,
       jsonb_array_length(state->'members') - CASE WHEN state->>'hostMode'='referee' THEN 1 ELSE 0 END AS joined
