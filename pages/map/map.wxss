@@ -240,3 +240,39 @@ background-size:96px 96px;
  .playPage .playMetric .metricCaption{font-size:13px}
  .mapPage.playPage .meetingValue{font-size:13px}
 }
+
+/* Keep the common HUD outside the scrollable sheet, including at large font scales. */
+.mapPage .drawer,.mapPage.sdvNight .drawer{
+  display:flex;flex-direction:column;
+  border:2px solid var(--bridge-walnut);border-bottom:0;
+  clip-path:var(--bridge-cut);padding:4px 4px 0;
+  box-shadow:inset 0 0 0 4px var(--bridge-gilt)
+}
+.mapPage .drawer .sheetGrip,.mapPage .drawer .drawerHeader,.mapPage .drawer .drawerTabs{flex:none}
+.mapPage .drawer .drawerBody{flex:1;min-height:0;height:0;background:var(--paper)}
+.mapPage .drawer .drawerHeader{padding:0 8px 3px;min-height:46px}
+.mapPage .drawer .drawerHeaderTitle{font-weight:bold}
+.mapPage .drawer .drawerTabs>button{min-width:0;flex:1}
+.mapPage .drawer .hostControlTab{gap:10px}
+.mapPage .drawer .hostControlCard{padding:0;gap:8px}
+.mapPage .drawer .hostControlCard+.hostControlCard{padding-top:10px}
+.mapPage.sdvNight .drawer .hostControlCard .urgent.sdvBtnRed{background:#a13a28;color:#fff6da}
+.drawer .hostControlCard .hostControlLabel{font-size:calc(14px * var(--font-scale));color:var(--paper-muted)}
+.drawer .hostControlCard .hostControlHint{font-size:calc(13px * var(--font-scale));color:var(--paper-muted)}
+.mapPage .drawer .hostControlCard .urgent{min-height:51px;gap:9px;font-size:calc(18px * var(--font-scale));font-weight:bold;clip-path:var(--bridge-cut)}
+.mapPage .drawer .hostControlCard .rosterShortcut{
+  display:flex;align-items:center;flex-wrap:wrap;gap:5px;justify-content:space-between;
+  font-size:calc(14px * var(--font-scale));color:var(--paper-ink);padding:7px 10px!important
+}
+.rosterNext{color:var(--paper-leaf);font-weight:bold}
+.mapPage .drawer .hostControlCard .hostPresetBtn,.mapPage .drawer .hostControlCard .refereeLink{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
+  white-space:normal;color:var(--paper-ink);line-height:1.3;font-size:calc(15px * var(--font-scale))
+}
+.mapPage .drawer .hostControlCard .hostPresetBtn{border-bottom:2px solid var(--paper-line);background:var(--paper-sunk)}
+.mapPage .drawer .hostControlCard .refereeLink{background:transparent;box-shadow:none;color:var(--paper-muted)}
+@media(max-width:350px){
+  .mapPage .drawer .drawerContent{padding-left:10px;padding-right:10px}
+  .mapPage .drawer .drawerTabs pixel-glyph,.mapPage .drawer .hostControlCard .hostPresetBtn pixel-glyph{display:none}
+  .mapPage .drawer .drawerHeaderTitle{font-size:17px}
+}
