@@ -38,6 +38,7 @@
     "nav-bar": "/components/nav-bar/nav-bar",
     "pixel-action": "/components/pixel-action/pixel-action",
     "map-icon": "/components/map-icon/map-icon",
+    "trail-icon": "/components/trail-icon/trail-icon",
     "safety-copy": "/components/safety-copy/safety-copy",
     "sdv-modal": "/components/sdv-modal/sdv-modal"
   },

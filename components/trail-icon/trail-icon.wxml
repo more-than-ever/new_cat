@@ -1,0 +1,3 @@
+<view class="sprite sprite-{{kind}}" style="width:{{size}}px;height:{{size}}px" aria-hidden="true">
+  <image class="trailArt" mode="aspectFit" src="/assets/sdv-v1/trail-icons.png" />
+</view>

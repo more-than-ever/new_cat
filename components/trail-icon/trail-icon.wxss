@@ -1,0 +1,11 @@
+:host{display:inline-flex;align-items:center;justify-content:center;flex:none;pointer-events:none;vertical-align:middle;line-height:0}
+.sprite{display:block;position:relative;overflow:hidden;flex:none}
+.trailArt{position:absolute;display:block;width:400%;height:400%;left:0;top:0;max-width:none;image-rendering:pixelated}
+/* Each row and column spans exactly one icon. The same sheet is used in all four menus. */
+.sprite-cloak .trailArt,.sprite-cat .trailArt,.sprite-gather .trailArt,.sprite-road .trailArt{left:-100%}
+.sprite-eagle .trailArt,.sprite-mouse .trailArt,.sprite-time .trailArt,.sprite-stop .trailArt{left:-200%}
+.sprite-listen .trailArt,.sprite-whistle .trailArt,.sprite-sand .trailArt,.sprite-pause .trailArt{left:-300%}
+.sprite-gold .trailArt,.sprite-cat .trailArt,.sprite-mouse .trailArt,.sprite-whistle .trailArt{top:-100%}
+.sprite-flag .trailArt,.sprite-gather .trailArt,.sprite-time .trailArt,.sprite-sand .trailArt{top:-200%}
+.sprite-field .trailArt,.sprite-road .trailArt,.sprite-stop .trailArt,.sprite-pause .trailArt{top:-300%}
+.sprite-quiet .trailArt,.sprite-cloak .trailArt,.sprite-eagle .trailArt,.sprite-listen .trailArt{transform:translateY(-1.2%)}
