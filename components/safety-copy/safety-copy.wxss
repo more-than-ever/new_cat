@@ -1,10 +1,26 @@
-.notice{color:#392b1d;line-height:1.65}
-.heading,.copy{display:block}
-.heading{display:flex;align-items:flex-start;gap:7px;font-size:calc(17px * var(--font-scale,1));font-weight:bold;color:#315227}
-.heading map-icon{flex:none;margin-top:3px}
-.heading text{min-width:0}
-.heading:not(:first-child){margin-top:20px;border-top:1px dashed var(--paper-line,#dcbf88);padding-top:16px}
-.copy{margin-top:3px;font-size:calc(15px * var(--font-scale,1))}
-.contract{margin:12px 0 0;padding:4px 0;min-height:44px;background:transparent;color:#245b77;text-align:left;font:inherit;text-decoration:underline}
-.contract::after{border:0}
-.night{color:#f3e4cb}.night .heading{color:#d3ebb7}.night .contract{color:#a8d7eb}
+.notice{color:#392b1d;line-height:1.65;--rule:#dcbf88;--headline:#315227;--intro:#edf1cd;--read:#fdf4dc}
+.notice.night{color:#f3e4cb;--rule:#866649;--headline:#d3ebb7;--intro:#47512e;--read:#433527}
+.notice .heading,.notice .expandAll,.notice .contract{
+  display:flex;align-items:center;gap:8px;background:none;box-shadow:none;border:0;border-radius:0;
+  padding:0;margin:0;width:100%;font-family:inherit;text-align:left;line-height:1.5;
+  color:var(--headline);font-size:calc(17px * var(--font-scale,1));font-weight:bold;white-space:normal
+}
+.heading::after,.contract::after,.expandAll::after{border:0}
+.topic+.topic{margin-top:18px;border-top:1px dashed var(--rule);padding-top:15px}
+.copy{display:block;margin-top:4px;font-size:calc(15px * var(--font-scale,1));overflow-wrap:anywhere}
+.heading text{flex:1;min-width:0}
+.folding .topic+.topic{margin-top:0;padding-top:0;border-top:1px solid var(--rule)}
+.folding .heading{color:inherit;min-height:44px;padding:6px 10px}
+.folding .topicText,.folding:not(.extended) .topic:nth-child(n+5),.folding:not(.extended) .longCopy,.folding.extended .shortCopy{display:none}
+.folding .copy{line-height:1.52}
+.folding .expanded{background:var(--read)}
+.folding .expanded .heading{background:var(--intro)}
+.folding .expanded .topicText{display:block;padding:3px 10px 7px}
+.folding .expandAll{min-height:48px;justify-content:center;border-top:1px solid var(--rule);font-size:calc(15px * var(--font-scale,1))}
+.notice .contract{margin:12px 0 0;padding:5px 0;min-height:44px;color:#245b77;
+  font-size:calc(15px * var(--font-scale,1));font-weight:400;text-decoration:underline;overflow-wrap:anywhere}
+.folding .contract{margin:0;text-align:center;justify-content:center}
+.night .contract{color:#acdcfd}
+@media(max-width:350px){
+  .folding .heading{padding:7px 3px;gap:5px;font-size:calc(15px * var(--font-scale,1))}
+}

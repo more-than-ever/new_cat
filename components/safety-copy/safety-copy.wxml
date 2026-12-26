@@ -1,20 +1,19 @@
-<view class="notice {{night?'night':''}}">
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="warning" size="21" tone="leaf" /><text>在场地里怎样保证安全？</text></view>
-  <text class="copy">留在活动边界内，避开车道、水边、台阶和封闭区域。先停稳再看手机或扫码。遇险先到安全处，点地图右侧「暂停」，或通过「战况 → 设置 → 紧急暂停」通知全场。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="user" size="21" tone="leaf" /><text>昵称和头像如何使用？</text></view>
-  <text class="copy">可选择微信昵称和头像，也可以自填称呼。昵称会在活动中展示，避免填写联系方式。选取的头像只保存在本机。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="eye" size="21" tone="leaf" /><text>哪些人能看见我的位置？</text></view>
-  <text class="copy">选场地、准备和追逐时会用到定位。对手按本场视野规则看到你。参赛房主的手机按本队视野显示，获授权的电脑工作台可看全场位置和轨迹。获授权的运营人员可查看各场活动的位置，房主和场外裁判可在获得相应权限后查看本场全员的位置。开启出局观战的场次，被抓成员也可查看全场。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="route" size="21" tone="leaf" /><text>轨迹和权限如何管理？</text></view>
-  <text class="copy">场内轨迹保留 7 天。赛后，本机可缓存本人轨迹，最晚随本场轨迹到期失效。可在「我的战绩」清除。你可导出本人轨迹，房主或场外裁判可联网导出全员轨迹。后台定位需要单独授权，可在微信设置管理。粘贴房间码、同步微信步数、保存海报由你主动操作。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="share" size="21" tone="leaf" /><text>分享后能看到什么？</text></view>
-  <text class="copy">开局前，收到邀请的人可以直接入房。开局后新玩家须经房主批准。持有邀请卡片的人可看分享者一方至少延迟 30 秒的位置，不显示名字。卡片可被转发，请只发给信任的人。个人战报含昵称、阵营和成绩，不含轨迹。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="door" size="21" tone="leaf" /><text>房间和订单会怎样处理？</text></view>
-  <text class="copy">连续 2 小时无人使用，房间会自动清理。如仍有付费时长或待处理房间订单，会保留房号、房主标识、场地规则和额度，清空其他成员和临时位置。主动删房后，本房剩余时长失效，个人未用行迹点保留。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="image" size="21" tone="leaf" /><text>首次登录赠送的房间卡怎么用？</text></view>
-  <text class="copy">每个微信账号赠 3 张，同一账号跨设备共享。我们按账号记录赠送、剩余数量和使用记录。公测期间免费开房，房间卡留到正式计费后使用。仅房主主动确认才扣卡，不能转赠或提现。</text>
-  <view class="heading"><map-icon wx:if="{{journal}}" kind="bag" size="21" tone="leaf" /><text>行迹点如何充值和使用？</text></view>
-  <text class="copy">微信处理充值与个人行迹点余额，同一账号可跨房间使用。充值不会自动消费。房主确认开通、升档或续时后才扣点，兑换的权益只在该房间生效。</text>
-  <text class="copy">查余额及扣点时，我们向微信提供微信用户标识和请求 IP 地址，用于核验账户和交易，并向微信查询余额。我们记录微信用户标识、订单号、充值金额、点数、相关房间标识和交易状态，用于核对充值与扣点、开通权益和处理售后。删房后仍保留订单记录。</text>
+<view class="notice {{night?'night':''}} {{journal?'folding':''}} {{extended?'extended':''}}">
+  <view wx:for="{{journal?topics:inlineTopics}}" wx:key="id" class="topic {{journal && expanded[item.id]?'expanded':''}}">
+    <button wx:if="{{journal}}" class="heading" data-id="{{item.id}}" bindtap="toggleTopic" aria-expanded="{{!!expanded[item.id]}}">
+      <map-icon kind="{{item.icon}}" size="24" tone="ink" />
+      <text>{{item.title}}</text>
+      <map-icon kind="{{expanded[item.id]?'chevronUp':'chevronDown'}}" size="17" tone="ink" />
+    </button>
+    <view wx:else class="heading">{{item.title}}</view>
+    <view class="topicText">
+      <text wx:if="{{journal && item.brief}}" class="copy shortCopy">{{item.brief}}</text>
+      <text wx:for="{{item.paragraphs}}" wx:key="*this" wx:for-item="paragraph" class="copy {{item.brief?'longCopy':''}}">{{paragraph}}</text>
+    </view>
+  </view>
+  <button wx:if="{{journal}}" class="expandAll" bindtap="toggleAll" aria-expanded="{{extended}}">
+    <text>{{extended?'收起全部':'展开全部'}}</text>
+    <map-icon kind="{{extended?'chevronUp':'chevronDown'}}" size="18" tone="leaf" />
+  </button>
   <button class="contract" bindtap="openContract">查看{{contractName}} ›</button>
 </view>

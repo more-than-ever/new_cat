@@ -8,7 +8,16 @@
   <view class="journalFrame safetyPaper">
     <view class="journalPaper">
       <view class="journalPins"></view>
-      <text class="noticeTitle">户外安全与用户隐私须知</text>
+      <view class="noticeTitle"><trail-icon kind="whistle" size="54" /><text>先停稳，再看手机</text></view>
+      <view class="roadSigns">
+        <view class="way"><view class="sign"><trail-icon kind="field" size="69" /><text>留在边界内</text></view></view>
+        <view class="way"><view class="sign"><trail-icon kind="road" size="69" /><text>避开车道和水边</text></view></view>
+        <view class="way"><view class="sign"><trail-icon kind="stop" size="69" /><text>遇险先到安全处</text></view></view>
+      </view>
+      <view class="seekHelp">
+        <image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
+        <text>「战况 → 设置」里点 SOS 求助。</text>
+      </view>
       <safety-copy night="{{nightMode}}" journal="{{true}}" />
       <view class="journalPins journalPinsEnd"></view>
     </view>
