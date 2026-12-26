@@ -138,6 +138,69 @@ test('a new player joining by room code renews an expired candidate inside the a
   assert.equal(await f.at(roomId),f.now());assert.equal(await roomIdle.poll(),0);
 });
 
+test('idle paid room retains only its usable workspace and balance, not a roster, fixes, or a creation slot',async t=>{
+  const f=await fixture(t),{store,service,roomIdle}=f.ctx;
+  const host=randomUUID(),guest=randomUUID(),{roomId:id}=await service.create(host,game);
+  const billing=require('./room-billing');
+  service.billingMode='enforce';
+  service.maxRoomsPerUser=1;
+  await service.join(id,guest,'临时成员');
+  await service.mutate(id,host,room=>{
+    billing.apply(room,billing.quote(room,{capacity:15},f.now()),f.now());
+    room.state.friendRequests=[{actor:randomUUID()}];
+  });
+  for(const actor of [host,guest]){
+    await service.location(id,actor,{lat:32,lng:118,accuracy:4,coordinateSystem:'gcj02',sampledAt:f.now(),sampleSeq:1});
+    await service.ready(id,actor,true);
+  }
+  const started=await service.start(id,host);
+  await assert.rejects(service.create(host,game),/ROOM_LIMIT_REACHED/);
+  const base=await f.at(id);
+  f.set(base+IDLE_MS+2*WINDOW_MS);
+  service.billingMode='off'; // A rollback must not turn purchased time into a disposable free room.
+  assert.equal(await roomIdle.poll(),0);
+  const saved=await store.room(id);
+  assert.deepEqual(saved.state.members,[{id:host,nickname:'房主',ready:false}]);
+  assert.equal(saved.state.match,null);
+  assert.equal(saved.state.billing.totalHours,2);
+  assert.equal(saved.state.billing.usedMs,started.billing.roundSeconds*1000);
+  assert.equal(saved.state.billing.idleAt,base);
+  assert.equal(saved.state.friendRequests,undefined);
+  assert.equal(service.positions.has(id+':'+guest),false);
+  assert.equal(service.positions.has(id+':'+host),false);
+  assert.equal((await store.query('SELECT match_id FROM match_results WHERE room_id=$1',[id])).rows.length,1);
+  assert.equal(await roomIdle.poll(),0);
+  assert.equal((await store.room(id)).state.version,saved.state.version);
+  const second=await service.create(host,game);
+  await service.deleteRoom(second.roomId,host);
+  await roomIdle.seen(id,host);
+  await assert.rejects(service.create(host,game),/ROOM_LIMIT_REACHED/);
+  service.billingMode='enforce';
+  assert.equal((await service.read(id,host)).billing.remainingSeconds,7200-started.billing.roundSeconds);
+  await service.deleteRoom(id,host);
+  assert.equal(await store.room(id),null);
+});
+
+test('pending and reviewed orders protect an idle room until closure, without blocking free-room cleanup',async t=>{
+  const f=await fixture(t),{store,service,roomIdle}=f.ctx;
+  const host=randomUUID(),{roomId:id}=await service.create(host,game);
+  const {roomId:ordinary}=await service.create(host,game);
+  await store.query(`INSERT INTO room_orders(id,room_id,payer,command_id,openid,env,quote,status,created_at)
+    VALUES ($1,$2,$3,$4,'fixture',1,'{}','pending',$5)`,[randomUUID(),id,host,randomUUID(),f.now()]);
+  f.set(Math.max(await f.at(id),await f.at(ordinary))+IDLE_MS+2*WINDOW_MS);
+  assert.equal(await roomIdle.poll(),1);
+  assert.equal(await store.room(ordinary),null);
+  const saved=await store.room(id);
+  assert.ok(saved.state.billing.idleAt);
+  await store.query("UPDATE room_orders SET status='review' WHERE room_id=$1",[id]);
+  assert.equal(await roomIdle.poll(),0);
+  assert.equal((await store.room(id)).state.version,saved.state.version);
+  await store.query("UPDATE room_orders SET status='closed' WHERE room_id=$1",[id]);
+  assert.equal(await roomIdle.poll(),1);
+  assert.equal(await store.room(id),null);
+  assert.equal((await store.query('SELECT id FROM room_orders WHERE room_id=$1',[id])).rows.length,1);
+});
+
 test('PostgreSQL reconnect wins a locked candidate and two workers commit only one deletion',{skip:!native},async t=>{
   const f=await fixture(t),{store,service,roomIdle}=f.ctx,actor=randomUUID();
   const {roomId}=await service.create(actor,game);

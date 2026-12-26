@@ -7,6 +7,11 @@ const SWEEP_MS=30000;
 const BATCH_SIZE=80;
 const databaseTime='floor(extract(epoch FROM statement_timestamp())*1000)::bigint';
 const clockSql='COALESCE($1::bigint,'+databaseTime+')';
+const pendingSql="EXISTS (SELECT 1 FROM room_orders WHERE room_id=rooms.id AND status IN ('pending','review'))";
+const creditSql="COALESCE((state#>>'{billing,totalHours}')::bigint,0)*3600000 > COALESCE((state#>>'{billing,usedMs}')::bigint,0)";
+// Parked rooms with outstanding orders can become deletable without a visit.
+// Omit protected rooms from the batch so they cannot starve ordinary cleanup.
+const dueSql=`(state#>>'{billing,idleAt}' IS DISTINCT FROM last_human_at::text OR NOT (${creditSql} OR ${pendingSql}))`;
 
 // The stored value is the first confirmed observation in a ten-second window.
 // Expiry counts from the end of that window, so coalescing cannot shorten the two hours.
@@ -33,18 +38,24 @@ function startRoomIdle(store,service,clock){
   async function sweep(){
     // PostgreSQL supplies the common clock for all production instances.
     const cutoff=`(${clockSql} - ${IDLE_MS}) - mod(${clockSql} - ${IDLE_MS},${WINDOW_MS})`;
-    const candidates=await store.query(`SELECT id FROM rooms WHERE last_human_at < ${cutoff} ORDER BY last_human_at,id LIMIT ${BATCH_SIZE}`,[timestamp()]);
+    const candidates=await store.query(`SELECT id FROM rooms WHERE last_human_at < ${cutoff} AND ${dueSql} ORDER BY last_human_at,id LIMIT ${BATCH_SIZE}`,[timestamp()]);
     let removed=0;
     for(const {id} of candidates.rows){
       if(stopped)break;
-      const deleted=await store.tx(async db=>{
+      const expired=await store.tx(async db=>{
         const lock=store.embedded?'':' FOR UPDATE SKIP LOCKED';
-        const {rows}=await db.query(`SELECT * FROM rooms WHERE id=$2 AND last_human_at < ${cutoff}`+lock,[timestamp(),id]);
+        const {rows}=await db.query(`SELECT * FROM rooms WHERE id=$2 AND last_human_at < ${cutoff} AND ${dueSql}`+lock,[timestamp(),id]);
         if(!rows.length)return null;
-        await service.deleteLockedRoom(rows[0],db,'room_idle');
+        // Read after locking the room, in the same lock order as order creation.
+        const pending=await db.query("SELECT 1 FROM room_orders WHERE room_id=$1 AND status IN ('pending','review') LIMIT 1",[id]);
+        await service.deleteLockedRoom(rows[0],db,'room_idle',{pendingOrder:pending.rows.length>0});
         return rows[0];
       }).catch(error=>{console.error('room idle cleanup failed',id,error.code||error.name);return null;});
-      if(deleted){service.afterRoomDeleted(deleted);removed++;}
+      if(expired?._deleted){service.afterRoomDeleted(expired);removed++;}
+      else if(expired){
+        service.clearRoomCache(expired);
+        service.updates.emit('room',{roomId:expired.id,ownerId:expired.owner_id});
+      }
     }
     if(removed)console.info(JSON.stringify({event:'rooms.idleDeleted',count:removed}));
     return removed;

@@ -307,3 +307,8 @@
 .ruleUpdated{animation:ruleUpdated 300ms ease-out}
 @keyframes ruleUpdated{0%,45%{outline:3px solid #e9a22a;outline-offset:-4px;filter:brightness(1.18)}100%{outline:3px solid transparent;outline-offset:-4px;filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.ruleUpdated{animation-duration:1ms}}
+.roomAllowance {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  min-height:44px; padding:8px 10px; border-top:1px dashed var(--sheet-rule); color:var(--sheet-ink);
+  font-size:calc(14px * var(--font-scale,1)); line-height:1.5;
+}

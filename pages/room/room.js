@@ -364,7 +364,7 @@ Page({
     if(!own&&s.viewerId)return;
     this.lastSnapshot={viewerId:s.viewerId,roomId:s.roomId,version:s.version,serverTime:s.serverTime};
     const hostMode=s.hostMode==='referee'?'referee':'player',isReferee=!!s.isReferee;
-    this.applyRoom({code:s.code,selfId:own?.id,avatarPath:wx.getStorageSync('localPortrait')||'',mapRetry:false,lobbySimulatedPositions:s.owner?(s.lobbySimulatedPositions||[]):[],roster:s.roster,rules:s.rules,owner:s.owner,hostMode,isReferee,refereeId:s.refereeId||'',showLobbyRoles:s.showLobbyRoles===true,lobbyRoles:(s.owner||isReferee||s.showLobbyRoles===true)?(s.lobbyRoles||{}):{},ready:!!own?.ready,staleReady:own?.startReady===false,match:s.match,matchVersion:s.version,venue:s.venue,mouseTeamVision:!!s.settings?.mouseTeamVision,supplySupported:!!s.supplySetup,supplyEnabled:!!s.supplySetup?.enabled,trackRecordingSupported:!!s.settings,error:'',connection:this.socketOpen?'实时连接':'轮询同步'});
+    this.applyRoom({code:s.code,billing:s.owner?s.billing||null:null,selfId:own?.id,avatarPath:wx.getStorageSync('localPortrait')||'',mapRetry:false,lobbySimulatedPositions:s.owner?(s.lobbySimulatedPositions||[]):[],roster:s.roster,rules:s.rules,owner:s.owner,hostMode,isReferee,refereeId:s.refereeId||'',showLobbyRoles:s.showLobbyRoles===true,lobbyRoles:(s.owner||isReferee||s.showLobbyRoles===true)?(s.lobbyRoles||{}):{},ready:!!own?.ready,staleReady:own?.startReady===false,match:s.match,matchVersion:s.version,venue:s.venue,mouseTeamVision:!!s.settings?.mouseTeamVision,supplySupported:!!s.supplySetup,supplyEnabled:!!s.supplySetup?.enabled,trackRecordingSupported:!!s.settings,error:'',connection:this.socketOpen?'实时连接':'轮询同步'});
     if(s.match&&!['FINISHED','CANCELLED'].includes(s.match.phase)){this.stop();this.enterMap();return;}
     if(isReferee||this.data.foregroundDenied||!own){if(this.locTimer)clearInterval(this.locTimer);this.locTimer=null;return;}
     if(!this.locTimer&&(this.pollTimer||this.socket)){
@@ -464,6 +464,11 @@ Page({
       else await this.refresh(true);
     }catch(e){
       if(!this.active||run!==this.lifecycle)return;
+      if(/^BILLING_/.test(e.code)){
+        this.setData({actionHint:'未开局 · 请查看房间额度，或调整人数与时长'});
+        this.refresh();
+        return;
+      }
       this.setData({actionHint:e.code==='NOT_READY'?'请成员回到房间刷新定位后重试':'无法开始：'+e.message});
       api.reportFailure?.('开始活动',e);
     }finally{if(this.active&&run===this.lifecycle)this.setData({loading:false});}

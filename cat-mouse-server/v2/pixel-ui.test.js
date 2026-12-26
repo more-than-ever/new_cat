@@ -252,7 +252,10 @@ test('offline and paused headers cannot imply active pursuit, and large-code act
  for(const [data,expected] of [[{offline:true,uiState:'offline',phaseText:'追逐中'},'重连中'],[{offline:false,uiState:'paused',phaseText:'已暂停'},'已暂停'],[{offline:false,uiState:'captured',phaseText:'追逐中'},'追逐中'],[{offline:false,uiState:'hiding',phaseText:'躲藏阶段'},'躲藏阶段']])assert.equal(expr(label,data),expected);
  assert.equal(attr(control('qrcode','back'),'tone'),'plain');
  assert.match(read('pages/qrcode/qrcode.wxml'),/class="demoArt"[^>]*src="\/assets\/sdv-v1\/demo-cat-mouse.png"[^>]*mode="widthFix"/);
- for(const asset of ['drawer-title.svg','team-cat.png','team-mouse.png'])assert.ok(w.includes('/assets/sdv-v1/'+asset));
+ for(const asset of ['drawer-title.png','team-cat.png','team-mouse.png'])assert.ok(w.includes('/assets/sdv-v1/'+asset));
+ const logo=bytes('assets/sdv-v1/drawer-title.png');
+ assert.deepEqual([logo.readUInt32BE(16),logo.readUInt32BE(20)],[66,79]);
+ assert.equal(sha(logo),'216131948c4baa2117d38e38abc8b6ea6ca4907618a1fbcc367700b7b40d8013');
  assert.doesNotMatch(w,/ready-avatar-/);
 });
 

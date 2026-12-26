@@ -33,6 +33,7 @@
   "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json",
   "usingComponents": {
+    "welcome-letter": "/components/welcome-letter/welcome-letter",
     "location-signal": "/components/location-signal/location-signal",
     "nav-bar": "/components/nav-bar/nav-bar",
     "pixel-action": "/components/pixel-action/pixel-action",
@@ -59,6 +60,7 @@
         "pages/friend/friend",
         "pages/safety/safety",
         "pages/settings/settings",
+        "pages/billing/billing",
         "pages/tracks/tracks",
         "pages/share/share",
         "pages/history/history",

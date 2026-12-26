@@ -52,12 +52,15 @@ Page({
       if(risk)wx.removeStorageSync?.('nickname');
     }
     const requestId=this.resumeRequestId=(this.resumeRequestId||0)+1;
+    this.setData({pointsEnabled:false,roomCards:null});
     const roomId=wx.getStorageSync('v2RoomId');
-    if (!roomId) { this.setData({resumeKind:''}); return; }
+    if (!roomId) { this.setData({resumeKind:''});this.findPoints();return; }
     const current=()=>requestId===this.resumeRequestId&&wx.getStorageSync('v2RoomId')===roomId;
     this.setData({resumeKind:'checking',resumeSuffix:''});
     try {
-      await api.session(); const s=await api.room(roomId);
+      await api.session();
+      if(current())this.findPoints();
+      const s=await api.room(roomId);
       if(!current())return;
       this.setData({resumeSuffix:validCode(s.code)?' · '+s.code.slice(-4):'',resumeKind:!s.match?'room':['FINISHED','CANCELLED'].includes(s.match.phase)?'result':'match'});
     } catch(e) {
@@ -69,6 +72,18 @@ Page({
         this.setData({resumeKind:'unavailable'});
       }
     }
+  },
+  async findPoints() {
+    // Never prompt for privacy or initiate a login just to show a wallet shortcut.
+    if (!this.active || this.devPreview || !this.data.consentAccepted) return;
+    try {
+      const run=this.resumeRequestId, viewer=wx.getStorageSync('v2UserId');
+      if (!viewer || !wx.getStorageSync('v2Token')) return;
+      const result=await api.request('GET','/api/v2/billing/orders?summary=1');
+      if (result?.welcomeCards===3) require('../../utils/welcome').notify(viewer,result.welcomeCards);
+      if (this.active && this.resumeRequestId===run && wx.getStorageSync('v2UserId')===viewer)
+        this.setData({pointsEnabled:result?.pointsEnabled===true,roomCards:Number.isInteger(result?.roomCards)?result.roomCards:null});
+    } catch {} // Older installations and offline starts should keep working.
   },
   onUnload(){this.active=false;this.unloaded=true;this.settingsRequest?.finish(null);this._locPermResolve?.(null);this.resumeRequestId=(this.resumeRequestId||0)+1;},
   dismissResume(){tapHaptic();if(typeof wx!=='undefined'&&'removeStorageSync' in wx){try{wx.removeStorageSync('v2RoomId');}catch{}}this.setData({resumeKind:''});},
@@ -309,6 +324,7 @@ Page({
   async prepare() {
     if(this.devPreview)return this.data.nickname.trim() || '演示成员';
     await api.session();
+    this.findPoints();
     if(!this.checkNickname())throw Error('请修改昵称或选择使用代号');
     return this.saveEntryName();
   },
@@ -328,7 +344,7 @@ Page({
       if(permission===null||this.unloaded||!this.active||this.checkInEpoch!==epoch)return;
       if(!this.checkNickname())return;
       this.saveEntryName();
-      if(typeof api.session==='function'){try{const p=api.session();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch{}}
+      if(typeof api.session==='function'){try{const p=api.session();if(p&&typeof p.then==='function')p.then(()=>this.findPoints()).catch(()=>{});}catch{}}
       this.enter('/pages/room/room?mode=create'+permission,'未打开创建页，请重试');
     } catch(e) {
       if(this.active&&this.checkInEpoch===epoch)this.setData({error:'无法打开权限设置，请检查微信定位权限后重试'});

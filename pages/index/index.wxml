@@ -79,7 +79,10 @@
 </button>
 </view>
 </view>
-<button wx:if="{{!devPreview}}" class="devLink" hover-class="sdvPressed" bindtap="officialCheckIn" disabled="{{loading}}" loading="{{loading && busyAction==='referee'}}">场外裁判报到</button>
+<view wx:if="{{!devPreview}}" class="serviceLinks">
+  <navigator wx:if="{{pointsEnabled && consentAccepted && !needWxPrivacy}}" class="devLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing"><map-icon kind="bag" size="17" tone="amber"/>{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}}</navigator>
+  <button class="devLink" hover-class="sdvPressed" bindtap="officialCheckIn" disabled="{{loading}}" loading="{{loading && busyAction==='referee'}}">场外裁判报到</button>
+</view>
 <button wx:if="{{devAvailable}}" class="devLink" bindtap="openDev">界面调试台</button>
 </view>
 <navigator id="homeSafety" class="homeSafetyLink" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>
@@ -123,4 +126,5 @@ bindconfirm="confirmLocPermModal"
 bindcancel="skipLocPermModal"
 bindclose="closeLocPermModal"
 />
+<welcome-letter enabled="{{consentAccepted && !needWxPrivacy && !consentOpen && !locPermModalOpen && !guideOpen && !editingName && !loading && !devPreview && resumeKind!=='checking' && resumeKind!=='match'}}"/>
 </view>

@@ -287,7 +287,7 @@
 <view wx:if="{{drawer}}" class="drawer {{drawerClosing?'sheetLeaving':''}}" bindanimationend="drawerAnimationEnd">
 <view class="sheetGrip" bindtouchstart="sheetTouchStart" bindtouchend="sheetTouchEnd"><view class="drawerHandle"></view></view>
 <view class="drawerHeader">
-<image class="drawerLogo" src="/assets/sdv-v1/drawer-title.svg" mode="aspectFit" />
+<image class="drawerLogo" src="/assets/sdv-v1/drawer-title.png" mode="aspectFit" />
 <text class="drawerHeaderTitle">{{terminal?'本场复盘':'活动战况'}}</text>
 <button wx:if="{{hostPanel}}" class="sheetCloseButton hostMenuButton" hover-class="sdvPressed" bindtap="openEmergencyControl" aria-label="房主控场台"><pixel-glyph kind="crown" size="16" tone="amber"/></button>
 <button class="sheetCloseButton drawerNightBtn" hover-class="sdvPressed" bindtap="toggleNightMode" aria-label="{{themeMode==='night'?'切换白天模式':themeMode==='dusk'?'切换夜晚模式':'切换傍晚模式'}}"><pixel-glyph kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="15" tone="{{themeMode==='night'?'sky':themeMode==='dusk'?'amber':'muted'}}" /></button>
@@ -346,6 +346,7 @@
 <button class="sdvBtn sdvBtnPaper sdvBtnSm hostPresetBtn" hover-class="sdvPressed" data-preset="last_2min" bindtap="promptBroadcast" disabled="{{loading || offline}}">最后 2 分钟</button>
 </view>
 </block>
+<navigator wx:if="{{owner && billing && !offline && !terminal && !devPreview}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?liveRoom={{roomId}}" bindtap="enterAllowance" bindfail="cancelAllowance">{{billing.mode==='observe'?'公测免费 · 房间卡':'房间额度与续时'}} ›</navigator>
 </view>
 <view wx:if="{{canEmergencyControl}}" class="sdvPaperCard hostControlCard">
 <text class="hostControlHint">参战房主手机仅显示本队视野</text>

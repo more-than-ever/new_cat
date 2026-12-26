@@ -28,9 +28,16 @@ async function createServer(options = {}) {
   const operatorIds=(env.ORGANIZER_OPERATOR_IDS || '').split(',').map(id=>id.trim().toLowerCase()).filter(Boolean);
   if(operatorIds.some(id=>!isUuid(id)))throw Error('INVALID_OPERATOR_IDS');
   const passwordOperator=operatorPassword.readConfig(env,operatorIds);
+  const billingRoutes = require('./billing-routes');
+  const billingConfig = billingRoutes.configure(env, localTest ? options.billingProvider : null);
   const store = new Store({ url: env.DATABASE_URL, dataDir: env.DATA_DIR || './data' }); await store.init();
+  const cards = require('./room-cards');
+  await cards.init(store);
   await operatorPassword.dropRetired(store,passwordOperator);
-  const service = new Service(store, { release, localTest, now: options.now, operatorIds,passwordOperatorId:passwordOperator?.actorId, maxRoomsPerUser: env.MAX_ROOMS_PER_USER }); await service.recover();await tracks.purge(store,service.now());await store.purgeExpired(service.now());
+  const service = new Service(store, { release, localTest, now: options.now, operatorIds,passwordOperatorId:passwordOperator?.actorId, maxRoomsPerUser: env.MAX_ROOMS_PER_USER });
+  service.billingMode = billingConfig.mode;
+  service.paymentReady = billingConfig.ready;
+  await service.recover();await tracks.purge(store,service.now());await store.purgeExpired(service.now());
   const metrics=createMetrics({emit:env.NODE_ENV==='test'?()=>{}:console.log});
   const app = express(); app.disable('x-powered-by'); app.set('trust proxy', 'loopback, linklocal, uniquelocal');
   app.use((req,res,next)=>{req.requestId=crypto.randomUUID();res.set('X-Request-Id',req.requestId);if(req.path.startsWith('/api/')){res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');}const started=Date.now();res.on('finish',()=>{if(env.NODE_ENV==='test' || res.statusCode<400 && (req.method==='GET' || req.path.endsWith('/location')))return;console.log(JSON.stringify({requestId:req.requestId,method:req.method,path:req.route?.path||"unmatched",status:res.statusCode,elapsedMs:Date.now()-started}));});next();});
@@ -42,7 +49,7 @@ async function createServer(options = {}) {
   const rateLimit=(key,limit,windowMs)=>{const now=service.now(),b=buckets.get(key);if(!b||now>=b.resetAt){if(!b&&buckets.size>=MAX_BUCKETS){for(const [k,v] of buckets)if(now>=v.resetAt)buckets.delete(k);while(buckets.size>=MAX_BUCKETS)buckets.delete(buckets.keys().next().value);}buckets.set(key,{count:1,resetAt:now+windowMs});return;}if(++b.count>limit){const e=new Error('RATE_LIMITED');e.code='RATE_LIMITED';throw e;}};
   app.get('/health', (_, res) => res.json({ ok: true }));
   app.get('/ready', async (_, res) => { try { await store.query('SELECT 1'); res.json({ ready: true }); } catch { res.status(503).json({ ready: false }); } });
-  app.get('/api/version', (_, res) => res.json({ ...release,rulesVersion:TEAM_VISION_RULE_VERSION,supportedRuleVersions:['pilot-0.2','pilot-0.3',RANGE_RULE_VERSION,TEAM_VISION_RULE_VERSION],capabilities:{friendShare:"approval-delay-v1",roomDelta:1,captureFeedback:true,maxLocationAccuracyM:MAX_ACCURACY_M,locationLossPolicy:'keep-playing-v1',personalCatAlertM:require('./visibility').ALERT_M,posterMap:'poster-map-v1',organizerRoomDeletion:true,roomIdleTimeoutSeconds:IDLE_MS/1000,organizerSimulatedPlayers:'room-bots-v1',organizerMap:'room-map-v1',organizerConsole:'organizer-v1',supplyZones:require('./supply-zones').VERSION,automaticRoadSupply:true,supplyPlacement:require('./supply-zones').PLACEMENT,ownerSupplyRelocation:true,nativeMapVenues:true,mapCalibration:true,customTeams:true,lobbyTeamEdit:true,deleteRoom:true,customTarget:true,multiVenueMaps:true,polygonVenues:true,mapCatalog:true,roomInvites:true,createCommands:true,captureProtocol:'capture-v1',lateJoin:'reinforce-v2',dynamicCaptureTarget:'joined-mice-60-v1',roundReadiness:'fresh-v1',snapshotViewer:true,matchBoundLocation:true,rangeVision:TEAM_RANGE_VISION.version,trackExport:'tracks-v1',trackHighlights:'track-highlights-v1',refereeConsole:true,extendTime:true,participatingHostRulings:true,teamScopedOrganizerMap:false,pairedHostMapScope:'field',pairedHostTrackAccess:true} }));
+  app.get('/api/version', (_, res) => res.json({ ...release,rulesVersion:TEAM_VISION_RULE_VERSION,supportedRuleVersions:['pilot-0.2','pilot-0.3',RANGE_RULE_VERSION,TEAM_VISION_RULE_VERSION],capabilities:{roomBilling:service.billingMode,friendShare:"approval-delay-v1",roomDelta:1,captureFeedback:true,maxLocationAccuracyM:MAX_ACCURACY_M,locationLossPolicy:'keep-playing-v1',personalCatAlertM:require('./visibility').ALERT_M,posterMap:'poster-map-v1',organizerRoomDeletion:true,roomIdleTimeoutSeconds:IDLE_MS/1000,organizerSimulatedPlayers:'room-bots-v1',organizerMap:'room-map-v1',organizerConsole:'organizer-v1',supplyZones:require('./supply-zones').VERSION,automaticRoadSupply:true,supplyPlacement:require('./supply-zones').PLACEMENT,ownerSupplyRelocation:true,nativeMapVenues:true,mapCalibration:true,customTeams:true,lobbyTeamEdit:true,deleteRoom:true,customTarget:true,multiVenueMaps:true,polygonVenues:true,mapCatalog:true,roomInvites:true,createCommands:true,captureProtocol:'capture-v1',lateJoin:'reinforce-v2',dynamicCaptureTarget:'joined-mice-60-v1',roundReadiness:'fresh-v1',snapshotViewer:true,matchBoundLocation:true,rangeVision:TEAM_RANGE_VISION.version,trackExport:'tracks-v1',trackHighlights:'track-highlights-v1',refereeConsole:true,extendTime:true,participatingHostRulings:true,teamScopedOrganizerMap:false,pairedHostMapScope:'field',pairedHostTrackAccess:true} }));
   app.get('/api/v2/maps',(_,res)=>res.json(maps.list()));
   const route = fn => async (req, res) => {
     try { res.json(await fn(req, res)); }
@@ -71,15 +78,21 @@ async function createServer(options = {}) {
     if(req.params.id&&req.route.path.startsWith('/api/v2/rooms/:id'))await roomIdle.seen(req.params.id,id);
     return id;
   };
+  const closeBilling = billingRoutes.register({app,store,service,auth,route,rateLimit,broadcastRoom,config:billingConfig});
   const rehearsal=!!(localTest && options.rehearsal);
   const directEntry=rehearsal?options.rehearsal(app,route)?.directEntry:null;
   app.get('/api/v2/organizer/entry', (_req,res) => res.json({rehearsal,...(directEntry?{directEntry:true}:{}),...(passwordOperator?{passwordEntry:true}:{})}));
   const workspaceStreams=require('./organizer/routes').register({app,store,service,auth,route,rateLimit,directEntry,passwordOperator,production:env.NODE_ENV==='production',simulation:localTest?options.simulation:null});
-  app.post('/api/v2/session/test', route(async req => { if (!localTest) throw new Error('FORBIDDEN'); return store.createSession(); }));
+  const login = id => service.billingMode==='off' ? store.createSession(id) : store.tx(async db=>{
+    const session=await store.createSession(id,db);
+    const gift=await cards.welcome(db,session.id,service.now());
+    return {...session,roomCards:gift.remaining,welcomeCards:gift.awarded};
+  });
+  app.post('/api/v2/session/test', route(async req => { if (!localTest) throw new Error('FORBIDDEN'); return login(); }));
   app.post('/api/v2/session/wechat', route(async req => {
     rateLimit('wx:' + (req.ip || 'unknown'), 120, 60000);
     const data=await steps.exchange(env,req.body?.code);
-    return store.createSession(steps.wechatIdentity(env,data.openid));
+    return login(steps.wechatIdentity(env,data.openid));
   }));
   app.post('/api/v2/rooms/:id/steps',route(async req=>{
     const actor=await auth(req),input=req.body||{};
@@ -336,7 +349,7 @@ async function createServer(options = {}) {
   }, 1000); clock.unref();
   const simulations=startMotion(service,store);
   const metricsTimer=setInterval(metrics.flush,60000);metricsTimer.unref();
-  return { app, server, store, service, simulations,roomIdle, close: async () => { clearInterval(metricsTimer);clearInterval(timer); clearInterval(clock); workspaceStreams.close(); for (const ws of wss.clients) ws.terminate(); await roomIdle.close(); await simulations.close(); await new Promise(resolve => server.close(resolve)); await store.close(); } };
+  return { app, server, store, service, simulations,roomIdle, close: async () => { clearInterval(metricsTimer);clearInterval(timer); clearInterval(clock); workspaceStreams.close(); await closeBilling(); for (const ws of wss.clients) ws.terminate(); await roomIdle.close(); await simulations.close(); await new Promise(resolve => server.close(resolve)); await store.close(); } };
 }
 if (require.main === module) createServer().then(({ server }) => server.listen(process.env.PORT || 4000, process.env.HOST || '127.0.0.1', () => console.log('cat-mouse v2 ready'))).catch(e => { console.error('startup failed', e.code || (/^[A-Z_]+$/.test(e.message)?e.message:'INTERNAL')); process.exitCode = 1; });
 module.exports = { createServer };

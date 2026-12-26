@@ -36,7 +36,7 @@ function review(page, api) {
         await api.request('POST','/api/v2/rooms/'+encodeURIComponent(roomId)+'/friend-requests',{id:r.id,approve:tapIndex===0});
         wx.showToast({title:tapIndex===0?'已同意，等好友进入':'已拒绝',icon:'none'});
       } catch(e) {
-        wx.showToast({title:e.code==='REQUEST_EXPIRED'?'申请已失效':'处理失败，请刷新',icon:'none'});
+        wx.showToast({title:e.code==='REQUEST_EXPIRED'?'申请已失效':/^BILLING_/.test(e.code)?'请到控场查看房间额度':'处理失败，请刷新',icon:'none'});
       } finally {
         page.reviewing=false;
         page.poll(true);

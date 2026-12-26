@@ -1,0 +1,37 @@
+<view wx:if="{{shown}}" class="wlVeil {{packing?'wlPacking':''}}" catchtap="collect" catchtouchmove="noop" role="dialog" aria-label="首次登录礼，3 张房间卡已到账。轻触收好。">
+  <view class="wlPanel">
+    <view class="wlHeading">
+      <view class="wlKicker"><view class="wlDash"/>初次见面礼<view class="wlDash"/></view>
+      <view class="wlTitle">送你 <text class="wlNumber">3</text> 张房间卡</view>
+    </view>
+    <view class="wlStage" aria-hidden="true">
+      <view class="wlGlow"/>
+      <view class="wlParcel">
+        <view class="wlFlight">
+          <image class="wlLid wlLidUp" src="/assets/letter/lining.svg" mode="aspectFit"/>
+          <view class="wlInside"/>
+          <view class="wlDeal wlLeft"><view class="wlCard">
+            <image class="wlPaper" src="/assets/letter/pass.svg" mode="aspectFit"/>
+            <text class="wlLabel">房间卡</text><image class="wlFace" src="/assets/sdv-v1/team-cat.png" mode="aspectFit"/>
+          </view></view>
+          <view class="wlDeal wlRight"><view class="wlCard">
+            <image class="wlPaper" src="/assets/letter/pass.svg" mode="aspectFit"/>
+            <text class="wlLabel">房间卡</text><image class="wlFace" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit"/>
+          </view></view>
+          <view class="wlDeal wlMiddle"><view class="wlCard">
+            <image class="wlPaper" src="/assets/letter/golden-pass.svg" mode="aspectFit"/>
+            <text class="wlLabel">房间卡</text><image class="wlDuo" src="/assets/sdv-v1/demo-cat-mouse.png" mode="aspectFit"/>
+          </view></view>
+          <image class="wlPocket" src="/assets/letter/pocket.svg" mode="aspectFit"/>
+          <image class="wlLid wlLidDown" src="/assets/letter/flap.svg" mode="aspectFit"/>
+          <image class="wlSeal" src="/assets/letter/seal.svg" mode="aspectFit"/>
+        </view>
+      </view>
+      <view class="wlStar wlOne"></view><view class="wlStar wlTwo"></view><view class="wlStar wlThree"></view><view class="wlStar wlFour"></view>
+    </view>
+    <view class="wlFoot">
+      <text class="wlHint">已放入卡包 · 每个账号仅赠一次</text>
+      <button class="wlCollect" hover-class="wlPressed" aria-label="收好房间卡" catchtap="collect"><map-icon kind="bag" size="22" tone="amber"/>收好啦</button>
+    </view>
+  </view>
+</view>

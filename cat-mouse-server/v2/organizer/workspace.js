@@ -11,6 +11,15 @@ const prefix='/api/v2/organizer/workspace';
 const venues=new Map(images.map(image=>[image.id,image.label]));
 const venueName=id=>venues.get(id)||'自定场地';
 
+// Some moderator operations run in the room owner's name. Never forward that
+// private billing snapshot to the shared control desk.
+async function deskResult(result) {
+  const view = await result;
+  if (!view?.billing) return view;
+  const { billing, ...publicView } = view;
+  return publicView;
+}
+
 function position(value){
   return value?{lat:value.lat,lng:value.lng,accuracy:value.accuracy,sampledAt:Number(value.sampledAt??value.sampled_at)}:null;
 }
@@ -191,36 +200,36 @@ function registerWorkspace({app,store,service,route,identify,rateLimit}){
     const access=await identity(req),room=await permitted(access,req.params.id);
     rateLimit('map-write:'+access.actor,60,60000);
     const actor=access.platform?room.owner_id:access.actor;
-    return service.extendTime(room.id,actor,req.body,{allowTen:true});
+    return deskResult(service.extendTime(room.id,actor,req.body,{allowTen:true}));
   }));
   app.post(prefix+'/rooms/:id/finish',route(async req=>{
     const access=await identity(req),room=await permitted(access,req.params.id);
     rateLimit('map-write:'+access.actor,30,60000);
     const actor=access.platform?room.owner_id:access.actor;
-    return service.finishNow(room.id,actor,req.body);
+    return deskResult(service.finishNow(room.id,actor,req.body));
   }));
   app.post(prefix+'/rooms/:id/lobby-swap',route(async req=>{
     const access=await identity(req),room=await permitted(access,req.params.id);
     rateLimit('map-write:'+access.actor,80,60000);
     const actor=access.platform?room.owner_id:access.actor;
-    return service.lobbySwap(room.id,actor,req.body);
+    return deskResult(service.lobbySwap(room.id,actor,req.body));
   }));
   app.post(prefix+'/rooms/:id/judge',route(async req=>{
     const access=await identity(req),room=await permitted(access,req.params.id);
     rateLimit('map-write:'+access.actor,80,60000);
     const actor=access.platform?room.owner_id:access.actor;
-    return service.ruling(room.id,actor,req.body);
+    return deskResult(service.ruling(room.id,actor,req.body));
   }));
   app.post(prefix+'/rooms/:id/supply/relocate',route(async req=>{
     const access=await identity(req),room=await permitted(access,req.params.id);
     rateLimit('supply-relocate:'+access.actor,20,60000);
-    return service.relocateSupply(room.id,access.actor,req.body);
+    return deskResult(service.relocateSupply(room.id,access.actor,req.body));
   }));
   app.post(prefix+'/rooms/:id/preset-broadcast',route(async req=>{
     const access=await identity(req),room=await permitted(access,req.params.id);
     rateLimit('map-notice:'+access.actor,60,60000);
     const actor=access.platform?room.owner_id:access.actor;
-    return service.broadcast(room.id,actor,req.body);
+    return deskResult(service.broadcast(room.id,actor,req.body));
   }));
   for(const [action,kind] of [['broadcast','BROADCAST'],['resolve','SOS_RESOLVED']]){
     app.post(prefix+'/rooms/:id/'+action,route(async req=>{

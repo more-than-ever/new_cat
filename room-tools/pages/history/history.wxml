@@ -27,6 +27,8 @@
         </view>
       </view>
 
+      <navigator wx:if="{{pointsEnabled}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" url="/room-tools/pages/billing/billing">{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}} ›</navigator>
+      <navigator wx:elif="{{hasOrders}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?legacy=1">我的房间订单 ›</navigator>
       <button wx:if="{{canRecover}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="recoverLegacy" disabled="{{recovering}}" loading="{{recovering}}">核验并找回本机旧记录</button>
       <text wx:if="{{recoveryNote}}" class="sdvNotice" role="status">{{recoveryNote}}</text>
       <view wx:if="{{totalCount===0}}" class="sdvPaperCard historyEmpty">

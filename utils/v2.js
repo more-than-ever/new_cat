@@ -56,6 +56,7 @@ function session() {
     else { const login = await new Promise((resolve, reject) => wx.login({ timeout: 10000, success: resolve, fail: reject })); if(!login.code)throw Error('微信登录未返回授权码'); s = await request('POST', '/api/v2/session/wechat', { code: login.code }); }
     if(!s?.token || !s?.id)throw Error('服务端会话无效');
     wx.setStorageSync('v2Token', s.token); wx.setStorageSync('v2UserId', s.id);
+    if (s.welcomeCards===3) require('./welcome').notify(s.id,s.welcomeCards);
   })().finally(()=>{sessionPromise=null;});
   return sessionPromise;
 }
@@ -64,6 +65,17 @@ messages.POSTER_MAP_UNAVAILABLE='海报底图暂不可用，请稍后重试';mes
 messages.TRACK_NOT_AVAILABLE='这局未记录轨迹，请使用新版开始新一局';messages.TRACK_EXPIRED='轨迹已超过7天保存期限';messages.MATCH_NOT_FINISHED='本局尚未结算，不能读取轨迹';messages.INVALID_TRACK_SCOPE='轨迹范围无效';
 messages.INVALID_NAME='请输入有效的成员称呼（1–20字）';messages.INVALID_CONFIG='活动参数无效，请检查后重试';messages.NOT_PAUSED='当前未处于暂停状态';messages.LOGIN_FAILED='微信登录校验失败，请重试';messages.PAUSE_LIMIT_REACHED='每名成员每场最多触发1次紧急暂停';messages.JOIN_BUSY='当前补入人数较多，请稍后重试';messages.RATE_LIMITED='操作过于频繁，请稍后再试';messages.RESULT_NOT_FOUND='未找到本场结算记录';messages.ALREADY_REFEREE='当前已是裁判控场模式';messages.INVALID_RULING='判罚指令无效，请重试';messages.INVALID_BROADCAST='通知指令无效，请重试';messages.INVALID_COMMAND='操作指令无效，请重试';messages.EXTEND_LIMIT_REACHED='单场最多延长 30 分钟';messages.INVALID_EXTEND='加时参数无效';messages.LATE_JOIN_DISABLED='本局已关闭中途补入';messages.ROOM_LIMIT_REACHED='房间数量已达上限，请先关闭旧房间';
 Object.assign(messages,{
+  BILLING_CAPACITY_REQUIRED:'参赛人数已超出当前名额，请房主查看房间额度',
+  BILLING_TIME_REQUIRED:'本轮时长超出额度，请缩短时长或由房主续时',
+  BILLING_LIMIT_REACHED:'同房已达上限，请调整活动安排或联系技术支持',
+  BILLING_CHANGED:'房间额度或价格已变化，请刷新后重新确认',
+  ROOM_CARDS_CHANGED:'房间卡数量已变化，请刷新后重新确认',
+  BILLING_INSUFFICIENT:'行迹点余额不足，请充值后重新确认',
+  BILLING_UNAVAILABLE:'当前方案暂时无法购买，请稍后重试',
+  BILLING_PENDING:'有订单正在确认，请先查询订单状态',
+  BILLING_DISABLED:'当前未开放购买',
+  BILLING_INVALID:'所选方案无效，请刷新后重新选择',
+  BILLING_INVALID_PLAN:'方案或时长不可用，请刷新后重新选择',
   VISION_POLICY_FIXED:'视野规则已由活动版本统一锁定，不可切换旧版共享',
   OFFICIAL_SEAT:'你已登记为本场场外裁判，不可再以玩家身份占座',
   SUPPLY_DROP_CHANGED:'补给已换点或本轮已结束，请查看最新地图。',

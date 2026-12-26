@@ -12,6 +12,26 @@ class Store {
     // A stable statement timestamp gives every pre-existing room its full first grace period.
     await this.query('ALTER TABLE rooms ADD COLUMN IF NOT EXISTS last_human_at BIGINT NOT NULL DEFAULT (floor(extract(epoch FROM statement_timestamp())*1000)::bigint)');
     await this.query('CREATE INDEX IF NOT EXISTS rooms_by_human_activity ON rooms(last_human_at,id)');
+    // Orders survive room deletion. Only server-side reconciliation needs the
+    // payer's OpenID. Never serialize these rows into a room snapshot.
+    await this.query(`CREATE TABLE IF NOT EXISTS room_orders (
+      id TEXT PRIMARY KEY, room_id UUID, payer UUID NOT NULL,
+      command_id UUID NOT NULL, openid TEXT NOT NULL, env SMALLINT NOT NULL CHECK(env IN (0,1)),
+      quote JSONB NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','fulfilled','review','refunded','closed')),
+      platform_id TEXT, reason TEXT, created_at BIGINT NOT NULL, checked_at BIGINT NOT NULL DEFAULT 0,
+      acknowledged BOOLEAN NOT NULL DEFAULT FALSE, granted_at BIGINT,
+      UNIQUE(payer,command_id), UNIQUE(env,platform_id)
+    )`);
+    // Keep existing receipts under 'room'. A recharge is personal and can
+    // precede room creation, while every spend needs a specific room.
+    await this.query("ALTER TABLE room_orders ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'room' CHECK(kind IN ('room','topup','spend'))");
+    await this.query('ALTER TABLE room_orders ALTER COLUMN room_id DROP NOT NULL');
+    await this.query("CREATE UNIQUE INDEX IF NOT EXISTS room_pending_order ON room_orders(room_id) WHERE status='pending'");
+    await this.query("CREATE UNIQUE INDEX IF NOT EXISTS pending_spend_per_wallet ON room_orders(payer,env) WHERE kind='spend' AND status='pending'");
+    await this.query("CREATE UNIQUE INDEX IF NOT EXISTS pending_topup_per_wallet ON room_orders(payer,env) WHERE kind='topup' AND status='pending'");
+    await this.query("CREATE INDEX IF NOT EXISTS room_unresolved_orders ON room_orders(room_id) WHERE status IN ('pending','review')");
+    await this.query('CREATE INDEX IF NOT EXISTS room_order_history ON room_orders(payer,created_at DESC)');
+    await this.query("CREATE INDEX IF NOT EXISTS room_order_retry ON room_orders(checked_at) WHERE NOT acknowledged");
     await this.query('CREATE TABLE IF NOT EXISTS events (match_id UUID NOT NULL, seq INTEGER NOT NULL, kind TEXT NOT NULL, payload JSONB NOT NULL, created_at BIGINT NOT NULL, PRIMARY KEY(match_id, seq))');
     await this.query('CREATE TABLE IF NOT EXISTS commands (match_id UUID NOT NULL, actor_id UUID NOT NULL, command_id UUID NOT NULL, result JSONB NOT NULL, PRIMARY KEY(match_id, actor_id, command_id))');
     await this.query('ALTER TABLE commands ADD COLUMN IF NOT EXISTS created_at BIGINT NOT NULL DEFAULT (floor(extract(epoch FROM statement_timestamp())*1000)::bigint)');
@@ -53,9 +73,9 @@ class Store {
     if (!this.embedded) return run();
     const task = this.queue.then(run); this.queue = task.catch(() => {}); return task;
   }
-  async createSession(userId) {
+  async createSession(userId,db=this) {
     const id = userId || crypto.randomUUID(), token = crypto.randomBytes(32).toString('base64url');
-    await this.query('INSERT INTO sessions VALUES ($1,$2,$3)', [hash(token), id, Date.now() + 30 * 86400000]);
+    await db.query('INSERT INTO sessions VALUES ($1,$2,$3)', [hash(token), id, Date.now() + 30 * 86400000]);
     return { id, token };
   }
   async session(token) {

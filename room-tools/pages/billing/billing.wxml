@@ -1,0 +1,172 @@
+<view class="screen allowance {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}} {{fontScale>1.15?'bigType':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <nav-bar pinned="{{true}}" title="{{legacy?'我的房间订单':historyOnly?(beta?'我的房间卡':'我的权益'):'房间额度'}}" back="{{true}}" appearance="{{themeMode}}" />
+  <view class="allowanceBody">
+    <button wx:if="{{live}}" class="sdvBtn sdvBtnPaper sdvBtnSm returnMap" bindtap="back">返回地图 · 计时与定位规则不变</button>
+    <view wx:if="{{loading || problem}}" class="sdvPaperCard section">
+      <text role="status">{{loading?'正在核对额度和订单…':problem}}</text>
+      <button wx:if="{{problem}}" class="sdvBtn sdvBtnGreen sdvBtnSm" bindtap="refresh">重新加载</button>
+    </view>
+    <block wx:else>
+      <view wx:if="{{cards}}" class="sdvWoodCard section">
+        <view class="row">
+          <view class="heading"><map-icon kind="bag" size="18" tone="amber"/>我的房间卡</view>
+          <button class="quiet" bindtap="refresh" disabled="{{busy}}">刷新</button>
+        </view>
+        <view class="row"><text class="headline">剩余 {{cards.remaining}} 张</text><text class="accent">首次登录赠 3 张</text></view>
+        <view class="tickets" aria-hidden="true">
+          <view wx:for="{{cards.slots}}" wx:key="*this" class="ticket {{index>=cards.remaining?'spentCard':''}}">
+            <image class="ticketPaper" mode="aspectFit" src="/assets/letter/{{index===1?'golden-pass':'pass'}}.svg"/>
+            <text class="ticketName">房间卡</text>
+            <image class="mascot" mode="aspectFit" src="/assets/sdv-v1/{{item}}.png"/>
+          </view>
+        </view>
+        <text wx:if="{{beta}}" class="accent">公测免费开房，赠卡留到正式计费后用。</text>
+        <text class="detail">1 张开 15 人房，2 张开 30 人房，均含 2 小时。每个账号仅赠一次，未用的卡可跨房使用。</text>
+        <text wx:if="{{!beta && historyOnly && cards.remaining}}" class="detail">在你创建的房间里点「房间额度」，确认后才扣卡。</text>
+        <view wx:for="{{cards.uses}}" wx:key="remaining" class="row cut">
+          <text>已用于 {{item.capacity}} 人房</text><text class="detail">−{{item.cost}} 张 · 余 {{item.remaining}} 张</text>
+        </view>
+        <button wx:if="{{!live}}" class="quiet" bindtap="replayGift" disabled="{{busy}}">重播欢迎信 ›</button>
+      </view>
+      <view wx:if="{{bill && beta}}" class="sdvPaperCard section">
+        <view class="heading"><map-icon kind="clock" size="18" tone="amber"/>本轮安排</view>
+        <text>{{bill.players}} 人 · {{bill.round}}</text>
+        <text class="detail">公测期间不扣房间卡，也不扣行迹点。</text>
+        <button wx:if="{{!live}}" class="sdvBtn sdvBtnGreen" bindtap="back">返回准备</button>
+      </view>
+      <view wx:elif="{{bill}}" class="sdvWoodCard section">
+        <view class="row">
+          <view class="heading"><map-icon kind="clock" size="18" tone="amber"/><text>{{bill.paid?bill.capacity+' 人房间':bill.blockCode?'本房额度':'免费房间'}}</text></view>
+          <button class="quiet" bindtap="refresh" disabled="{{busy}}">刷新</button>
+        </view>
+        <text class="headline">{{bill.players}} 人 · 本轮 {{bill.round}}</text>
+        <block wx:if="{{bill.paid}}">
+          <text class="accent">本房剩余时间 {{bill.left}}</text>
+          <text class="detail">已用 {{bill.spent}} · 共 {{bill.totalHours}} 小时</text>
+        </block>
+        <text wx:else class="detail">2–8 人，每轮最多 15 分钟</text>
+        <text wx:if="{{bill.rehearsal}}" class="accent">单人演练不计时，真人加入后重新核算。</text>
+        <text wx:elif="{{bill.free}}" class="accent">本轮在免费范围内，无需购买。</text>
+        <text wx:if="{{bill.guidance}}" class="caution">{{bill.observe?'规则预览 · ':''}}{{bill.guidance}}</text>
+        <view class="cut">
+          <text class="detail">同房 12 小时上限 · 还剩 {{bill.roomLeft}}</text>
+          <text class="detail">含已用免费时间。躲藏、追逐和加时计时，准备、暂停和复盘不计。裁判与观众不占名额。</text>
+        </view>
+        <button wx:if="{{bill.free && !live}}" class="sdvBtn sdvBtnGreen" hover-class="sdvPressed" bindtap="back">按免费规则返回准备</button>
+      </view>
+
+      <view wx:if="{{notice || pending || orderError}}" class="sdvPaperCard section feedback" aria-live="polite">
+        <text wx:if="{{notice}}">{{notice}}</text>
+        <text wx:if="{{pending && pending.status==='review'}}">订单待复核，请联系技术支持，勿重复付款。</text>
+        <text wx:elif="{{pending && !notice}}">有订单正在确认，请勿重复付款。</text>
+        <text wx:if="{{orderError}}" class="caution">订单未同步，暂不能发起新支付。</text>
+        <button wx:if="{{pending || orderError}}" class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="refresh" disabled="{{busy}}">刷新订单</button>
+      </view>
+
+      <view id="wallet" wx:if="{{!legacy && !beta}}" class="{{historyOnly && !cards?'sdvWoodCard':'sdvPaperCard'}} section">
+        <view class="row">
+          <view class="heading"><map-icon kind="bag" size="18" tone="amber"/><text>我的行迹点</text></view>
+          <button class="quiet" bindtap="refresh" disabled="{{busy}}">刷新余额</button>
+        </view>
+        <view class="row">
+          <text class="headline">{{balance===null?'余额未同步':balance+' 点'}}</text>
+          <button wx:if="{{canPay && packages.length && !historyOnly}}" class="sdvBtn sdvBtnAmber sdvBtnSm sdvBtnInline" disabled="{{busy}}" bindtap="toggleTopups">{{topupsOpen?'收起':'充值'}}</button>
+        </view>
+        <text class="detail">余额归个人。同一账号可跨房使用，删房保留未用点数。</text>
+        <text wx:if="{{deviceHint}}" class="caution">{{deviceHint}}</text>
+        <text wx:if="{{sandbox}}" class="caution">沙箱测试 · 非正式交易</text>
+        <text wx:if="{{balance===null && balanceExpected}}" class="caution">未取得微信余额，请刷新后再操作。</text>
+        <view wx:if="{{canPay && packages.length && (historyOnly || topupsOpen)}}" class="cut stack">
+          <view class="row"><text class="heading">充值行迹点</text><text>1 元 = 1 点</text></view>
+          <text wx:if="{{shortfall}}" class="caution">本次还差 {{shortfall}} 点。充值后请重新确认使用。</text>
+          <view class="packages">
+            <button wx:for="{{packages}}" wx:key="points" class="sdvBtn sdvBtnSm {{shortfall && suggested===item.points?'sdvBtnGreen':'sdvBtnPaper'}} package" disabled="{{busy}}" data-points="{{item.points}}" bindtap="chooseTopup">
+              <text>{{item.points}} 点</text>
+              <text>{{item.price}}</text>
+            </button>
+          </view>
+          <text class="detail">到账后不会自动开通房间或扣点。</text>
+        </view>
+        <text wx:elif="{{canPay && !packages.length}}" class="caution">当前没有可充值的档位。</text>
+      </view>
+      <view wx:if="{{bill && !beta}}" class="sdvPaperCard section">
+        <view class="heading"><map-icon kind="team" size="18" tone="leaf"/><text>{{bill.paid?'容量与续时':'选择房间容量'}}</text></view>
+        <text class="detail">{{cards && cards.remaining?'可选房间卡或行迹点，分开使用。':'使用个人行迹点开通，1 元可充 1 点。'}}</text>
+        <text class="detail">{{bill.paid?'升档仅补差价，时长不变。':'首购含 2 小时。'}}不自动续费。额度仅限本房间，主动删房后剩余时长失效。</text>
+        <view class="tierList">
+          <view wx:for="{{bill.plans}}" wx:key="capacity" class="row tier">
+            <view>
+              <text>最多 {{item.capacity}} 人</text>
+              <text wx:if="{{item.recommended}}" class="detail accent">本轮建议</text>
+              <text wx:elif="{{item.enabled===false && !item.selected && item.capacity<bill.requiredCapacity}}" class="detail">名额不足</text>
+            </view>
+            <text wx:if="{{item.selected}}" class="accent">已开通</text>
+            <button wx:elif="{{canPay && bill.opened && item.enabled}}" class="sdvBtn sdvBtnGreen sdvBtnSm sdvBtnInline" disabled="{{busy}}" hover-class="sdvPressed" data-capacity="{{item.capacity}}" bindtap="choose">{{item.cost>balance?'需 '+item.cost+' 点 ›':(bill.paid?'补差 ':'开通 ')+item.cost+' 点'}}</button>
+            <text wx:else>{{bill.paid?'补差 ':''}}{{item.cost}} 点</text>
+            <button wx:if="{{canRedeem && item.enabled && item.cards<=cards.remaining}}" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline" disabled="{{busy}}" hover-class="sdvPressed" data-capacity="{{item.capacity}}" bindtap="chooseCard">用 {{item.cards}} 张卡</button>
+          </view>
+        </view>
+        <text wx:if="{{!bill.canBuy}}" class="caution">同房剩余时间不足，无法再开通或升档。</text>
+        <view wx:if="{{extend}}" class="cut stack">
+          <view class="row">
+            <text class="heading">自定义续时</text>
+            <text class="detail">最多再续 {{bill.maxAdd}} 小时</text>
+          </view>
+          <view class="row">
+            <button class="sdvBtn sdvBtnSm sdvBtnPaper sdvBtnInline step" aria-label="少续一小时" disabled="{{busy || extend.hours<=1}}" data-delta="-1" bindtap="adjust">−</button>
+            <text class="headline">{{extend.hours}} 小时</text>
+            <button class="sdvBtn sdvBtnSm sdvBtnPaper sdvBtnInline step" aria-label="多续一小时" disabled="{{busy || extend.hours>=bill.maxAdd}}" data-delta="1" bindtap="adjust">＋</button>
+          </view>
+          <view wx:if="{{bill.maxAdd>1}}" class="quick row">
+            <button wx:for="{{extend.steps}}" wx:key="*this" class="quiet {{extend.hours===item?'chosen':''}}" disabled="{{busy}}" data-hours="{{item}}" bindtap="adjust">+{{item}} 小时</button>
+            <button wx:if="{{bill.maxAdd>4}}" class="quiet {{extend.hours===bill.maxAdd?'chosen':''}}" disabled="{{busy}}" data-hours="{{bill.maxAdd}}" bindtap="adjust">续至上限</button>
+          </view>
+          <view class="row"><text>续后共 {{extend.total}} 小时</text><text class="accent">本次 {{extend.cost}} 点</text></view>
+          <text wx:if="{{bill.totalHours%2===1}}" class="detail">承接上次的单小时，本次首小时仅 4 点。</text>
+          <button wx:if="{{canPay && bill.opened}}" class="sdvBtn sdvBtnGreen" hover-class="sdvPressed" disabled="{{busy}}" data-capacity="{{bill.capacity}}" data-hours="{{extend.hours}}" bindtap="choose">{{extend.cost>balance?'点数不足 · 去充值':'续 '+extend.hours+' 小时 · '+extend.cost+' 点'}}</button>
+        </view>
+        <text wx:elif="{{bill.paid}}" class="caution">剩余额度已无法再续整小时。</text>
+        <text class="detail">续时 1 小时 6 点，累计每 2 小时 10 点。分次续时同享优惠，按下单前报价确认。</text>
+        <text wx:if="{{live}}" class="detail">续时只增加房间额度，不改变本轮倒计时。请回控场调整。</text>
+      </view>
+
+      <view wx:if="{{!beta || orders.length}}" class="sdvPaperCard section">
+        <view class="row">
+          <button wx:if="{{!legacy}}" class="quiet {{ledgerTab==='entries'?'chosen':''}}" data-tab="entries" bindtap="selectLedger">点数明细</button>
+          <button class="quiet {{ledgerTab==='orders'?'chosen':''}}" data-tab="orders" bindtap="selectLedger">全部订单</button>
+          <button class="quiet" bindtap="refresh" disabled="{{busy}}">刷新</button>
+        </view>
+        <text class="detail">个人跨房记录 · 最近 100 笔</text>
+        <block wx:if="{{ledgerTab==='entries'}}">
+          <text wx:if="{{!entries.length}}" class="detail">暂无已完成的充值或消费</text>
+          <view wx:for="{{entries}}" wx:key="orderId" class="cut">
+            <view class="row"><text>{{item.title}}</text><text class="{{item.kind==='topup'?'accent':'caution'}}">{{item.pointsText}}</text></view>
+            <text class="detail">{{item.when}} · {{item.kind==='topup'?item.price:item.description}}</text>
+          </view>
+        </block>
+        <block wx:else>
+        <text wx:if="{{!orders.length}}" class="detail">{{orderError?'尚未取得订单记录':'暂无订单'}}</text>
+        <view wx:for="{{orders}}" wx:key="orderId" class="cut">
+          <view class="row"><text>{{item.description}}</text><text class="accent">{{item.price}} · {{item.label}}</text></view>
+          <text class="detail">{{item.family}} · {{item.when}}</text>
+          <text class="detail orderId">单号 {{item.orderId}}</text>
+          <view class="row">
+            <button class="quiet" bindtap="copyOrder" data-id="{{item.orderId}}">复制单号</button>
+            <button wx:if="{{item.status==='pending' || item.status==='review'}}" class="quiet" disabled="{{busy}}" bindtap="checkOne" data-id="{{item.orderId}}">查询状态</button>
+          </view>
+        </view>
+        </block>
+      </view>
+    </block>
+    <view wx:if="{{!beta}}" class="sdvPaperCard section">
+      <button class="row quiet support" bindtap="toggleSupport"><text>超过 12 小时或 60 人？</text><text>联系技术 {{supportOpen?'−':'＋'}}</text></button>
+      <block wx:if="{{supportOpen}}">
+        <text class="detail">请告知活动日期、预计人数与总时长，确认扩容方案后再安排。订单问题请附单号。</text>
+        <button class="sdvBtn sdvBtnGreen sdvBtnSm" open-type="contact">微信客服</button>
+        <button class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="copyRequest">复制扩容咨询内容</button>
+      </block>
+    </view>
+  </view>
+  <welcome-letter id="giftLetter" enabled="{{!!cards && !live && !busy && !loading && !problem && !confirmOpen}}"/>
+  <sdv-modal visible="{{confirmOpen}}" title="{{cardConfirm?'确认使用房间卡':topupConfirm?'确认充值':'确认扣点'}}" content="{{confirmText}}" font-scale="{{fontScale}}" confirmText="{{topupConfirm?'确认支付':'确认使用'}}" cancelText="取消" bindconfirm="confirm" bindclose="dismiss" bindcancel="dismiss" />
+</view>

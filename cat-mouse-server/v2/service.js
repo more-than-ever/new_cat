@@ -9,6 +9,7 @@ const supply=require('./supply-zones');
 const {roadSites}=require('./supply-roads');
 const {createBasemap}=require('./organizer/basemap');
 const activity = require('./organizer/activity');
+const billing = require('./room-billing');
 const { preset, targetFor, distance, nextRoundRules, visionFor, MAX_ACCURACY_M, acceptsAccuracy } = require('./rules');
 const { hash, isUuid } = require('./store');
 const fail = code => { const e = new Error(code); e.code = code; throw e; };
@@ -23,6 +24,8 @@ const BROADCAST_PRESETS = Object.freeze({
 class Service {
   constructor(store, options = {}) { this.store = store; this.positions = new Map(); this.outside = new Map(); this.lastSeen = new Map(); this.localTest = !!options.localTest; this.now = options.now || Date.now;
     this.release=options.release;
+    this.billingMode='off';
+    this.paymentReady=false;
     this.operators = new Set(options.operatorIds || []);
     this.passwordOperatorId = options.passwordOperatorId;
     this.getMapTile = options.getMapTile || createBasemap();
@@ -138,7 +141,7 @@ class Service {
     const digest=hash(JSON.stringify({rules,venue,mapRevision:image.sha256,nickname:state.members[0].nickname,hostMode,...(state.activityName?{activityName:state.activityName}:{})}));
     return this.store.tx(async db=>{
       if(input.commandId){await this.store.commandLock(db,'create-room',actor,input.commandId);const prior=await this.receipt(db,'create-room',actor,input.commandId,digest);if(prior)return prior;}
-      const owned = await db.query('SELECT COUNT(*)::int AS n FROM rooms WHERE owner_id=$1', [actor]);
+      const owned = await db.query("SELECT COUNT(*)::int AS n FROM rooms WHERE owner_id=$1 AND state#>>'{billing,idleAt}' IS DISTINCT FROM last_human_at::text", [actor]);
       if ((owned.rows[0]?.n || 0) >= this.maxRoomsPerUser) fail('ROOM_LIMIT_REACHED');
       for(let attempt=0;attempt<3;attempt++) {
         const id = crypto.randomUUID(), code = crypto.randomBytes(5).toString('hex').toUpperCase();
@@ -304,6 +307,7 @@ class Service {
     const previousTarget = m.target;
     m.joinPolicy = 'reinforce-v2';
     m.participants.push({ id: member.id, role, status: 'joining', joinedAt: now, ...(member.simulated ? { simulated: true } : {}) });
+    if (!member.simulated) billing.check(room, now, this.billingMode);
     const activeCats = m.participants.filter(p => p.role === 'cat' && p.status !== 'left').length;
     const activeMice = m.participants.filter(p => p.role === 'mouse' && p.status !== 'left').length;
     s.rules = { ...s.rules, total: activeCats + activeMice, cats: activeCats, mice: activeMice, ...(s.rules.target !== undefined ? { target: activeMice > 0 ? Math.max(1, Math.min(activeMice, s.rules.target)) : 0 } : {}) };
@@ -583,6 +587,7 @@ class Service {
     });
     const base = { protocolVersion: 2, viewerId: actor, serverTime: now, roomId: room.id, code: room.code, owner: room.owner_id === actor, hostMode, refereeId, isReferee: isRef, godView: false, notices: (s.notices || []).filter(n => !n.audience || n.audience === 'all' || (n.audience === 'host' && this.canManage(room, actor))).slice(-16), version: s.version, venue: s.venue, mapRevision: s.mapRevision || venueImages.find(i => i.id === (s.venue.mapId || 'xuanwu-v4'))?.sha256, rules: s.rules, mapCalibration: s.mapCalibration || null, roster, match: m ? { id: m.id, phase: m.phase, endsAt: m.endsAt, remainingMs: m.phase === 'PAUSED' ? m.remainingMs : Math.max(0, m.endsAt - now), pauseReason: m.pauseReason || null, resumePhase: m.resumePhase || null, target: m.target, captured: m.captured, outcome: m.outcome || null, reason: m.reason || null, eventSeq: m.eventSeq, myRole: me?.role || (isRef ? 'referee' : undefined), myStatus: me?.status || (isRef ? 'left' : undefined), joinPolicy: m.joinPolicy || 'reinforce-v1', targetMouseCount: m.targetMouseCount || null, initialTeams: m.initialTeams || null, joinDeadline: null } : null, visiblePositions: [], intel: [], nearbyCat: false, events: [] };
     if (base.owner) base.friendRequests = require('./friend-shares').pending(room, now);
+    if (base.owner && this.billingMode !== 'off') base.billing = billing.describe(room, now, this.billingMode, this.paymentReady);
     base.organizerRole = activity.deskRole(room, actor);
     if(me?.role==='mouse')base.catAlertRadiusM=visibility.ALERT_M;
     if(base.owner&&(!m||terminal(m))){
@@ -864,6 +869,7 @@ class Service {
     }
     if (Number.isInteger(s.rules.target) && s.rules.target > s.rules.mice) s.rules.target = targetFor(s.rules.mice);
     const now = this.now();
+    billing.check(room, now, this.billingMode);
     const assignedParticipants = participantsPool.map(p => readySet.has(p.id)
       ? { id: p.id, role: s.lobbyRoles[p.id], status: 'active', ...(p.simulated?{simulated:true}:{}) }
       : { id: p.id, role: s.lobbyRoles[p.id], status: 'joining', joinedAt: now, fromLobby: true, ...(p.simulated?{simulated:true}:{}) });
@@ -947,7 +953,7 @@ class Service {
       s.version++;
       await this.event(db, m, 'BECOME_REFEREE', { playerId: actor, cats: s.rules.cats, mice: s.rules.mice, target: m.target, captured: m.captured });
       if (m.targetMouseCount > 0 && m.captured >= m.target) {
-        m.phase = 'FINISHED'; m.outcome = 'cat_win'; m.reason = 'capture_target'; m.endedAt = this.now(); m.tokens = {}; s.version++;
+        this.endRound(room, 'cat_win', 'capture_target'); s.version++;
         await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason });
       } else {
         await this.settleDepletedTeams(room, db);
@@ -975,6 +981,7 @@ class Service {
       if (prior) return this.view(room, actor);
       const target = m.participants.find(p => p.id === input.playerId && p.role !== 'referee');
       if (!target) fail('NOT_MEMBER');
+      const returning = target.status === 'left' || target.leftRoom;
       const nick = s.members.find(x => x.id === target.id)?.nickname || '玩家';
       if (!m.score) m.score=activity.score(m);
       let noticeText;
@@ -1009,6 +1016,7 @@ class Service {
         noticeText = `裁判判罚：${nick} 已复活并回到鼠队`;
       }
       if (target.status === 'active') {
+        if (returning && !target.simulated) billing.check(room, this.now(), this.billingMode);
         delete target.offlineSince;
         if (!this.fresh(target.id, room.id, s.venueRevision || 0)) {
           target.signalGraceUntil = this.now() + 30000;
@@ -1024,7 +1032,7 @@ class Service {
       const ruling = { playerId: target.id, action: input.action, role: target.role, status: target.status, captured: m.captured, target: m.target };
       await this.event(db, m, 'RULING', { ...ruling, actor, ...(note ? { note } : {}) }, ruling);
       if (m.targetMouseCount > 0 && m.captured >= m.target) {
-        m.phase = 'FINISHED'; m.outcome = 'cat_win'; m.reason = 'capture_target'; m.endedAt = this.now(); m.tokens = {}; s.version++;
+        this.endRound(room, 'cat_win', 'capture_target'); s.version++;
         await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason });
       } else {
         await this.settleDepletedTeams(room, db);
@@ -1091,14 +1099,16 @@ class Service {
       const prior = await this.receipt(db, scope, actor, input.commandId, digest);
       if (prior) return this.view(room, actor);
       const addMs = input.minutes * 60000;
-      const currentRem = m.phase === 'PAUSED' ? (m.remainingMs || 0) : Math.max(0, m.endsAt - this.now());
+      const now = this.now();
+      const currentRem = m.phase === 'PAUSED' ? (m.remainingMs || 0) : Math.max(0, m.endsAt - now);
       const floor = addMs < 0 ? Math.min(currentRem, 10000) : 10000;
       const nextRem = Math.max(floor, currentRem + addMs);
       const actualDelta = nextRem - currentRem;
       if (addMs > 0 && (m.extendedMs || 0) + actualDelta > 1800000) fail('EXTEND_LIMIT_REACHED');
+      if (actualDelta > 0) billing.check(room, now, this.billingMode, actualDelta);
       m.extendedMs = (m.extendedMs || 0) + actualDelta;
       if (m.phase === 'PAUSED') m.remainingMs = nextRem;
-      else m.endsAt = this.now() + nextRem;
+      else m.endsAt = now + nextRem;
       const text = addMs > 0 ? `裁判已将本局时间延长 ${input.minutes} 分钟` : `裁判已将本局时间缩短 ${Math.abs(input.minutes)} 分钟`;
       this.pushNotice(s, text, 'extend');
       s.version++;
@@ -1119,11 +1129,8 @@ class Service {
       const prior = await this.receipt(db, scope, actor, input.commandId, digest);
       if (prior) return this.view(room, actor);
       if (terminal(m)) fail('NO_ACTIVE_MATCH');
-      m.phase = 'FINISHED';
-      m.outcome = m.captured >= m.target ? 'cat_win' : 'mouse_win';
-      m.reason = m.captured >= m.target ? 'capture_target' : 'host_finish';
-      m.endedAt = this.now();
-      m.tokens = {};
+      const caught = m.captured >= m.target;
+      this.endRound(room, caught ? 'cat_win' : 'mouse_win', caught ? 'capture_target' : 'host_finish');
       s.version++;
       this.pushNotice(s, '主持人已提前结束本局并完成结算', 'ruling');
       await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason });
@@ -1133,13 +1140,20 @@ class Service {
     });
   }
   async event(db, m, kind, payload, playerPayload = payload) { if(kind==='PAUSE'||kind==='RESUME')m.trackSegment=(m.trackSegment||0)+1;m.eventSeq++; const e = { seq: m.eventSeq, kind, payload:playerPayload, at: this.now() }; if(playerPayload!==null)m.publicEvents.push(e); if(m.publicEvents.length>32)m.publicEvents=m.publicEvents.slice(-32); await db.query('INSERT INTO events VALUES ($1,$2,$3,$4,$5)', [m.id, e.seq, kind, JSON.stringify(payload), e.at]); }
+  endRound(room, outcome, reason) {
+    const endedAt = this.now();
+    // Settle while the live phase and any frozen pause remainder are intact.
+    billing.settle(room, endedAt);
+    const phase = outcome === 'cancelled' ? 'CANCELLED' : 'FINISHED';
+    Object.assign(room.state.match, { phase, outcome, reason, endedAt, tokens: {} });
+  }
   async settleDepletedTeams(room, db) {
     const m = room.state.match;
     if (!m || terminal(m)) return false;
     const miceLeft = m.participants.some(p => p.role === 'mouse' && ['active', 'joining'].includes(p.status));
     if (!miceLeft) {
       if (m.captured > 0) {
-        m.phase = 'FINISHED'; m.outcome = 'cat_win'; m.reason = 'all_mice_eliminated'; m.endedAt = this.now(); m.tokens = {}; room.state.version++;
+        this.endRound(room, 'cat_win', 'all_mice_eliminated'); room.state.version++;
         await this.event(db, m, 'RESULT', { outcome: 'cat_win', reason: 'all_mice_eliminated' });
       } else {
         await this.cancelInside(room, db, 'no_active_mice');
@@ -1175,7 +1189,7 @@ class Service {
         }
       }
     }
-    if (m.phase === 'CHASING' && this.now() >= m.endsAt) { m.phase = 'FINISHED'; m.outcome = 'mouse_win'; m.reason = 'deadline'; m.endedAt = this.now(); m.tokens = {}; room.state.version++; await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason }); return; }
+    if (m.phase === 'CHASING' && this.now() >= m.endsAt) { this.endRound(room, 'mouse_win', 'deadline'); room.state.version++; await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason }); return; }
     for (const p of m.participants) {
       if (p.status !== 'active' || (p.signalGraceUntil && this.now() < p.signalGraceUntil)) continue;
       const pos = this.positions.get(positionKey(room.id, p.id));
@@ -1247,7 +1261,7 @@ class Service {
     await this.event(db, m, 'CAPTURE', { catId: actor, mouseId: mouse.id, captured: m.captured, points:awarded, revision:m.ruleRevision || 1 });
     // 裁决地点与轨迹同期限保存，公开事件只携带原有的抓捕结果。
     await db.query('INSERT INTO match_capture_sites VALUES ($1,$2,$3,$4,$5)',[m.id,m.eventSeq,this.now(),b.lat,b.lng]);
-    if (m.captured >= m.target) { m.phase = 'FINISHED'; m.outcome = 'cat_win'; m.reason = 'capture_target'; m.endedAt = this.now(); m.tokens = {}; await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason }); }
+    if (m.captured >= m.target) { this.endRound(room, 'cat_win', 'capture_target'); await this.event(db, m, 'RESULT', { outcome: m.outcome, reason: m.reason }); }
     else await this.settleDepletedTeams(room, db);
     const result = { accepted: true, matchId: m.id, captured: m.captured, outcome: m.outcome || null };
     await db.query('INSERT INTO commands (match_id, actor_id, command_id, result, created_at) VALUES ($1,$2,$3,$4,$5)', [m.id, actor, commandId, JSON.stringify(result), this.now()]);await this.saveReceipt(db,scope,actor,commandId,digest,result);return result;
@@ -1287,7 +1301,7 @@ class Service {
   }); }
   async cancelInside(room, db, reason, staff) {
     const m=room.state.match;
-    m.phase='CANCELLED';m.outcome='cancelled';m.reason=reason;m.endedAt=this.now();m.tokens={};room.state.version++;
+    this.endRound(room,'cancelled',reason);room.state.version++;
     const result={outcome:'cancelled',reason};
     await this.event(db,m,'RESULT',staff?{...result,...staff}:result,result);
     return {matchId:m.id,outcome:'cancelled'};
@@ -1306,7 +1320,7 @@ class Service {
     }
   }
   // Call only inside a transaction holding the rooms row lock. Emit deletion after commit.
-  async deleteLockedRoom(room, db, reason, {confirmation,staff,alreadyTicked=false}={}) {
+  async deleteLockedRoom(room, db, reason, {confirmation,staff,alreadyTicked=false,pendingOrder=false}={}) {
     const match=room.state.match,wasTerminal=terminal(match);
     if(match&&!wasTerminal&&!alreadyTicked)await this.tick(room,db);
     if(confirmation){
@@ -1320,14 +1334,36 @@ class Service {
       }
       await this.archiveRound(room,db,!wasTerminal);
     }
+    // Idle cleanup is distinct from an explicit deletion. Preserve only the
+    // workspace needed to use a balance, not the roster, fixes or desk access.
+    const s=room.state, b=s.billing;
+    if(reason==='room_idle' && (pendingOrder || b?.totalHours*3600000 > (b?.usedMs || 0))){
+      await db.query('DELETE FROM organizer_access WHERE room_id=$1',[room.id]);
+      await db.query('DELETE FROM organizer_screens WHERE room_id=$1',[room.id]);
+      const rules=s.baseRules || s.rules;
+      room.state={
+        version:s.version+1,createdAt:s.createdAt,hostMode:s.hostMode || 'player',
+        refereeId:s.hostMode==='referee'?room.owner_id:null,members:[{id:room.owner_id,nickname:'房主',ready:false}],
+        rules,baseRules:structuredClone(rules),settings:{mouseTeamVision:false},lobbyRoles:{},
+        notices:[],noticeSeq:0,history:[],match:null,friendRound:(s.friendRound || 0)+1,
+        venue:s.venue,mapRevision:s.mapRevision,venueRevision:(s.venueRevision || 0)+1,
+        billing:{...b,idleAt:Number(room.last_human_at)}
+      };
+      this.syncLobbyRoles(room.state);
+      await this.store.save(db,room);
+      return;
+    }
     await db.query('DELETE FROM rooms WHERE id=$1',[room.id]);
     room._deleted=true;
   }
-  afterRoomDeleted(room) {
+  clearRoomCache(room) {
     const prefix=room.id+':';
     for(const cache of [this.positions,this.outside,this.qualityReports,this.seenOpponents]){
       for(const key of cache.keys())if(key.startsWith(prefix))cache.delete(key);
     }
+  }
+  afterRoomDeleted(room) {
+    this.clearRoomCache(room);
     const change={roomId:room.id,ownerId:room.owner_id,deleted:true};
     this.updates.emit('roomDeleted',change);
     this.updates.emit('room',change);
@@ -1419,7 +1455,7 @@ class Service {
           }
         }
         if(m.targetMouseCount>0&&m.captured>=m.target){
-          m.phase='FINISHED';m.outcome='cat_win';m.reason='capture_target';m.endedAt=this.now();m.tokens={};s.version++;
+          this.endRound(room,'cat_win','capture_target');s.version++;
           await this.event(db,m,'RESULT',{outcome:m.outcome,reason:m.reason});
         }else{
           await this.settleDepletedTeams(room,db);

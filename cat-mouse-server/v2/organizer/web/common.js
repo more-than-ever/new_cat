@@ -11,6 +11,9 @@ window.activityUI = (() => {
     server_restart:'服务重启，等待恢复',outside_venue:'成员离开场地',host_cancel:'主持人取消',host_finish:'主持人提前结算',pause_budget:'暂停超时',
     no_active_mice:'鼠队已离场',no_active_cats:'猫队已离场',capture_target:'达到捕鼠目标',all_mice_eliminated:'场上鼠队已全部核验',deadline:'追逐时间结束'};
   const errors = {UNAUTHENTICATED:'工作台登录已失效，请重新配对。',FORBIDDEN:'本账号没有此项权限。',
+    BILLING_CAPACITY_REQUIRED:'真人参赛名额不足，请减少人数或让房主在小程序扩容。',
+    BILLING_TIME_REQUIRED:'剩余时长不足，请缩短本轮或让房主在小程序查看额度。',
+    BILLING_LIMIT_REACHED:'本房间已达上限，请缩短安排或联系技术支持。',
     INVALID_PAIR:'配对码已使用、过期或输入有误，请在小程序重新取得。',VERSION_CONFLICT:'活动记录已有更新，请核对最新状态后重新提交。',
     MATCH_CHANGED:'已切换场次，请核对本轮再操作。',MATCH_FINISHED:'本轮已结算。',INVALID_TARGET:'捕鼠目标须大于当前核验数，且不能超过本轮鼠队人数。',
     INVALID_POINTS:'请检查分值及阵营。',INVALID_REASON:'请填写 1 至 120 字的理由。',RULE_UNCHANGED:'规则与当前一致。',

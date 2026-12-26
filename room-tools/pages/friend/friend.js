@@ -9,6 +9,9 @@ const errors = {
   APPROVAL_REQUIRED:'活动已开始，需房主同意后参赛', LOBBY_OPEN:'尚未开局，可以直接进入房间',
   INVALID_NAME:'请填写 1–20 个字的昵称', LATE_JOIN_DISABLED:'本场未开放中途加入，仍可观战',
   ROOM_FULL:'房间已满，仍可观战', JOIN_BUSY:'目前申请较多，请稍后重试',
+  BILLING_CAPACITY_REQUIRED:'本房参赛名额已满，可继续观战或联系房主',
+  BILLING_TIME_REQUIRED:'本场时长超出额度，请联系房主',
+  BILLING_LIMIT_REACHED:'活动已达房间上限，请联系房主',
   NOT_FOUND:'当前服务还未开放好友分享'
 };
 

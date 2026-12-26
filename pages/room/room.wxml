@@ -231,6 +231,13 @@
 </view>
 </view>
 </view>
+<navigator wx:if="{{owner && billing && !devPreview}}" class="roomAllowance" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?roomId={{roomId}}">
+  <text>{{billing.mode==='observe'?'公测免费':'房间额度'}}</text>
+  <text wx:if="{{billing.mode==='observe'}}">查看我的房间卡 ›</text>
+  <text wx:elif="{{billing.blockCode && billing.mode==='enforce'}}">查看人数与时长限制 ›</text>
+  <text wx:elif="{{billing.capacity}}">{{billing.capacity}} 人 · 共 {{billing.totalHours}} 小时 ›</text>
+  <text wx:else>免费 · 8 人 / 每轮 15 分 ›</text>
+</navigator>
 </view>
 <view id="lobbyRoster" class="rosterCard">
 <view class="rosterHeading">
@@ -448,7 +455,7 @@ bindclose="closeSignalModal"
 visible="{{leaveModalOpen}}"
 mode="dialog"
 title="退出当前房间？"
-content="{{owner?'退出后将释放你的房间名额并将房主移交给其他在线成员。':'退出后将释放你的房间名额并返回首页。'}}"
+content="{{owner && billing && billing.capacity?'退出后额度留在本房间，由新房主管理。若你是最后一人，房间将删除，剩余时长失效。':owner?'退出后将释放你的房间名额并将房主移交给其他在线成员。':'退出后将释放你的房间名额并返回首页。'}}"
 showCancel="{{true}}"
 cancelText="先不"
 confirmText="确认退出"
@@ -462,7 +469,7 @@ bindclose="closeLeaveModal"
 visible="{{deleteModalOpen}}"
 mode="dialog"
 title="确认删除当前房间？"
-content="关闭当前房间并移出全部成员，当前房间码将立即失效。"
+content="关闭当前房间并移出全部成员，当前房间码将立即失效。{{billing && billing.capacity?'额度仅限本房间，删除后剩余时长失效。':''}}"
 showCancel="{{true}}"
 cancelText="先不"
 confirmText="确认删除"
@@ -524,4 +531,5 @@ bindconfirm="confirmEarlyStart"
 bindcancel="closeEarlyStartModal"
 bindclose="closeEarlyStartModal"
 />
+<welcome-letter enabled="{{!devPreview && !loading && !match && !guideOpen && !venueMapSheetOpen && !roomClosedModalOpen && !teamModalOpen && !signalModalOpen && !memberSheetOpen && !earlyStartModalOpen && !leaveModalOpen && !inviteModalOpen && !deleteModalOpen && !kickModalOpen && (!roomId || roster.length>0)}}"/>
 </view>

@@ -36,13 +36,14 @@ Page({
   onShow(){
     this.active=true;
     this.revision=(this.revision||0)+1;
-    let themeMode='day',nightMode=false,raw=[],viewerId='';
+    let themeMode='day',nightMode=false,raw=[],viewerId='',hasOrders=false;
     try{
       if(typeof wx!=='undefined'&&'getStorageSync' in wx){
         const t=wx.getStorageSync('sdvTheme');
         themeMode=t==='night'||t==='dusk'?t:'day';
         nightMode=themeMode!=='day';
         viewerId=wx.getStorageSync('v2UserId')||'';
+        hasOrders=!!viewerId && wx.getStorageSync('billingSeenBy')===viewerId;
         raw=wx.getStorageSync('v2MatchHistory');
       }
     }catch{}
@@ -57,7 +58,23 @@ Page({
     this.legacy=viewerId&&Array.isArray(raw)?[...new Set(raw.filter(r=>r&&!r.viewerId&&typeof r.matchId==='string'&&
       !known.has(r.matchId)&&Number.isFinite(r.endedAt)&&now>=r.endedAt&&now-r.endedAt<=TTL_MS).map(r=>r.matchId))].slice(0,30):[];
     this.viewer=viewerId;
-    this.setData({themeMode,nightMode,records,totalCount:records.length,winCount,captureSum,canRecover:!!this.legacy.length,recovering:false,recoveryNote:''});
+    this.setData({themeMode,nightMode,records,totalCount:records.length,winCount,captureSum,hasOrders,canRecover:!!this.legacy.length,recovering:false,recoveryNote:''});
+    this.setData({pointsEnabled:false,roomCards:null});
+    if (viewerId && wx.getStorageSync('sdvSafetyPrivacyV1')==='1') this.findOrders(viewerId,this.revision);
+  },
+  async findOrders(viewer,revision){
+    // A returning payer may have changed phones or cleared local storage.
+    // Do not trigger a new login or fetch order details in the history view.
+    try {
+      if (!wx.getStorageSync('v2Token')) return;
+      const result=await api.request('GET','/api/v2/billing/orders?summary=1');
+      if (result?.welcomeCards===3) require('../../../utils/welcome').notify(viewer,result.welcomeCards);
+      if (!this.active || this.revision!==revision || wx.getStorageSync('v2UserId')!==viewer) return;
+      this.setData({pointsEnabled:result?.pointsEnabled===true,roomCards:Number.isInteger(result?.roomCards)?result.roomCards:null});
+      if (result?.hasOrders!==true) return;
+      this.setData({hasOrders:true});
+      wx.setStorageSync('billingSeenBy',viewer);
+    } catch {} // Local activity history remains usable offline or against older servers.
   },
   onHide(){this.active=false;this.revision++;},
   onUnload(){this.onHide();},
