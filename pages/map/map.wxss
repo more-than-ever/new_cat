@@ -254,6 +254,41 @@ background-size:96px 96px;
 .mapPage .drawer .drawerHeaderTitle{font-weight:bold}
 .mapPage .drawer .drawerTabs>button{min-width:0;flex:1}
 .mapPage .drawer .hostControlTab{gap:10px}
+.mapPage .controlBoard{height:min(62.5%,calc(var(--vh) - var(--nav-height) - 10px))}
+.mapPage .controlBoard .sheetGrip{min-height:13px;padding:2px 0 0}
+.mapPage .controlBoard .drawerHandle{width:30px;height:3px;opacity:.7}
+.mapPage .controlBoard .drawerHeader{gap:7px;padding:0 6px 2px 14px}
+.mapPage .controlBoard .drawerHeaderTitle{font-size:calc(19px * var(--font-scale));white-space:normal;line-height:1.26}
+.mapPage .controlBoard .drawerContent{padding-top:6px}
+.controlBoard .holdAction,.controlBoard .hostTool{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:0;
+  background:transparent;box-shadow:none;font:inherit;color:var(--paper-ink);line-height:1.25;
+  white-space:normal;min-width:0;padding:0;margin:0
+}
+.controlBoard .holdAction::after,.controlBoard .hostTool::after{border:0}
+.controlBoard .holdAction[disabled],.controlBoard .hostTool[disabled]{opacity:.55}
+.controlBoard .holdAction{width:100%;gap:9px;padding-bottom:4px}
+.holdTitle{display:flex;align-items:center;justify-content:center;gap:10px}
+.holdTitle text{display:block;text-align:left}
+.holdLead{font-size:calc(32px * var(--font-scale));font-weight:bold}
+.holdExplain{font-size:calc(15px * var(--font-scale));color:var(--paper-muted);margin-top:2px}
+.holdLabel{display:flex;justify-content:center;align-items:center;width:86%;min-height:44px;
+  padding:4px 8px 6px;background:#d84a32;border:2px solid #76291c;clip-path:var(--bridge-cut);
+  box-shadow:inset 0 3px #ff957c,inset 0 -4px #a12f22;color:#fffceb;
+  font-weight:bold;font-size:calc(17px * var(--font-scale));text-shadow:0 1px #6a261a;box-sizing:border-box}
+.sdvNight .controlBoard .holdLabel{background:#ac3928;border-color:#662015}
+.controlTools{display:flex;align-items:stretch;justify-content:space-evenly}
+.controlBoard .controlTools .hostTool{flex:1 0 0;gap:3px;padding:3px 0 5px;min-height:82px;justify-content:flex-start;
+  font-size:calc(15px * var(--font-scale));font-weight:bold;line-height:1.28;text-wrap:balance}
+.controlBoard .controlTools .hostTool text{display:block}
+@media(max-height:740px),(max-width:355px){
+  .mapPage .controlBoard{height:min(76%,calc(var(--vh) - var(--nav-height) - 10px))}
+  .controlBoard .controlBrand{display:none}
+  .controlBoard .holdAction{gap:4px}
+  .controlBoard .holdLead{font-size:calc(24px * var(--font-scale))}
+  .controlBoard .controlTools .hostTool{font-size:calc(13px * var(--font-scale))}
+}
+.mapPage.fontLarge .controlBrand{display:none}
 .mapPage .drawer .hostControlCard{padding:0;gap:8px}
 .mapPage .drawer .hostControlCard+.hostControlCard{padding-top:10px}
 .mapPage.sdvNight .drawer .hostControlCard .urgent.sdvBtnRed{background:#a13a28;color:#fff6da}
@@ -265,14 +300,20 @@ background-size:96px 96px;
   font-size:calc(14px * var(--font-scale));color:var(--paper-ink);padding:7px 10px!important
 }
 .rosterNext{color:var(--paper-leaf);font-weight:bold}
-.mapPage .drawer .hostControlCard .hostPresetBtn,.mapPage .drawer .hostControlCard .refereeLink{
+.mapPage .drawer .hostControlCard .refereeLink{
   display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
   white-space:normal;color:var(--paper-ink);line-height:1.3;font-size:calc(15px * var(--font-scale))
 }
-.mapPage .drawer .hostControlCard .hostPresetBtn{border-bottom:2px solid var(--paper-line);background:var(--paper-sunk)}
-.mapPage .drawer .hostControlCard .refereeLink{background:transparent;box-shadow:none;color:var(--paper-muted)}
+.mapPage .drawer .hostControlCard .refereeLink{
+  background:var(--paper-sunk);border:2px solid var(--paper-line);color:var(--paper-ink);font-weight:bold;
+  font-size:calc(17px * var(--font-scale));clip-path:var(--bridge-cut)
+}
+.mapPage .controlBoard .hostControlCard .rosterShortcut{background:transparent;font-weight:bold;padding:5px 6px!important}
+.mapPage .controlBoard .hostControlCard+.hostControlCard{border-top:1px solid var(--paper-line)}
+.mapPage .controlBoard .hostControlCard:last-child{margin-top:14px}
+.mapPage .controlBoard .hostControlCard .refereeLink{margin-bottom:10px}
 @media(max-width:350px){
   .mapPage .drawer .drawerContent{padding-left:10px;padding-right:10px}
-  .mapPage .drawer .drawerTabs pixel-glyph,.mapPage .drawer .hostControlCard .hostPresetBtn pixel-glyph{display:none}
+  .mapPage .drawer .drawerTabs pixel-glyph{display:none}
   .mapPage .drawer .drawerHeaderTitle{font-size:17px}
 }
