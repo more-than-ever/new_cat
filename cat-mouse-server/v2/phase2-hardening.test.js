@@ -443,8 +443,9 @@ test('batch 4 hardening: 401 race, requesting permission hide, toggleReady cance
       request: o => callbacks.push(o)
     };
     const mod = { exports: {} };
+    let cacheClears = 0;
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../utils/v2.js'), 'utf8'), {
-      module: mod, require: () => ({ mode: 'local', baseUrl: 'http://localhost' }), wx, Promise, Error, encodeURIComponent
+      module: mod, require: name => name === './track-cache' ? {clear(){cacheClears++;}} : { mode: 'local', baseUrl: 'http://localhost' }, wx, Promise, Error, encodeURIComponent
     });
     const req1 = mod.exports.room('r1');
     const req2 = mod.exports.room('r1');
@@ -461,6 +462,7 @@ test('batch 4 hardening: 401 race, requesting permission hide, toggleReady cance
     callbacks[2].success({ statusCode: 401, data: { error: 'UNAUTHENTICATED' } });
     await assert.rejects(req3, e => e.code === 'STALE_SESSION');
     assert.equal(storage.get('v2Token'), 'tok-b');
+    assert.equal(cacheClears, 1, 'stale 401 cannot clear a new viewer’s files');
   }
 
   // 2. location-v2.js mode==='requesting' survives setForeground(false) without halting

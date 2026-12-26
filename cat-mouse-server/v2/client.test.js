@@ -82,7 +82,8 @@ test('concurrent session callers share one identity and retry after failure',asy
   const wx={getStorageSync:key=>storage[key],setStorageSync:(key,value)=>{storage[key]=value;},removeStorageSync:key=>{delete storage[key];},request:options=>pending.push(options)};
   const code=fs.readFileSync(path.join(__dirname,'../../utils/v2.js'),'utf8');
   const module={exports:{}};
-  vm.runInNewContext(code,{module,require:()=>({mode:'local',baseUrl:'http://127.0.0.1:4000',localTestIdentities:true}),wx,Promise,Error});
+  let resets=0;
+  vm.runInNewContext(code,{module,require:name=>name==='./track-cache'?{clear(){resets++;}}:{mode:'local',baseUrl:'http://127.0.0.1:4000',localTestIdentities:true},wx,Promise,Error});
   const api=module.exports;
   const a=api.session(),b=api.session();
   assert.equal(pending.length,1);
@@ -97,6 +98,7 @@ test('concurrent session callers share one identity and retry after failure',asy
   pending.length=0;
   const read=api.room('room');pending[0].success({statusCode:401,data:{error:'UNAUTHENTICATED'}});
   await assert.rejects(read);assert.equal(storage.v2Token,undefined);assert.equal(storage.v2UserId,undefined);
+  assert.equal(resets,1,'expired session clears cached personal tracks');
 });
 test('home resume routes waiting room and finished match to the correct page',async()=>{
   const storage={v2RoomId:'ABCDEF1234',nickname:'Alice'},navigations=[];
