@@ -1,6 +1,6 @@
 <view wx:if="{{available}}" class="screen devScreen paperPage journalPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
   <view class="journalSky">
-    <image class="journalHill" src="/assets/sdv-v1/journal-day.jpg" mode="aspectFill" aria-hidden="true" />
+    <include src="/utils/journal-pals.wxml" />
     <nav-bar custom="{{true}}" title="界面调试台" back="{{true}}" preview="{{available}}" appearance="{{themeMode}}">
       <text class="journalTitle">界面调试台</text>
     </nav-bar>
