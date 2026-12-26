@@ -425,18 +425,6 @@ page,.sdvScreen{
   border-radius:0;
   image-rendering:pixelated
 }
-.meadowBleed14{
-  width:calc(100% + 28px)!important;
-  margin-left:-14px;
-  margin-right:-14px;
-  max-width:none!important
-}
-.meadowBleed22{
-  width:calc(100% + 44rpx)!important;
-  margin-left:-22rpx;
-  margin-right:-22rpx;
-  max-width:none!important
-}
 .sdvPressed{
   transform:translateY(2px);
   opacity:.9;
@@ -645,29 +633,6 @@ page,.sdvScreen{
   font-size:16px;
   line-height:1
 }
-.meadowFooterStage{
-  position:relative;
-  display:block;
-  width:100%;
-  padding-top:12px
-}
-.meadowFooterStage .sdvMeadowFooter{
-  display:block;
-  margin-top:0;
-  position:relative;
-  z-index:1
-}
-.fenceMascot{
-  position:absolute;
-  right:26px;
-  top:10px;
-  width:36px;
-  height:36px;
-  display:block;
-  pointer-events:none;
-  image-rendering:pixelated;
-  z-index:2
-}
 .sdvNight,.sdvNight.sdvScreen,.sdvNight.screen,.sdvNight.mapPage{
   background-color:#1e2b4d;
   background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAADAFBMVEUeK00aJUMjM1orP25Yc6iPqdTYvmZdXT4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADnaYJjAAAAsUlEQVR42u2ZQQ7AIAgErWj9/4+b9uqhYlwV2TmbjgfKQgyBEKLi+rAseBVt51JaKdDbY1Qdhwv0xAhWNAo8Vfm+giUF6KTCMXR3zG0E7AQowX2XAr0FXAD+/ARBjUjOIpYFxFYG/xbEBMHJGcwUWy84bw5iP0ML+n8h+FLb3M9O3Dm5d9rMPOIJXSB2rIpwAXdRzqzjBdzvA9/ThgrqmB98/wkCW7OQ106oily4gBAVD59KApVqL55QAAAAAElFTkSuQmCC");
@@ -812,12 +777,6 @@ page,.sdvScreen{
   color:#fce8c2;
   box-shadow:inset 0 2px 0 #704f31
 }
-.sdvNight .venueNavChip{
-  background:rgba(59,43,29,.92);
-  border:2px solid #9c6430;
-  box-shadow:inset 0 1px 0 #6e4624,0 2px 0 rgba(10,16,32,.42);
-  color:#fce8c2
-}
 .sdvNight .mapLocationSignal{
   --signal-bg:transparent;
   --signal-border:6px solid transparent;
@@ -829,17 +788,6 @@ page,.sdvScreen{
   --signal-filter:drop-shadow(0 2px 0 rgba(10,16,32,.42));
   --signal-color:#faecd0;
   --signal-bar-off:#6b523b}
-.sdvNight .resumeBand{
-  background:transparent;
-  border:8px solid transparent;
-  box-shadow:none;
-  border-image-source:var(--sdv-u12);
-  border-image-slice:16 fill;
-  border-image-width:8px;
-  border-image-repeat:round;
-  image-rendering:pixelated;
-  color:#ffe8a6
-}
 .sdvNight .sdvInput{
   background:transparent;
   border:6px solid transparent;
@@ -902,24 +850,6 @@ page,.sdvScreen{
   border:0;
   box-shadow:none
 }
-.sdvNight .bulletinBoard{
-  padding:0
-}
-.sdvNight .boardBody{
-  background:transparent;
-  padding:8rpx 8rpx 6rpx
-}
-.sdvNight .boardDivider{
-  border-top-color:#9c6430
-}
-.sdvNight .boardPost{
-  background:#6e4624;
-  border-color:#1b1008;
-  box-shadow:inset 0 2px 0 #b5773c
-}
-.sdvNight .boardGroundShadow{
-  background:rgba(8,12,26,.45)
-}
 .sdvNight .drawer,.sdvNight .codeSheet{
   background:#3b2b1d;
   border-color:#b5773c;
@@ -958,33 +888,7 @@ page,.sdvScreen{
 .sdvNight .sdvPill{
   color:#dfd0b4
 }
-.sdvNight .heroCaption{
-  background:#29472c;
-  border-top-color:#1b1008;
-  color:#d8f2ca;
-  box-shadow:none
-}
 .sdvNight .sdvIconTitle,.sdvNight .identityLabel,.sdvNight .identityCompactLabel,.sdvNight .playerName,.sdvNight .roomCode,.sdvNight .inviteCode,.sdvNight .venueTitle,.sdvNight .summaryVenue,.sdvNight .compactClock,.sdvNight .bodyCopy,.sdvNight .drawerHeaderTitle,.sdvNight .toolLabel,.sdvNight .teamSpriteText,.sdvNight .rosterName,.sdvNight .settingsCopy,.sdvNight .statsValue,.sdvNight .instruction,.sdvNight .demoTitle,.sdvNight .eventRow{
-  color:#faecd0
-}
-.sdvNight .identityCompactBtn{
-  background:#4d3826;
-  border-color:#a36a35;
-  box-shadow:none;
-  color:#faecd0
-}
-.sdvNight .identityCompactName{
-  color:#ffd269
-}
-.sdvNight .createHeroStage{
-  border-color:#1b1008;
-  background:#1e2b4d;
-  box-shadow:0 3px 0 rgba(10,16,32,.48)
-}
-.sdvNight .summaryRibbon{
-  background:rgba(59,43,29,.92);
-  border-color:#9c6430;
-  box-shadow:inset 0 1px 0 #6e4624;
   color:#faecd0
 }
 .sdvNight .roomLocationSignal{
@@ -998,12 +902,6 @@ page,.sdvScreen{
   --signal-filter:drop-shadow(0 2px 0 rgba(10,16,32,.42));
   --signal-color:#faecd0;
   --signal-bar-off:#6b523b}
-.sdvNight .resultVictoryBanner{
-  background:#4d3826;
-  border-color:#b5773c;
-  box-shadow:none;
-  color:#faecd0
-}
 .sdvNight .victory-catWin{
   background:#523a24;
   border-color:#d98a38
@@ -1015,24 +913,6 @@ page,.sdvScreen{
 .sdvNight .victory-cancelled{
   background:#4d3826;
   border-color:#8c6d48
-}
-.sdvNight .victoryTitle{
-  color:#ffd269
-}
-.sdvNight .victory-mouseWin .victoryTitle{
-  color:#9be889
-}
-.sdvNight .victory-cancelled .victoryTitle{
-  color:#d8c29e
-}
-.sdvNight .resultReason,.sdvNight .createParamHint{
-  color:#d8c29e
-}
-.sdvNight .victoryMedal{
-  background:#664018;
-  border-color:#f2b64e;
-  box-shadow:none;
-  color:#ffe69e
 }
 .sdvNight .role-cat .roleName{
   color:#ffae63
@@ -1097,31 +977,11 @@ page,.sdvScreen{
 .sdvNight .venueHint,.sdvNight .legendFoot,.sdvNight .demoCaption,.sdvNight .inviteNote,.sdvNight .settingsNote,.sdvNight .statLabel,.sdvNight .eventTime{
   color:#d8c29e
 }
-.sdvNight .signpostLink{
-  color:#f0c987
-}
-.sdvNight .signpostDivider{
-  color:#8c6d48
-}
 .sdvNight .resumeAction,.sdvNight .venueDropValue,.sdvNight .safetyCopy,.sdvNight .codePlankTitle{
   color:#ffd269
 }
 .sdvNight .homeHero,.sdvNight .createHeroImg,.sdvNight .resultHero,.sdvNight .sdvMeadowFooter,.sdvNight .fenceMascot{
   filter:brightness(.58) saturate(.74) contrast(1.1) hue-rotate(-14deg)
-}
-.sdvNight .clipSuggestChip{
-  background:#29472c;
-  border-color:#599c4a;
-  color:#dff5d4;
-  box-shadow:inset 0 1px 0 #3f6e43
-}
-.sdvNight .clipSuggestAction{
-  background:#4a943b;
-  color:#fffdf6;
-  border-color:#1b4714
-}
-.sdvNight .createParamBar{
-  color:#d8c29e
 }
 .sdvNight .calStepTabs{
   background:#2f2116;
@@ -1140,34 +1000,10 @@ page,.sdvScreen{
   border-image-source:var(--sdv-u7);
   color:#faecd0
 }
-.sdvNight .venuePickerValue,.sdvNight .fieldNamePill{
-  background:#2e2015;
-  border-color:#9c6430;
-  box-shadow:inset 0 2px 0 #4d3522;
-  color:#faecd0
-}
-.sdvNight .venuePickerArrow,.sdvNight .fieldArrow{
-  color:#ffd269
-}
 .sdvNight .venueFrame{
   background:#111b33;
   border-color:#1b1008;
   box-shadow:none
-}
-.sdvNight .codePlank{
-  border-bottom-color:#9c6430
-}
-.sdvNight .edgeButton.vibeActive{
-  background:transparent;
-  border-color:transparent;
-  box-shadow:none;
-  border-image-source:var(--sdv-u10)
-}
-.sdvNight .edgeButton.vibeMuted{
-  opacity:.78
-}
-.sdvNight .vibeMuted .toolLabel{
-  color:#c4b08e
 }
 .sdvNight .demoArtFrame{
   background:#3b2b1d;
@@ -1177,32 +1013,6 @@ page,.sdvScreen{
 .sdvNight .fieldFooter{
   background:#332418;
   border-top-color:#9c6430
-}
-.sdvNight .hudGuideInline{
-  background:rgba(46,32,21,.88);
-  border-color:#9c6430;
-  color:#faecd0
-}
-.sdvNight .paramToggleTag{
-  background:#664018;
-  border-color:#f2b64e;
-  color:#ffe69e
-}
-.sdvNight .clearCodeBtn{
-  background:#523a24;
-  border-color:#b5773c;
-  color:#faecd0
-}
-.sdvNight .guideStepCard{
-  background:#4d3826;
-  border-color:#a36a35;
-  box-shadow:none
-}
-.sdvNight .guideStepTitle{
-  color:#9be889
-}
-.sdvNight .guideStepDesc{
-  color:#faecd0
 }
 .sdvNight .drawerNightBtn{
   background:transparent;
@@ -1220,37 +1030,9 @@ page,.sdvScreen{
 .sdvNight .shareEmptyTitle{
   color:#faecd0
 }
-.sdvNight .shareEmptySub{
-  color:#d8c29e
-}
-.sdvNight .clipManualChip{
-  background:#4d3826;
-  border-color:#a36a35;
-  color:#faecd0;
-  box-shadow:none
-}
 .sdvNight .mapLoading{
   background:rgba(46,32,21,.92);
   color:#faecd0
-}
-.sdvNight .clipManualAction{
-  background:#9c6430;
-  border-color:#ffd269;
-  color:#fffdf6
-}
-.sdvNight .consentCard{
-  background:#4d3826;
-  border-color:#a36a35;
-  box-shadow:none
-}
-.sdvNight .consentTitle{
-  color:#9be889
-}
-.sdvNight .consentCopy{
-  color:#faecd0
-}
-.sdvNight .consentLinkBtn{
-  color:#ffd269
 }
 .sdvNight .fgLocationBanner{
   background:#664018;
@@ -1517,9 +1299,6 @@ page,.sdvScreen{
 .sdvNight.sdvDeepNight .bulletinBoard,.sdvNight.sdvDeepNight .createHeroCard,.sdvNight.sdvDeepNight .summaryHeroCard,.sdvNight.sdvDeepNight .codeCard,.sdvNight.sdvDeepNight .invitation{
   padding:0
 }
-.sdvNight.sdvDeepNight .codeCard{
-  padding:0 0 14px
-}
 .sdvNight.sdvDeepNight .sdvPaperCard,.sdvNight.sdvDeepNight .sdvNotice{
   background:transparent;
   border:8px solid transparent;
@@ -1541,17 +1320,6 @@ page,.sdvScreen{
   border-image-repeat:round;
   image-rendering:pixelated;
   color:#94bf8c
-}
-.sdvNight.sdvDeepNight .resumeBand{
-  background:transparent;
-  border:8px solid transparent;
-  box-shadow:none;
-  border-image-source:var(--sdv-u23);
-  border-image-slice:16 fill;
-  border-image-width:8px;
-  border-image-repeat:round;
-  image-rendering:pixelated;
-  color:#d6be92
 }
 .sdvNight.sdvDeepNight .sdvInput{
   background:transparent;
@@ -1656,17 +1424,6 @@ page,.sdvScreen{
   border-bottom-color:#3a6b38;
   color:#9a9182
 }
-.sdvNight.sdvDeepNight .heroCaption{
-  background:#131e15;
-  border-top-color:#0b0908;
-  color:#6b9464
-}
-.sdvNight.sdvDeepNight .boardDivider,.sdvNight.sdvDeepNight .codePlank{
-  border-color:#3d3023
-}
-.sdvNight.sdvDeepNight .codePlank{
-  background:#201a15
-}
 .sdvNight.sdvDeepNight .createHeroStage,.sdvNight.sdvDeepNight .venueFrame{
   background:#101521;
   border-color:#0c0907;
@@ -1747,11 +1504,6 @@ page,.sdvScreen{
 .sdvNight.sdvDeepNight .readyDot{
   color:#736b5f
 }
-.sdvNight.sdvDeepNight .safetyMark{
-  background:#3d2b15;
-  border-color:#543a1f;
-  color:#a88656
-}
 .sdvNight.sdvDeepNight .qrStateMark{
   background:#4f211c;
   border-color:#70312a;
@@ -1770,9 +1522,6 @@ page,.sdvScreen{
 }
 .sdvNight.sdvDeepNight .legendItem{
   color:#9a9182
-}
-.sdvNight.sdvDeepNight .legendSwatch{
-  filter:brightness(.62) saturate(.72)
 }
 .sdvNight.sdvDeepNight .previewItem{
   background:transparent;
@@ -1806,14 +1555,8 @@ page,.sdvScreen{
 .sdvNight.sdvDeepNight .victory-mouseWin .victoryTitle,.sdvNight.sdvDeepNight .role-mouse .roleName,.sdvNight.sdvDeepNight .phaseName,.sdvNight.sdvDeepNight .vibeActive .toolLabel,.sdvNight.sdvDeepNight .guideStepTitle,.sdvNight.sdvDeepNight .consentTitle,.sdvNight.sdvDeepNight .summaryPlankTitle,.sdvNight.sdvDeepNight .inviteTitle,.sdvNight.sdvDeepNight .inviteLandingHint{
   color:var(--paper-leaf,#c7e8a5)
 }
-.sdvNight.sdvDeepNight .victory-cancelled .victoryTitle{
-  color:#7d7569
-}
 .sdvNight.sdvDeepNight .navRoleDot{
   background:#594f44
-}
-.sdvNight.sdvDeepNight .signpostDivider{
-  color:#4a3e32
 }
 .sdvNight.sdvDeepNight .compactProgress{
   border-left-color:#423528
@@ -1827,11 +1570,6 @@ page,.sdvScreen{
   background:#3d2b15;
   border-color:#634521;
   color:#a88656
-}
-.sdvNight.sdvDeepNight .dockBadge{
-  background:#59241e;
-  border-color:#170a08;
-  color:#ad8b85
 }
 .sdvNight.sdvDeepNight .sdvBadge{
   background:#241c15;
@@ -1939,12 +1677,6 @@ page,.sdvScreen{
   image-rendering:pixelated;
   color:#c2b59f
 }
-.sdvNight.sdvDeepNight .edgeButton.vibeActive{
-  background:transparent;
-  border-color:transparent;
-  box-shadow:none;
-  border-image-source:var(--sdv-u21)
-}
 .sdvNight.sdvDeepNight .dockPrimary,.sdvNight.sdvDeepNight .dockSecondary{
   filter:drop-shadow(0 2px 0 rgba(5,8,14,.6))
 }
@@ -1953,28 +1685,6 @@ page,.sdvScreen{
   border-color:#284726;
   box-shadow:inset 0 2px 0 #18241a;
   color:#6b9464;
-  filter:none
-}
-.sdvNight.sdvDeepNight .clipSuggestChip{
-  background:#121b14;
-  border-color:#284726;
-  color:#6b9464
-}
-.sdvNight.sdvDeepNight .clipSuggestAction{
-  background:#172619;
-  border-color:#355e33;
-  color:#79a672;
-  filter:none
-}
-.sdvNight.sdvDeepNight .clipManualChip{
-  background:#14171f;
-  border-color:#2f3647;
-  color:#9a9182
-}
-.sdvNight.sdvDeepNight .clipManualAction{
-  background:#1c1611;
-  border-color:#543619;
-  color:#a88656;
   filter:none
 }
 .sdvNight.sdvDeepNight .fgLocationBanner{
