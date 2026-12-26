@@ -6,32 +6,54 @@
 }
 .screen.paperPage.rehearsal.sdvNight{background-color:#415342;background-blend-mode:multiply}
 .screen.paperPage.rehearsal.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
-.rehearsal .journalSky{height:calc(var(--nav-height,64px) + 32px)}
-.rehearsal .dropFrame{max-width:626px;width:96.4%;margin:-7px auto 0}
-.dropFrame .journalPaper{padding:8px 9px 11px}
+.rehearsal .journalSky{height:calc(var(--nav-height,64px) + 49px)}
+.rehearsal .dropFrame{max-width:626px;width:96.4%;margin:-4px auto 0}
+.dropFrame .journalPaper{padding:8px 8px 4px}
 .filters,.legend,.roadLegend,.row,.metrics,.choice{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .filters{margin-bottom:8px}
 .filters picker{min-width:120px;flex:1}
 .filters picker:first-child{flex-grow:1.23}
-.choice{padding:6px 8px;gap:4px;flex-wrap:nowrap;justify-content:space-between;background:var(--paper-sunk);color:var(--paper-amber);min-height:44px}
+.choice{padding:6px 8px;gap:4px;flex-wrap:nowrap;justify-content:space-between;background:var(--paper-sunk);color:var(--paper-amber);min-height:42px;border:1px solid var(--paper-line)}
 .choice text{min-width:0}
-.field{display:block;width:100%;height:clamp(230px,36vh,420px);box-sizing:border-box}
+.mapWindow{position:relative;width:100%;height:0;padding-bottom:100%;overflow:hidden;background:var(--paper-sunk)}
+.mapInner,.terrain,.roadPlot{position:absolute;left:0;top:0;width:100%;height:100%}
+.field,.mapSheet{display:block;width:100%;height:100%;box-sizing:border-box}
+.mapSheet{position:relative}
+.terrain,.roadPlot,.playerBadge,.gift{image-rendering:pixelated;pointer-events:none}
+.roadPlot[hidden]{display:none}
+.fieldLimit,.supplyRadius,.playerDot,.candidatePoint,.playerBadge,.gift{
+  box-sizing:border-box;position:absolute;transform:translate(-50%,-50%);pointer-events:none
+}
+.fieldLimit,.supplyRadius,.playerDot,.candidatePoint{border-radius:50%}
+.fieldLimit{left:50%;top:50%;border:1px dashed rgba(39,78,37,.46)}
+.supplyRadius{border:2px solid #fff4a5;background:rgba(255,182,38,.3);box-shadow:inset 0 0 0 1px #ad670c,0 0 0 1px #a06617}
+.stem{position:absolute;height:2px;transform-origin:0 0;background:#fff6d7;box-shadow:0 0 0 1px #45311c;pointer-events:none}
+.playerDot,.candidatePoint{width:7px;height:7px;background:#fffad8;border:1px solid #462408}
+.playerDot{background:#46a34a;border:1px solid #fff;box-shadow:0 0 0 1px #482b13}
+.playerDot.cat{background:#e7791b}
+.playerBadge{width:7.3%;height:7.3%}
+.gift{width:8.1%;height:8.1%}
+.mapInner .credit{position:absolute;left:0;bottom:0;padding:2px 4px;background:#fff8e5e0;color:#51371c;font-size:10px;line-height:1.25;pointer-events:none}
 .legend{font-size:calc(13px * var(--font-scale,1));margin:3px 0 9px;border-bottom:1px dashed var(--paper-line)}
 .legend button{font:inherit;margin:0 0 0 auto;min-height:44px;padding:0 3px;color:var(--paper-leaf);background:none}
 .roadLegend text::before{content:"";display:inline-block;vertical-align:middle;width:17px;height:4px;margin:0 5px 2px 0;background:#bc793f}
-.roadLegend .sideRoad::before{background:#367e76}
+.roadLegend .sideRoad::before{background:#107ac1}
 .mutedRoads text::before{background:var(--paper-muted)}
 .metrics>view,.summary{display:flex;flex-direction:column}
-.summary{gap:9px}
+.summary{gap:12px}
 .row{justify-content:space-between}
 .wave{font-size:calc(17px * var(--font-scale,1));font-weight:bold}
 .metrics{gap:0}
 .metrics>view{flex:1;text-align:center;font-size:calc(13px * var(--font-scale,1))}
 .metrics>view+view{border-left:1px solid var(--paper-line)}
-.num{color:var(--paper-amber);font-size:calc(23px * var(--font-scale,1));font-weight:bold}
+.num{color:var(--paper-amber);font-size:calc(32px * var(--font-scale,1));font-weight:bold}
 .note{font-size:calc(14px * var(--font-scale,1))}
-.foot,.site,.credit{color:var(--paper-muted);font-size:calc(12px * var(--font-scale,1))}
-.foot,.credit{display:block;margin-top:10px;line-height:1.55}
-.legend button::after,.next::after{border:0}
-.rehearsal .next{min-height:50px;width:100%;margin:0}
-.rehearsal .credit{text-align:center;margin-top:6px}
+.site,.foot,.subRow{color:var(--paper-muted);font-size:calc(13px * var(--font-scale,1))}
+.foot text{display:block;margin:4px 0 8px;line-height:1.55}
+.legend button::after,.next::after,.subRow button::after{border:0}
+.rehearsal .next{display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;margin:7px 0 0;font-size:calc(20px * var(--font-scale,1))}
+.playMark{display:inline-block;border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-right:10px}
+.subRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:6px;margin-top:5px}
+.subRow button{font:inherit;line-height:1.5;min-height:44px;padding:0 2px;margin:0;background:none;color:inherit}
+.subRow .switchBase{color:var(--paper-leaf);margin-left:auto}
+@media (max-width:355px){.num{font-size:calc(24px * var(--font-scale,1))}.rehearsal .next{font-size:calc(17px * var(--font-scale,1))}}

@@ -16,28 +16,57 @@
           <view class="choice"><text>{{label}}</text><map-icon kind="chevronDown" size="15" tone="amber" /></view>
         </picker>
       </view>
-      <map class="field" id="supplyMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" include-points="{{fitPoints}}" markers="{{markers}}" circles="{{circles}}" polyline="{{showRoads?roads:[]}}" enable-scroll enable-zoom />
+      <view class="mapWindow">
+        <view class="mapInner">
+          <map wx:if="{{nativeMap}}" class="field" id="supplyMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" include-points="{{fitPoints}}" markers="{{markers}}" circles="{{circles}}" polyline="{{showRoads?roads:[]}}" enable-scroll enable-zoom />
+          <block wx:else wx:for="{{sheetKey}}" wx:for-item="area" wx:key="*this">
+            <movable-area class="field" scale-area>
+              <movable-view class="mapSheet" direction="all" scale scale-min="1" scale-max="3" out-of-bounds="{{false}}">
+                <image class="terrain" src="/room-tools/assets/supply-{{area}}.png" mode="aspectFit" binderror="showNative" aria-hidden="true"/>
+                <image class="roadPlot" hidden="{{!showRoads}}" src="/room-tools/assets/supply-{{area}}-roads.png" mode="aspectFit" binderror="showNative" aria-hidden="true"/>
+                <view class="fieldLimit" style="width:{{sheet.boundary}}%;height:{{sheet.boundary}}%"></view>
+                <view wx:for="{{sheet.options}}" wx:key="id" class="candidatePoint" style="{{item.style}}"></view>
+                <view wx:if="{{hasSite}}" class="supplyRadius" style="{{sheet.target}};width:{{sheet.diameter}}%;height:{{sheet.diameter}}%"></view>
+                <block wx:for="{{sheet.players}}" wx:key="id">
+                  <view class="stem" style="{{item.stem}}"></view>
+                  <view class="playerDot {{item.role}}" style="{{item.point}}"></view>
+                </block>
+                <image wx:for="{{sheet.players}}" wx:key="id" class="playerBadge" style="{{item.head}}" mode="aspectFit" src="/assets/sdv-v1/team-{{item.role}}.png" aria-label="模拟{{item.role==='cat'?'猫':'鼠'}} {{item.id}}"/>
+                <image wx:if="{{hasSite}}" class="gift" src="/room-tools/assets/supply-gift.svg" style="{{sheet.target}}" mode="aspectFit" aria-label="本轮补给，候选 {{siteId}}"/>
+              </movable-view>
+            </movable-area>
+            <text class="credit">© OpenStreetMap contributors · ODbL</text>
+          </block>
+        </view>
+      </view>
       <view class="legend">
         <view class="roadLegend {{!showRoads?'mutedRoads':''}}">
-          <text class="mainRoad">公共主路</text><text class="sideRoad">人行道</text>
+          <text class="mainRoad">主路</text><text class="sideRoad">人行道</text>
         </view>
         <button bindtap="toggleRoads" aria-pressed="{{showRoads}}">{{showRoads?'隐藏路网':'显示路网'}}</button>
       </view>
       <view wx:if="{{hasSite}}" class="summary">
         <view class="row"><text class="wave">第 {{wave+1}} / {{waveCount}} 轮</text><text class="site">候选 {{siteId}} / {{siteCount}}</text></view>
         <view class="metrics">
-          <view><text class="num">{{nearest}} 米</text><text>最近玩家到圈心</text></view>
-          <view><text class="num">{{edge}} 米</text><text>到圈边的直线距离</text></view>
+          <view><text class="num">{{nearest}} m</text><text>最近玩家到圈心</text></view>
+          <view><text class="num">{{edge}} m</text><text>到圈边的直线距离</text></view>
         </view>
-        <text class="note">{{reason}}</text>
-        <button class="next sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="next">{{wave+1===waveCount?'重新演练':'查看下一次投放'}}</button>
+        <button class="next sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="next"><text class="playMark" aria-hidden="true"></text>{{wave+1===waveCount?'重新演练':'查看下一次投放'}}</button>
       </view>
       <view wx:else class="summary">
         <text class="wave">这一范围没有可投放点</text>
         <text class="note">仍可正常追逐。要试用道具，请换到有公共主路人行道的区域。</text>
       </view>
-      <text class="foot">2 猫 4 鼠均为模拟玩家，补给圈半径 50 米。<block wx:if="{{hasSite}}">旗帜是本轮落点，浅色小点是其他候选。</block>围栏、门禁和临时封路仍需现场确认。</text>
-      <text class="credit">路网 © OpenStreetMap contributors</text>
+      <view class="subRow">
+        <button bindtap="toggleNotes" aria-expanded="{{showNotes}}">模拟预览，不影响真实房间 <map-icon kind="{{showNotes?'chevronUp':'chevronDown'}}" tone="amber" size="12"/></button>
+        <button class="switchBase" bindtap="toggleBase">{{nativeMap?'像素地图':'原生地图'}}</button>
+      </view>
+      <view wx:if="{{showNotes}}" class="foot">
+        <text wx:if="{{hasSite}}">{{reason}}</text>
+        <text>2 猫 4 鼠均为模拟玩家，补给圈半径 50 米。<block wx:if="{{hasSite}}">{{nativeMap?'旗帜':'礼盒'}}是本轮落点，浅色小点是其他候选。</block>围栏、门禁和临时封路仍需现场确认。</text>
+        <text>像素图中小圆点代表实际坐标，头像错开显示。树木为装饰，可切换到原生地图核对位置。</text>
+        <text>道路与地形数据 © OpenStreetMap contributors · ODbL 1.0</text>
+      </view>
       <view class="journalPins journalPinsEnd"></view>
     </view>
   </view>
