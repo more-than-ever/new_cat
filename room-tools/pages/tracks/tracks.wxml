@@ -1,7 +1,23 @@
-<view class="screen tracksScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="活动轨迹记录" back="{{true}}" appearance="{{themeMode}}" />
+<view class="screen tracksScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky {{largeMap && loaded && pointCount?'expandedSky':''}}">
+    <include src="/utils/journal-pals.wxml" />
+    <nav-bar custom="{{true}}" title="活动轨迹记录" back="{{true}}" appearance="{{themeMode}}">
+      <text class="journalTitle">活动轨迹记录</text>
+    </nav-bar>
+  </view>
 
-  <view class="tracksWrap">
+  <view wx:if="{{largeMap && loaded && pointCount}}" class="expandedRoute">
+    <map class="expandedMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" include-points="{{fitPoints}}" polyline="{{polylines}}" markers="{{markers}}" enable-zoom="{{true}}" enable-scroll="{{true}}" show-location="{{false}}" />
+    <view class="expandedFooter">
+      <view class="trackLegendItem"><view class="legendDot legendDotCat"></view><text>猫队</text></view>
+      <view class="trackLegendItem"><view class="legendDot legendDotMouse"></view><text>鼠队</text></view>
+      <button class="scopeButton" bindtap="toggleLargeMap" hover-class="scopePressed">收起大图</button>
+    </view>
+  </view>
+  <view wx:else class="tracksWrap">
+   <view class="journalFrame">
+    <view class="journalPaper">
+    <view class="journalPins" aria-hidden="true"></view>
     <view class="sdvWoodCard trackMapCard">
       <view class="tracksHeader">
         <view class="tracksTitleRow">
@@ -9,25 +25,34 @@
             <map-icon kind="route" size="18" tone="leaf" />
             <text class="tracksTitle">{{scope==='all'?'全员轨迹':'我的轨迹'}}</text>
           </view>
-          <text wx:if="{{loaded && settlementLabel}}" class="sdvBadge {{settlementLabel==='已取消 · 已归档'?'sdvBadgeGray':'sdvBadgeGreen'}}">{{settlementLabel}}</text>
+          <view wx:if="{{loaded && settlementLabel}}" class="journalState">
+            <map-icon wx:if="{{localRoute}}" kind="check" size="16" tone="leaf" />
+            <text>{{localRoute?(settlementLabel==='已取消 · 已归档'?'已取消 · 已缓存':'已缓存'):settlementLabel}}</text>
+          </view>
         </view>
-        <text wx:if="{{loaded && pointCount}}" class="tracksSub">{{pointCount}} 个定位点 · 轨迹保留 7 天</text>
+        <view wx:if="{{loaded && (pointCount || canSwitch)}}" class="scopeLine">
+          <text class="tracksSub">{{pointCount}} 个定位点 · 保留 7 天</text>
+          <button wx:if="{{canSwitch}}" class="scopeButton" hover-class="scopePressed" disabled="{{loading || exporting}}" bindtap="switchScope">
+            <text>{{loading?'读取中…':scope==='self'?'看全员':'看本人'}}</text>
+            <map-icon kind="chevronRight" size="14" tone="leaf" />
+          </button>
+        </view>
       </view>
 
       <text wx:if="{{notice && fileName}}" class="sdvNotice tracksNotice">{{notice}}</text>
 
       <view wx:if="{{loaded && pointCount}}" class="trackExportCard">
         <view class="trackActions {{canPoster?'':'trackActionsSingle'}}">
-          <button wx:if="{{loaded && canPoster}}" class="sdvBtn sdvBtnAmber sdvBtnSm" hover-class="sdvPressed" bindtap="openPoster">
+          <button wx:if="{{loaded && canPoster}}" class="sdvBtn sdvBtnAmber sdvBtnSm bridgeButton" hover-class="sdvPressed" bindtap="openPoster" disabled="{{loading || exporting}}">
             <map-icon kind="image" size="15" tone="light" />
             <text>分享海报</text>
           </button>
-          <button class="sdvBtn sdvBtnGreen sdvBtnSm" hover-class="sdvPressed" bindtap="openExportSheet" disabled="{{!loaded || !pointCount || exporting}}">
-            <map-icon kind="download" size="15" tone="light" />
-            <text>导出轨迹</text><map-icon kind="chevronDown" size="14" tone="light" />
+          <button class="sdvBtn sdvBtnPaper sdvBtnSm bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="openExportSheet" disabled="{{loading || !loaded || !pointCount || exporting}}">
+            <map-icon kind="download" size="17" tone="leaf" />
+            <text>导出轨迹</text>
           </button>
         </view>
-        <button wx:if="{{fileName}}" class="sdvBtn sdvBtnWood" hover-class="sdvPressed" bindtap="sendFile" disabled="{{exporting}}">
+        <button wx:if="{{fileName}}" class="sdvBtn sdvBtnWood bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="sendFile" disabled="{{loading || exporting}}">
           <map-icon kind="share" size="16" tone="ink" />
           <text>发送导出文件</text>
         </button>
@@ -35,7 +60,9 @@
       </view>
 
       <text wx:if="{{error && loaded}}" class="sdvError trackError" role="alert">{{error}}</text>
-      <map wx:if="{{loaded && pointCount}}" class="trackMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" polyline="{{polylines}}" markers="{{markers}}" enable-zoom="{{true}}" enable-scroll="{{true}}" show-location="{{false}}" />
+      <view wx:if="{{loaded && pointCount}}" class="routeWindow">
+        <map class="trackMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" include-points="{{fitPoints}}" polyline="{{polylines}}" markers="{{markers}}" enable-zoom="{{true}}" enable-scroll="{{true}}" show-location="{{false}}" />
+      </view>
       <view wx:else class="trackEmpty">
         <image class="trackEmptyArt" src="/room-tools/assets/track-empty-map.svg" mode="aspectFit" aria-hidden="true" />
         <text wx:if="{{error && !loaded}}" role="alert">{{error}}</text>
@@ -46,6 +73,7 @@
         <view class="trackLegendItem"><view class="legendDot legendDotCat"></view><text>猫队</text></view>
         <view class="trackLegendItem"><view class="legendDot legendDotMouse"></view><text>鼠队</text></view>
         <text class="trackLegendMuted">断线留空</text>
+        <button class="scopeButton" bindtap="toggleLargeMap" hover-class="scopePressed">看大图 <map-icon kind="chevronRight" size="14" /></button>
       </view>
     </view>
 
@@ -68,9 +96,12 @@
       </scroll-view>
     </view>
 
-    <button wx:if="{{error && !loaded}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="load">重新读取</button>
-    <button wx:if="{{loaded && !pointCount}}" class="sdvBtn sdvBtnWood" hover-class="sdvPressed" bindtap="backToReport">返回上一页</button>
-    <image class="sdvMeadowFooter meadowBleed14" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
+    <button wx:if="{{error && !loaded}}" class="sdvBtn sdvBtnPaper sdvBtnSm bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="load">重新读取</button>
+    <button wx:if="{{loaded && !pointCount}}" class="sdvBtn sdvBtnWood bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="backToReport">返回上一页</button>
+        <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+    </view>
+   </view>
+   <view class="journalGrass" aria-hidden="true"><image src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" /></view>
   </view>
 
   <sdv-modal

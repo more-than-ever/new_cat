@@ -20,6 +20,7 @@ function enrich(list,viewerId){
     return {
       ...item,
       dateText:formatDate(item.endedAt),
+      compactVenue:String(item.venueName||'').replace(/\s*·\s*/g,'·'),
       roleText:participant?(item.myRole==='cat'?'猫队':'鼠队'):'场外裁判',
       outcomeLabel:outcome,
       outcomeTone,
@@ -135,6 +136,7 @@ Page({
         const viewerId=wx.getStorageSync('v2UserId')||'';
         const raw=wx.getStorageSync('v2MatchHistory');
         if(!viewerId||viewerId!==this.viewer)return;
+        api.clearTracks?.();
         const kept=Array.isArray(raw)?raw.filter(item=>item&&item.viewerId!==viewerId):[];
         if(kept.length&&'setStorageSync' in wx)wx.setStorageSync('v2MatchHistory',kept);
         else if('removeStorageSync' in wx)wx.removeStorageSync('v2MatchHistory');

@@ -1,4 +1,4 @@
-<view class="screen book {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--font-scale:{{fontScale}};--nav-height:{{navHeight}}px;--safe-bottom:{{safeBottom}}px;--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px">
+<view class="screen book paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--font-scale:{{fontScale}};--nav-height:{{navHeight}}px;--safe-bottom:{{safeBottom}}px;--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px">
   <nav-bar pinned="{{true}}" title="道具图鉴" back="{{true}}" appearance="{{themeMode}}" />
   <view class="bookContent">
     <view class="sdvPaperCard choicesCard">

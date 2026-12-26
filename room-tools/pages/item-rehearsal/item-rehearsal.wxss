@@ -7,7 +7,7 @@
   display:flex;
   flex-direction:column;
   color:#3b1d0b;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC","Microsoft YaHei",sans-serif;
 }
 
 .bookContent{
@@ -274,3 +274,12 @@
 .sdvNight.sdvDeepNight .levelLabel{
   color:#b5a78f;
 }
+
+.book .choice{border:0;box-shadow:none;color:var(--paper-muted);border-bottom:2px solid var(--paper-line)}
+.book .choice.selected{color:var(--paper-leaf);background:var(--paper-tint);border-bottom-color:var(--paper-leaf)}
+.book .stage{border:0;box-shadow:none;background:var(--paper-sunk)}
+.book .mapCredit{color:var(--paper-muted);font-size:calc(12px * var(--font-scale))}
+.book .hintBox{background:none;box-shadow:none;border:0;padding:4px 0}
+.book .hintBox .hintText{color:var(--paper-leaf);font-size:calc(14px * var(--font-scale))}
+.book .actionsRow .actionBtn{min-height:46px}
+.book .levelBtn{min-height:44px}

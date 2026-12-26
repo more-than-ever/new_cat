@@ -1,5 +1,10 @@
-<view class="sdvScreen roomScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px;--vw:{{viewportWidth}}px">
-<nav-bar pinned="{{true}}" title="{{roomId?(simulatedCount?'演练准备':'活动准备'):'创建活动'}}" back="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}" />
+<view class="sdvScreen roomScreen journalLobby {{!roomId?'journalCreate':''}} {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px;--vw:{{viewportWidth}}px">
+<view class="journalSky">
+<include src="/utils/journal-pals.wxml" />
+<nav-bar custom="{{true}}" title="{{!roomId?'创建活动':simulatedCount?'演练准备':'活动准备'}}" back="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}">
+<text class="journalTitle">{{!roomId?'创建活动':simulatedCount?'演练准备':'活动准备'}}</text>
+</nav-bar>
+</view>
 <view wx:if="{{!isReferee && (!roomId && hostMode!=='referee' && (foregroundDenied || needSetting) || roomId && !foregroundDenied && !needSetting && !bgLocReady && !devPreview && !bgTipDismissed)}}" class="locationAccess">
 <view class="{{!(foregroundDenied || needSetting)?'locationAccessCompact':''}}">
 <button class="sdvBtn sdvBtnSm sdvBtnPaper" bindtap="openPermSettings" hover-class="sdvPressed">{{foregroundDenied || needSetting?'开启定位（可先手动选场）':'锁屏定位设置（可选）'}}</button>
@@ -7,31 +12,31 @@
 </view>
 </view>
 <view wx:if="{{!roomId}}" class="createContent">
+<view class="journalFrame"><view class="journalPaper">
+<view class="journalPins" aria-hidden="true"></view>
 <scroll-view class="roomBodyScroll" scroll-y scroll-top="{{roomScrollTop}}" bindscroll="rememberRoomScroll">
 <view class="createBody">
-<view class="sdvWoodCard createHeroCard">
-<view class="createHeroMedia">
-<image class="createHeroImg" src="/assets/sdv-v1/create-banner.png" mode="widthFix" aria-label="户外活动路线与集合点木牌横幅" />
+<view class="stepCard peopleStep">
+<view class="fieldHeading"><map-icon kind="team" size="22" tone="leaf" /><text>人数与目标</text></view>
+<view class="totalLine">
+<text class="totalTitle">总人数</text>
+<view class="totalStepper">
+<button class="totalStep" data-delta="-1" disabled="{{loading || total<=2}}" hover-class="sdvPressed" bindtap="stepTotal" aria-label="减少总人数">−</button>
+<view class="teamInputBox totalEntry">
+<input type="number" value="{{total}}" maxlength="2" data-field="total" placeholder="2–60" bindinput="teamInput" bindfocus="teamFocus" bindblur="teamBlur" class="{{editingField==='total'?'editing':''}}" disabled="{{loading}}" aria-label="总人数，2至60人" />
+<view wx:if="{{editingField!=='total'}}" class="teamValue" aria-hidden="true">{{total===''?'2–60':total}}<text wx:if="{{total!==''}}" class="peopleUnit">人</text></view>
+</view>
+<button class="totalStep" data-delta="1" disabled="{{loading || total>=60}}" hover-class="sdvPressed" bindtap="stepTotal" aria-label="增加总人数">+</button>
 </view>
 </view>
-<view class="sdvWoodCard stepCard">
-<button class="createFold" bindtap="toggleCreateTeams" hover-class="sdvPressed" aria-expanded="{{teamExpanded}}" disabled="{{loading || teamExpanded && !!teamError}}">
-<map-icon kind="team" size="18" tone="leaf" />
-<text class="createFoldText">{{teamError?'请检查人数和目标':total+'人｜'+catsCount+'猫'+miceCount+'鼠｜抓'+targetCount+'只'}}</text>
-<text class="createFoldAction">{{teamExpanded?'收起':'修改'}}</text>
+<button class="splitSummary" bindtap="toggleCreateTeams" hover-class="sdvPressed" aria-expanded="{{teamExpanded}}" aria-label="编辑猫鼠人数与捕鼠目标" disabled="{{loading || teamExpanded && !!teamError}}">
+<view class="splitCount"><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit"/><text>{{catsCount || '–'}} 猫</text></view>
+<view class="splitCount"><image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit"/><text>{{miceCount || '–'}} 鼠</text></view>
+<view class="splitCount"><map-icon kind="scan" size="18" tone="amber" /><text>抓 {{targetCount || '–'}} 只</text></view>
+<view class="splitEdit"><map-icon kind="{{teamExpanded?'chevronUp':'edit'}}" size="17" tone="amber" /></view>
 </button>
 <block wx:if="{{teamExpanded}}">
 <view class="teamInputs">
-<view class="teamField">
-<view class="teamFieldHead">
-<text class="teamFieldTitle">总人数</text>
-<text class="teamFieldSub">（2–60）</text>
-</view>
-<view class="teamInputBox">
-<input type="number" value="{{total}}" maxlength="2" data-field="total" placeholder="2–60" bindinput="teamInput" bindfocus="teamFocus" bindblur="teamBlur" class="{{editingField==='total'?'editing':''}}" aria-label="总人数" />
-<text wx:if="{{editingField!=='total'}}" class="teamValue {{total===''?'teamPlaceholder':''}}" aria-hidden="true">{{total===''?'2–60':total}}</text>
-</view>
-</view>
 <view class="teamField">
 <view class="teamFieldHead">
 <image class="teamFieldIcon" src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
@@ -74,17 +79,16 @@
 </view>
 </block>
 </view>
-<view class="sdvWoodCard stepCard venueStepCard {{updatedCard==='venue'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight">
+<view class="stepCard venueStepCard {{updatedCard==='venue'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight">
 <view class="stepHeader">
-<view class="sdvIconTitle">
-<map-icon kind="pin" size="18" tone="leaf" />
+<view class="fieldHeading">
+<map-icon kind="pin" size="22" tone="leaf" />
 <text>场地</text>
 </view>
-<text class="sdvBadge {{venue?'sdvBadgeGreen':'sdvBadgeGray'}}">{{venue?'已定':'待设'}}</text>
 </view>
 <view class="venueDropdown" hover-class="sdvPressed" bindtap="openVenueMapSheet" aria-label="选择场地地图">
 <view class="venueDropInner">
-<map-icon kind="map" size="16" tone="ink" />
+<image class="venueThumb" src="{{venueThumb || '/assets/sdv-v1/journal-day.jpg'}}" mode="aspectFit" aria-hidden="true" />
 <text class="venueDropValue">{{venueName}}</text>
 <text class="venueDropArrow" aria-hidden="true">▾</text>
 </view>
@@ -107,30 +111,26 @@
 <map wx:elif="{{nativeOnly && venue && mapPreviewMarkers.length}}" id="createVenueMap" class="venueGuideImage createVenueMap" latitude="{{mapPreviewLat}}" longitude="{{mapPreviewLng}}" scale="{{mapPreviewScale}}" polygons="{{mapPreviewPolygons}}" circles="{{mapPreviewCircles}}" markers="{{mapPreviewMarkers}}" enable-scroll="{{false}}" enable-zoom="{{false}}" enable-rotate="{{false}}" aria-label="自定义场地范围与集合点" />
 </view>
 </view>
-<view class="sdvWoodCard stepCard hostModeCard">
-<button class="createFold" bindtap="toggleHostOptions" hover-class="sdvPressed" aria-expanded="{{hostExpanded}}" disabled="{{loading}}">
-<map-icon kind="crown" size="17" tone="amber" />
-<text class="createFoldText">{{hostMode==='referee'?'纯裁判 · 不占名额':'房主参赛 · 占1名额'}}</text>
-<text class="createFoldAction">{{hostExpanded?'收起':'裁判设置'}}</text>
+<view class="stepCard hostModeCard">
+<button class="fieldHeading hostModeInfo" bindtap="toggleHostOptions" hover-class="sdvPressed" aria-label="查看房主席位说明" aria-expanded="{{hostExpanded}}">
+<map-icon kind="crown" size="22" tone="amber" /><text>房主身份</text><map-icon kind="info" size="15" tone="ink"/>
 </button>
-<view wx:if="{{hostExpanded}}" class="hostModeGrid">
-<view class="sdvPaperCard hostModeOption {{hostMode==='referee'?'hostModeActive hostModeRefActive':''}}" hover-class="sdvPressed" data-mode="referee" bindtap="selectHostMode" aria-label="纯裁判模式，全场视野，不占名额">
-<view class="hostModeHead">
-<text class="hostModeTitle">纯裁判模式</text>
-<view class="hostModeCheck {{hostMode==='referee'?'isChecked':''}}">
-<map-icon wx:if="{{hostMode==='referee'}}" kind="check" size="11" tone="light" />
-</view>
-</view>
-<text class="hostModeDesc">全场视野 · 不占名额</text>
-</view>
-<view class="sdvPaperCard hostModeOption {{hostMode==='player'?'hostModeActive hostModePlayerActive':''}}" hover-class="sdvPressed" data-mode="player" bindtap="selectHostMode" aria-label="房主参赛，手机按队伍视野，授权电脑可看全场">
-<view class="hostModeHead">
+<view class="hostModeGrid" aria-role="radiogroup">
+<view aria-role="radio" aria-checked="{{hostMode==='player'}}" class="hostModeOption {{hostMode==='player'?'hostModeActive hostModePlayerActive':''}}" hover-class="sdvPressed" data-mode="player" bindtap="selectHostMode" aria-label="房主参赛，手机按队伍视野，授权电脑可看全场">
+<image class="hostIcon" mode="aspectFit" src="/assets/sdv-v1/team-cat.png" aria-hidden="true" />
+<view class="modeText">
 <text class="hostModeTitle">房主参赛</text>
-<view class="hostModeCheck {{hostMode==='player'?'isChecked':''}}">
-<map-icon wx:if="{{hostMode==='player'}}" kind="check" size="11" tone="light" />
+<text wx:if="{{hostExpanded}}" class="hostModeDesc">手机按队伍视野 · 占 1 个名额</text>
 </view>
+<view class="modeRadio {{hostMode==='player'?'modeChosen':''}}" aria-hidden="true"></view>
 </view>
-<text class="hostModeDesc">手机按队伍视野</text>
+<view aria-role="radio" aria-checked="{{hostMode==='referee'}}" class="hostModeOption {{hostMode==='referee'?'hostModeActive hostModeRefActive':''}}" hover-class="sdvPressed" data-mode="referee" bindtap="selectHostMode" aria-label="纯裁判模式，全场视野，不占名额">
+<image class="hostIcon" mode="aspectFit" src="/assets/sdv-v1/field-whistle.svg" aria-hidden="true" />
+<view class="modeText">
+<text class="hostModeTitle">纯裁判模式</text>
+<text wx:if="{{hostExpanded}}" class="hostModeDesc">全场视野 · 不占名额</text>
+</view>
+<view class="modeRadio {{hostMode==='referee'?'modeChosen':''}}" aria-hidden="true"></view>
 </view>
 </view>
 <text wx:if="{{hostExpanded}}" class="hostModeDesc">两种身份均可授权电脑查看全场位置与轨迹。</text>
@@ -139,22 +139,52 @@
 <text class="errorText">{{error}}</text>
 <view class="errorClose" aria-hidden="true"><map-icon kind="close" size="14" tone="ink" /></view>
 </view>
+<view wx:if="{{!venue && !teamExpanded && !hostExpanded}}" class="createHeroCard" aria-hidden="true">
+<image class="createHeroImg" src="/assets/sdv-v1/spring-plan.jpg" mode="widthFix" aria-label="木桥边，橘猫和小灰鼠一起查看集合点路线图" />
+</view>
 </view>
 </scroll-view>
+<view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+</view>
+</view>
 <view class="sdvStickyBar roomFooterBar">
 <text wx:if="{{teamError}}" class="stickyHint" role="alert">{{teamError}}</text>
-<pixel-action wx:if="{{!venue}}" class="pixelControl" label="选集合点与活动范围" tone="green" disabled="{{loading || !!teamError}}" font-scale="{{fontScale}}" bindaction="openVenueActionSheet" />
-<pixel-action wx:else class="pixelControl" skin="/assets/pixel-v1/button-create-submit.png" label="创建活动" tone="green" loading="{{loading}}" disabled="{{loading || !!teamError || (!nativeOnly && !venueThumb && venueResource!=='ready')}}" font-scale="{{fontScale}}" bindaction="create" />
+<pixel-action wx:if="{{!venue}}" class="pixelControl" label="选集合点与活动范围" tone="orange" disabled="{{loading || !!teamError}}" font-scale="{{fontScale}}" bindaction="openVenueActionSheet" />
+<pixel-action wx:else class="pixelControl" label="创建活动" tone="orange" loading="{{loading}}" disabled="{{loading || !!teamError || (!nativeOnly && !venueThumb && venueResource!=='ready')}}" font-scale="{{fontScale}}" bindaction="create" />
 </view>
 </view>
 <view wx:else class="readyContent">
+<view class="journalFrame">
+<view class="journalPaper">
+<view class="journalPins" aria-hidden="true"></view>
 <scroll-view class="roomBodyScroll" scroll-y scroll-top="{{roomScrollTop}}" scroll-into-view="{{roomAnchor}}" bindscroll="rememberRoomScroll">
 <view class="readyBody">
-<view class="sdvWoodCard lobbySheet">
-<view wx:if="{{roster.length}}" class="startSummary">
-<view class="startSummaryHead">
-<text class="startCount">已就绪 {{readyCount}}/{{total}} 人</text>
-<button class="rosterJump" bindtap="showRoster" hover-class="sdvPressed">看成员 ↓</button>
+<view class="lobbySheet">
+<view class="inviteCard">
+<view class="inviteTopRow">
+<view class="sdvIconTitle">
+<map-icon kind="code" size="19" tone="leaf" />
+<text>房间号</text>
+</view>
+<view class="inviteBadgeGroup">
+<text wx:if="{{hostMode==='referee'}}" class="sdvBadge sdvBadgeAmber">{{isReferee?'主持裁判':'裁判局'}}</text>
+<text class="sdvBadge {{connection==='实时连接'?'sdvBadgeGreen':'sdvBadgeBlue'}}">{{devPreview?'预览':connection==='实时连接'?'在线':connection || '同步中'}}</text>
+<button wx:if="{{roster.length}}" class="rosterJump" bindtap="showRoster" hover-class="sdvPressed">看成员 ↓</button>
+</view>
+</view>
+<view class="codeRow">
+<text class="roomCode {{code && code.length===4?'shortCode':''}}" selectable bindtap="copy">{{code || '同步中'}}</text>
+<view class="codeIconGroup">
+<button class="sdvIconBtn sdvIconBtnSm {{copyTip==='已复制'?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="copy" disabled="{{!code}}" aria-label="复制房间码">
+<map-icon kind="{{copyTip==='已复制'?'check':'copy'}}" size="19" tone="{{copyTip==='已复制'?'light':'ink'}}" />
+</button>
+<button class="sdvIconBtn sdvIconBtnSm sdvBtnPaper" hover-class="sdvPressed" bindtap="invite" disabled="{{!code}}" aria-label="分享微信小程序码">
+<map-icon kind="code" size="20" tone="ink" />
+</button>
+<button class="sdvBtn sdvBtnSm bridgeButton codeShareBtn" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}" aria-label="微信转发邀请">
+<text>邀请</text>
+</button>
+</view>
 </view>
 </view>
 <view class="readyMapCard {{updatedCard==='venue'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight">
@@ -176,35 +206,8 @@
 </view>
 </view>
 </view>
-<view class="inviteCard">
-<view class="inviteTopRow">
-<view class="sdvIconTitle">
-<map-icon kind="code" size="17" tone="amber" />
-<text>房间码</text>
-</view>
-<view class="inviteBadgeGroup">
-<text wx:if="{{hostMode==='referee'}}" class="sdvBadge sdvBadgeAmber">{{isReferee?'主持裁判':'裁判局'}}</text>
-<text class="sdvBadge {{connection==='实时连接'?'sdvBadgeGreen':'sdvBadgeBlue'}}">{{devPreview?'预览':connection==='实时连接'?'在线':connection || '同步中'}}</text>
-</view>
-</view>
-<view class="codeRow">
-<text class="roomCode" selectable bindtap="copy">{{code || '同步中'}}</text>
-<view class="codeIconGroup">
-<button class="sdvIconBtn sdvIconBtnSm {{copyTip==='已复制'?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="copy" disabled="{{!code}}" aria-label="复制房间码">
-<map-icon kind="{{copyTip==='已复制'?'check':'copy'}}" size="17" tone="{{copyTip==='已复制'?'light':'ink'}}" />
-</button>
-<button class="sdvIconBtn sdvIconBtnSm sdvBtnPaper" hover-class="sdvPressed" bindtap="invite" disabled="{{!code}}" aria-label="邀请二维码">
-<map-icon kind="code" size="17" tone="ink" />
-</button>
-<button class="sdvBtn sdvBtnSm sdvBtnGreen codeShareBtn" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}" aria-label="微信转发邀请">
-<map-icon wx:if="{{viewportWidth>360}}" kind="share" size="15" tone="light" />
-<text>邀请</text>
-</button>
-</view>
-</view>
-</view>
 <view class="ruleSummaryCard">
-<button id="roomRules" class="sdvBtn sdvBtnSm sdvBtnPaper" bindtap="openGuide"><map-icon kind="rules" size="17" tone="amber" />查看玩法规则</button>
+<button id="roomRules" class="sdvBtn sdvBtnSm sdvBtnPaper" bindtap="openGuide"><map-icon kind="rules" size="17" tone="amber" />玩法规则　›</button>
 <view class="ruleMetricsGrid ruleMetricsTwo">
 <view class="ruleMetricTile {{owner?'ruleMetricTileTap':''}}" hover-class="sdvPressed" bindtap="onTapTeamSummary" aria-label="{{owner?'调整人数、阵营与捕鼠目标':'人数、阵营与捕鼠目标'}}">
 <view class="ruleMetricHead">
@@ -245,6 +248,7 @@
 <map-icon kind="team" size="17" tone="leaf" />
 <text wx:if="{{hostMode==='referee'}}">参赛 {{participantCount}}/{{rules?rules.total:total}} · 1裁判</text>
 <text wx:else>成员 {{roster.length}}/{{rules?rules.total:total}}</text>
+<text wx:if="{{roster.length}}" class="readyTally">{{readyCount}}人就绪</text>
 </view>
 <view class="rosterHeadRight">
 <location-signal wx:if="{{!devPreview && !isReferee}}" class="roomLocationSignal" signal="{{locationSignal}}" font-scale="{{fontScale}}" passive="{{true}}" bindtap="openSignalModal" />
@@ -257,7 +261,7 @@
 <view class="rosterGrid">
 <view wx:for="{{roster}}" wx:key="id" class="playerCard {{item.presence==='reconnecting'?'isOffline':''}} {{item.isReferee?'isRefereeCard':''}}" bindtap="onTapMemberCard" data-id="{{item.id}}" data-name="{{item.nickname}}" data-owner="{{item.isOwner || (item.isOwner===undefined && index===0)}}" data-referee="{{!!item.isReferee}}">
 <image wx:if="{{avatarPath && item.id===selfId}}" class="playerAvatar" src="{{avatarPath}}" mode="aspectFit" binderror="portraitError" aria-hidden="true"/>
-<image wx:else class="playerAvatar" src="/assets/sdv-v1/ready-avatar-{{rosterAvatars[item.id]!==undefined?rosterAvatars[item.id]:(index%8)}}.png" mode="aspectFit" aria-hidden="true" />
+<image wx:else class="playerAvatar" src="/assets/sdv-v1/guest-{{rosterAvatars[item.id]!==undefined?rosterAvatars[item.id]:(index%8)}}.png" mode="aspectFit" aria-hidden="true" />
 <view class="playerInfo">
 <view class="playerNameRow">
 <text class="playerName" aria-label="{{item.nickname}}">{{item.nickname}}</text>
@@ -302,20 +306,23 @@
 </view>
 </view>
 </scroll-view>
+<view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+</view>
+</view>
 <view class="sdvStickyBar roomFooterBar">
-<pixel-action wx:if="{{mapRetry}}" class="pixelControl" label="活动已开始 · 重试进入" tone="green" font-scale="{{fontScale}}" bindaction="enterMap" />
+<pixel-action wx:if="{{mapRetry}}" class="pixelControl" label="活动已开始 · 重试进入" tone="orange" font-scale="{{fontScale}}" bindaction="enterMap" />
 <text wx:elif="{{!roster.length}}" class="stickyHint">{{error?'暂未连上房间':'正在同步房间…'}}</text>
 <block wx:else>
 <text wx:if="{{actionHint || waitHint || !isReferee && (foregroundDenied || needSetting)}}" class="stickyHint" aria-live="polite">{{actionHint || (!isReferee && (foregroundDenied || needSetting)?'请开启定位，到场后再准备':waitHint)}}</text>
 <view class="roomActions {{owner && isReferee?'roomActionsReferee':(owner && ready?'roomActionsHostReady':'')}}">
-<pixel-action wx:if="{{!isReferee && (foregroundDenied || needSetting)}}" class="pixelControl" label="开启定位权限" tone="green" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="openPermSettings" />
-<pixel-action wx:elif="{{staleReady && !isReferee}}" class="pixelControl" label="刷新定位" tone="green" loading="{{readyBusy}}" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="refreshFix" />
-<pixel-action class="pixelControl" wx:elif="{{owner && !isReferee && !ready}}" label="完成我的定位准备" tone="green" loading="{{readyBusy}}" disabled="{{readyBusy || loading}}" font-scale="{{fontScale}}" bindaction="toggleReady" />
+<pixel-action wx:if="{{!isReferee && (foregroundDenied || needSetting)}}" class="pixelControl" label="开启定位权限" tone="orange" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="openPermSettings" />
+<pixel-action wx:elif="{{staleReady && !isReferee}}" class="pixelControl" label="刷新定位" tone="orange" loading="{{readyBusy}}" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="refreshFix" />
+<pixel-action class="pixelControl" wx:elif="{{owner && !isReferee && !ready}}" label="完成我的定位准备" tone="orange" loading="{{readyBusy}}" disabled="{{readyBusy || loading}}" font-scale="{{fontScale}}" bindaction="toggleReady" />
 <pixel-action class="pixelControl" wx:elif="{{owner && !isReferee && !canStart}}" label="{{startHint}}" tone="plain" disabled="{{true}}" font-scale="{{fontScale}}" />
-<pixel-action class="pixelControl" wx:elif="{{owner && canStart && !earlyStart}}" label="开始活动" tone="green" loading="{{loading}}" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="start" />
-<pixel-action class="pixelControl" wx:elif="{{owner && canStart}}" label="提前开始 · {{readyCount}}人" tone="green" loading="{{loading}}" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="start" />
+<pixel-action class="pixelControl" wx:elif="{{owner && canStart && !earlyStart}}" label="开始活动" tone="orange" loading="{{loading}}" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="start" />
+<pixel-action class="pixelControl" wx:elif="{{owner && canStart}}" label="提前开始 · {{readyCount}}人" tone="orange" loading="{{loading}}" disabled="{{loading || readyBusy}}" font-scale="{{fontScale}}" bindaction="start" />
 <pixel-action class="pixelControl" wx:elif="{{owner && isReferee}}" label="{{startHint}}" tone="plain" disabled="{{true}}" font-scale="{{fontScale}}" />
-<pixel-action class="pixelControl" wx:elif="{{!isReferee && !ready}}" label="定位准备" tone="green" loading="{{readyBusy}}" disabled="{{readyBusy || loading}}" font-scale="{{fontScale}}" bindaction="toggleReady" />
+<pixel-action class="pixelControl" wx:elif="{{!isReferee && !ready}}" label="定位准备" tone="orange" loading="{{readyBusy}}" disabled="{{readyBusy || loading}}" font-scale="{{fontScale}}" bindaction="toggleReady" />
 <pixel-action class="pixelControl" wx:if="{{!isReferee && ready}}" label="取消准备" tone="plain" disabled="{{readyBusy || loading}}" font-scale="{{fontScale}}" bindaction="toggleReady" />
 </view>
 </block>
@@ -343,13 +350,14 @@ bindcancel="closeInviteModal"
 bindclose="closeInviteModal"
 >
 <view class="inviteQrBody {{viewportHeight<=620 || viewportWidth<350 || fontScale>1.15?'compactInvite':''}}">
-<view wx:if="{{inviteQrLoading}}" class="inviteQrBox"><text class="inviteQrLoading">正在生成二维码…</text></view>
-<view wx:elif="{{inviteQrImage}}" class="inviteQrBox"><image class="inviteQrImg" src="{{inviteQrImage}}" mode="aspectFit" aria-label="{{devPreview?'演示插画':'房间邀请二维码'}}" /></view>
+<view wx:if="{{inviteQrLoading}}" class="inviteQrBox"><text class="inviteQrLoading">正在获取微信小程序码…</text></view>
+<view wx:elif="{{inviteQrImage}}" class="inviteQrBox"><image class="inviteQrImg" src="{{inviteQrImage}}" mode="aspectFit" bindtap="sendInviteCode" show-menu-by-longpress="{{inviteMini}}" aria-label="{{devPreview?'演示插画':inviteMini?'发送微信小程序码':'仅限小程序内扫码'}}" /></view>
 <text wx:if="{{inviteQrError}}" class="sdvError roomInlineError">{{inviteQrError}}</text>
 <view class="inviteQrCodeRow">
 <text class="inviteQrCode">{{code}}</text>
 </view>
 <text class="inviteQrHint">{{inviteJoinHint || '扫码或输入房间码加入当前活动'}}</text>
+<button wx:if="{{inviteMini}}" class="sdvBtn sdvBtnSm bridgeButton sendMiniCode" bindtap="sendInviteCode">发送小程序码</button>
 <view class="inviteQrActions">
 <button class="sdvBtn sdvBtnSm sdvBtnPaper" hover-class="sdvPressed" bindtap="copy" disabled="{{!code || devPreview}}" aria-label="复制房间码">
 <map-icon kind="{{copyTip==='已复制'?'check':'copy'}}" size="15" tone="ink" />

@@ -42,7 +42,8 @@ Page({
     const point=mapMarkers.board.guidePoint(p,simulated?'模拟本人':'本人');
     const markers=mapMarkers.board.native([point],this.data.mapScale,Date.now()).markers;
     if(simulated)markers[0].title='模拟本人位置';
-    this.setData({hasPosition:true,locDenied:false,simulated,locationText:simulated?'模拟定位 · '+p.label:'本人 · 精度约'+Math.round(p.accuracy)+'米',coordinateText:(simulated?'模拟 ':'')+'GCJ-02 '+p.lat.toFixed(6)+', '+p.lng.toFixed(6),locationError:this.data.modelMode?(projected?'3D近似参考，实地精度待核验':'位置超出模型参考，请切实时地图'):!this.data.artMode?'':projected?'OSM参考位置，实地精度待核验':notice,geoData:{points:[point],regions:[]},markers});
+    const quality=presentation.locationSignal?.({accuracy:p.accuracy,at:Date.now()});
+    this.setData({hasPosition:true,locDenied:false,simulated,locationText:simulated?p.label:(!p.accuracy?'精度未明':(quality?.tone==='weak'?'弱信号 · ':'')+'精度约 '+Math.ceil(p.accuracy)+' 米'),coordinateText:(simulated?'模拟 ':'')+'GCJ-02 '+p.lat.toFixed(6)+', '+p.lng.toFixed(6),locationError:this.data.modelMode?(projected?'3D近似参考，实地精度待核验':'位置超出模型参考，请切实时地图'):!this.data.artMode?'':projected?'OSM参考位置，实地精度待核验':notice,geoData:{points:[point],regions:[]},markers});
     if(centerRequested){
       if(!this.data.artMode&&!this.data.modelMode)mapCamera.locate(this,p,'guideMap',wx);
       else if(projected){this.needsInitialFocus=true;wx.nextTick(()=>this.onArtReady());}

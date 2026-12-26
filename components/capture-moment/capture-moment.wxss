@@ -5,7 +5,7 @@
   transform:translate(-50%,-50%);
   border:3px solid #442615;background:#fff0c6;
   box-shadow:0 0 0 2px #ffcf79,0 0 0 4px #592e17,0 6px 0 4px #351a13,0 14px 32px #38231055;
-  font-family:CatMouseFusionUI,ParkReplicaUI,sans-serif;color:#482911;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,sans-serif;color:#482911;
   animation:tagIn .16s ease-out both,tagOut .19s 1.83s ease-in forwards;
 }
 .scene{position:relative;width:100%;height:0;padding-bottom:50%;overflow:hidden;background:#d7effb}

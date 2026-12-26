@@ -31,3 +31,11 @@
 .sdvNight .calHintNote{color:#d8c29e;}
 .sdvNight.sdvDeepNight .calRow,.sdvNight.sdvDeepNight .calPickBar{background:#271e18;border-color:#6b533a;}
 .sdvNight.sdvDeepNight .calStatusText,.sdvNight.sdvDeepNight .calCoord{color:#efe2c9;}
+
+.calibrateScreen .calHead,.calibrateScreen .calCard{padding:4px 0 10px}
+.calibrateScreen .calStepTabs,.calibrateScreen .calStepTabs .sdvPill,.calibrateScreen .calPickBar{box-shadow:none;border:0;background:none;color:var(--paper-muted)}
+.calibrateScreen .calStepTabs .sdvPill{min-height:44px;border-bottom:2px solid var(--paper-line)}
+.calibrateScreen .calStepTabs .sdvPillActive{background:var(--paper-tint);color:var(--paper-leaf);border-color:var(--paper-leaf)}
+.calibrateScreen .calArt,.calibrateScreen .controlMapFrame{border:0;box-shadow:none}
+.calibrateScreen .calTitle,.calibrateScreen .calSummaryText,.calibrateScreen .calCopy{color:var(--paper-ink)}
+.calibrateScreen .calRow{border-color:var(--paper-line)}

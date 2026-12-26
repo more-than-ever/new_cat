@@ -1,9 +1,12 @@
 const samples=require('./samples');
 const preview=require('../../../utils/dev-preview');
+const presentation=require('../../../utils/presentation');
 const coord=p=>({latitude:p.lat,longitude:p.lng});
 const icons='/assets/map-markers-v3/';
 Page({
   onShareAppMessage(){return require('../../../utils/friend-share').card(this);},
+ onShow(){this.setData(presentation.metrics());},
+ onResize(event){this.setData(presentation.resize(event));},
  data:{mapNames:samples.map(v=>v.name),mapIndex:0,layoutIndex:0,wave:0,markers:[],circles:[],roads:[],showRoads:true,ready:false},
  onLoad(){
   if(!preview.enabled()){wx.reLaunch({url:'/pages/index/index'});return;}

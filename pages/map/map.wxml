@@ -1,6 +1,9 @@
 <view bindlayout="remeasureVenue" class="mapPage state-{{uiState}} {{terminal && uiState==='cancelled'?'sdvGrassCanvas':''}} {{terminal?'documentPage':'playPage'}} {{isReferee && !terminal?'refereePage':''}} {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--safe-bottom:{{safeBottom}}px;--tray-duration:{{devPreview && motionPreviewMs?motionPreviewMs:260}}ms">
 <view class="motionPreference" aria-hidden="true"></view>
-<nav-bar title="猫鼠行迹" pinned="{{terminal}}" preview="{{devPreview}}" custom="{{!!(match && !terminal)}}" appearance="{{themeMode}}">
+<nav-bar title="{{terminal?'本场战报':'猫鼠行迹'}}" preview="{{devPreview && !terminal}}" custom="{{!!match}}" appearance="{{themeMode}}">
+<button wx:if="{{terminal}}" class="reportHome" bindtap="goHome" aria-label="{{devPreview?'返回调试台':'返回首页'}}">
+  <map-icon kind="report-house" size="23" tone="{{nightMode?'light':'ink'}}" aria-hidden="true" /><text class="journalTitle">本场战报</text>
+</button>
 <view wx:if="{{match && !terminal}}" class="hudPlaque navRolePlaque {{isReferee?'role-referee':'role-'+match.myRole}}" role="button" data-tab="team" bindtap="openDrawer" aria-label="{{roleText}}，{{phaseText}}，查看图例和成员">
 <pixel-glyph wx:if="{{isReferee}}" kind="crown" size="18" tone="amber" />
 <image wx:else class="hudAvatar" src="{{(match && match.myRole==='mouse')?'/assets/sdv-v1/team-mouse.png':'/assets/sdv-v1/team-cat.png'}}" mode="aspectFit" aria-hidden="true" />
@@ -26,21 +29,9 @@
 <button wx:elif="{{roomId && offline && connection!=='身份失效'}}" class="sdvBtn sdvBtnGreen sdvBtnSm" bindtap="poll">重试同步</button>
 <button class="sdvBtn sdvBtnWood sdvBtnSm" bindtap="goHome">返回首页</button>
 </view>
-<scroll-view wx:elif="{{terminal}}" scroll-y class="terminalScroll">
+<block wx:elif="{{terminal}}">
+<scroll-view scroll-y="{{true}}" class="terminalScroll">
 <view class="terminalWrap">
-<view class="sdvWoodCard summaryHeroCard resultSceneCard resultScene-{{uiState}}">
-<view class="resultHeroHeading">
-<view class="resultTitleRow">
-<image wx:if="{{uiState==='catWin' || uiState==='mouseWin'}}" class="resultRoleGlyph" src="{{uiState==='catWin'?'/assets/sdv-v1/team-cat.png':'/assets/sdv-v1/team-mouse.png'}}" mode="aspectFit" aria-hidden="true" />
-<pixel-glyph wx:else kind="flag" size="14" tone="amber" />
-<text class="resultHeroTitle">{{uiState==='catWin'?'猫队获胜':uiState==='mouseWin'?'鼠队获胜':'场次已取消'}}</text>
-</view>
-<view wx:if="{{uiState!=='cancelled'}}" class="resultPersonal">
-<text>{{isReferee?'场外裁判':match.myRole==='cat'?'我 · 猫队':match.myRole==='mouse'?'我 · 鼠队':'场外观战'}}</text>
-<text wx:if="{{!isReferee && uiState!=='cancelled' && (match.myRole==='mouse' || match.myRole==='cat')}}" class="resultPersonalTone">{{match.myStatus==='left'?'已退出':((match.myRole==='cat' && uiState==='catWin') || (match.myRole==='mouse' && uiState==='mouseWin'))?'本队获胜':'本队惜败'}}</text>
-</view>
-</view>
-<text wx:if="{{resultWhy}}" class="resultWhy">{{resultWhy}}</text>
 <view wx:if="{{!resultArtFailed && (uiState==='catWin' || uiState==='mouseWin')}}" class="resultArtStage">
 <view class="resultArtMedia">
 <image class="resultHero resultSceneImage" src="/assets/sdv-v1/{{uiState==='catWin'?'result-cat-sdv.png':'result-mouse-sdv.png'}}" data-art-key="{{resultArtKey}}" binderror="onResultArtError" mode="aspectFit" aria-label="猫鼠行迹结算插画" />
@@ -52,6 +43,22 @@
 </view>
 </view>
 <view wx:else class="resultArtFallback" aria-label="结算插画暂不可用"><text>本场结果已保存</text><button class="sdvBtn sdvBtnSm sdvBtnPaper" bindtap="retryResultArt">重试加载插画</button></view>
+<view class="journalFrame">
+<view class="journalPaper">
+<view class="journalPins" aria-hidden="true"></view>
+<view class="summaryHeroCard resultSceneCard resultScene-{{uiState}}">
+<view class="resultHeroHeading">
+<view class="resultTitleRow">
+<image wx:if="{{uiState==='catWin' || uiState==='mouseWin'}}" class="resultRoleGlyph" src="{{uiState==='catWin'?'/assets/sdv-v1/team-cat.png':'/assets/sdv-v1/team-mouse.png'}}" mode="aspectFit" aria-hidden="true" />
+<pixel-glyph wx:else kind="flag" size="14" tone="amber" />
+<text class="resultHeroTitle">{{uiState==='catWin'?'猫队获胜':uiState==='mouseWin'?'鼠队获胜':'场次已取消'}}</text>
+</view>
+<view wx:if="{{uiState!=='cancelled'}}" class="resultPersonal">
+<text>{{isReferee?'场外裁判':match.myRole==='cat'?'我 · 猫队':match.myRole==='mouse'?'我 · 鼠队':'场外观战'}}</text>
+<text wx:if="{{!isReferee && uiState!=='cancelled' && (match.myRole==='mouse' || match.myRole==='cat')}}" class="resultPersonalTone">{{match.myStatus==='left'?'已退出':((match.myRole==='cat' && uiState==='catWin') || (match.myRole==='mouse' && uiState==='mouseWin'))?'本队获胜':'本队惜败'}}</text>
+</view>
+</view>
+<text wx:if="{{resultWhy && !(lastCaptureText && match.reason==='capture_target')}}" class="resultWhy">{{resultWhy}}</text>
 <text wx:if="{{lastCaptureText}}" class="lastCapture" role="status">{{lastCaptureText}}</text>
 <view class="resultStats">
 <view class="resultMetric"><text class="statLabel">已抓 / 目标</text><text class="statValue">{{match.captured}} / {{match.target}}</text></view>
@@ -60,63 +67,47 @@
 <text class="statLabel">我的积分</text><text class="statValue">{{match.myScore}}</text>
 </view>
 </view>
-<button wx:if="{{!devPreview && !isReferee && (match.myRole==='cat' || match.myRole==='mouse')}}" class="sdvBtn sdvBtnPaper sdvBtnSm" open-type="share">分享我的战报</button>
 </view>
-<view wx:if="{{uiState==='mouseWin' || uiState==='catWin' || uiState==='cancelled'}}" class="sdvPaperCard resultMapCard {{uiState==='cancelled'?'resultCancelledCard':''}}">
-<block wx:if="{{uiState==='mouseWin' || uiState==='catWin'}}">
+<view class="resultMapCard">
 <view class="resultMapHeader">
-<view class="sdvIconTitle">
-<pixel-glyph kind="map" size="14" tone="leaf" />
-<text class="resultHeroVenue">{{venueName}}</text>
+  <view class="sdvIconTitle">
+    <pixel-glyph kind="flag" size="16" tone="leaf" />
+    <text class="resultHeroVenue">{{hasVenuePreview || reportRoute?venueName:'活动归档说明'}}</text>
+  </view>
+  <view wx:if="{{reportRoute && viewportWidth>=370 && fontScale<=1.15}}" class="reportRouteKey">
+    <block wx:if="{{!reportRoute.single}}"><text>起</text><text>终</text></block><text wx:else>散点</text>
+  </view>
+  <button wx:if="{{reportRoute && !offline}}" class="seeFullRoute" hover-class="sdvPressed" bindtap="openResultMap" aria-label="打开个人轨迹大图">看大图 <pixel-glyph kind="chevronRight" size="13" tone="leaf" /></button>
+  <text wx:elif="{{viewportWidth>=350 && fontScale<=1.15 && hasVenuePreview}}" class="resultSectionCaption">{{routeHint || '双指可缩放'}}</text>
 </view>
-<text wx:if="{{viewportWidth>=350 && fontScale<=1.15}}" class="resultSectionCaption">双指可缩放</text>
+<view wx:if="{{hasVenuePreview || reportRoute || uiState!=='cancelled'}}" class="resultMap">
+  <map wx:if="{{reportRoute && !reportRoute.art}}" class="gameMap" latitude="{{reportRoute.center.latitude}}" longitude="{{reportRoute.center.longitude}}" scale="17" include-points="{{reportRoute.fit}}" polyline="{{reportRoute.lines}}" circles="{{reportRoute.dots}}" bindtap="openResultMap" show-location="{{false}}" enable-zoom="{{true}}" enable-scroll="{{true}}" />
+  <map wx:elif="{{venueMapId==='native-gcj02-v1' || !mapCompatible}}" class="gameMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{mapScale}}" circles="{{circles}}" markers="{{markers}}" polygons="{{venuePolygons}}" />
+  <venue-art wx:else class="venueArt" style="--venue-dock-display:none" image-id="{{venueMapId}}" src="{{parkArt}}" registration="{{mapCalibration}}" osm-reference="{{true}}" geo-data="{{reportRoute.art?reportRoute:geoData}}" bindrouteopen="openResultMap" auto-tour="{{false}}" compact="{{true}}" layout-key="{{viewportWidth+'x'+viewportHeight+'-'+fontScale}}" />
 </view>
-<view class="resultMap">
-<map wx:if="{{venueMapId==='native-gcj02-v1' || !mapCompatible}}" class="gameMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{mapScale}}" circles="{{circles}}" markers="{{markers}}" polygons="{{venuePolygons}}" />
-<venue-art wx:else class="venueArt" style="--venue-dock-display:none" image-id="{{venueMapId}}" src="{{parkArt}}" registration="{{mapCalibration}}" osm-reference="{{true}}" geo-data="{{geoData}}" auto-tour="{{false}}" compact="{{true}}" layout-key="{{viewportWidth+'x'+viewportHeight+'-'+fontScale}}" />
-</view>
-</block>
-<block wx:elif="{{uiState==='cancelled'}}">
-<view class="resultMapHeader">
-<view class="sdvIconTitle">
-<pixel-glyph kind="map" size="14" tone="leaf" />
-<text class="resultHeroVenue">{{hasVenuePreview?venueName:'活动归档说明'}}</text>
-</view>
-</view>
-<view wx:if="{{hasVenuePreview}}" class="resultMap resultMapCancelled">
-<map wx:if="{{venueMapId==='native-gcj02-v1' || !mapCompatible}}" class="gameMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{mapScale}}" circles="{{circles}}" markers="{{markers}}" polygons="{{venuePolygons}}" />
-<venue-art wx:else class="venueArt" style="--venue-dock-display:none" image-id="{{venueMapId}}" src="{{parkArt}}" registration="{{mapCalibration}}" osm-reference="{{true}}" geo-data="{{geoData}}" auto-tour="{{false}}" compact="{{true}}" layout-key="{{viewportWidth+'x'+viewportHeight+'-'+fontScale}}" />
-</view>
-<view class="sdvGuideTip cancelledGuideTip">
-<view class="sdvGuideDot"></view>
-<text>已保留本场记录，可查看复盘或回房间准备。</text>
-</view>
-</block>
-<view wx:if="{{!devPreview && !offline && (canTrackSelf || canTrackAll)}}" class="trackResultActions">
-<button wx:if="{{canTrackSelf}}" class="sdvBtn sdvBtnWood sdvBtnSm" bindtap="openTracks" data-scope="self">
-<pixel-glyph kind="image" size="14" tone="ink" />
-<text>我的轨迹</text>
-</button>
-<button wx:if="{{canTrackAll}}" class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="openTracks" data-scope="all">
-<pixel-glyph kind="download" size="14" tone="ink" />
-<text>全员轨迹</text>
-</button>
-</view>
-<text wx:elif="{{!devPreview && !offline && trackNotice}}" class="recordNote">{{trackNotice}}</text>
-</view>
-<view class="resultActions">
-<pixel-action class="pixelControl" wx:if="{{canReplay}}" skin="/assets/pixel-v1/button-catwin-replay.png" label="{{owner?'回房间准备下一场':'返回房间等下一场'}}" tone="green" font-scale="{{fontScale}}" bindaction="replay" />
-<text wx:else class="waitingHost">{{offline?'重连后可开始下一场':'等待组织者发起下一场'}}</text>
-<text wx:if="{{replayError}}" class="sdvError">{{replayError}}</text>
+<text wx:if="{{uiState==='cancelled'}}" class="recordNote">已保留本场记录，可查看复盘或回房间准备。</text>
+<text wx:if="{{!devPreview && !offline && trackNotice}}" class="recordNote">{{trackNotice}}</text>
 <view class="resultSubActions">
-<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-catwin-details.png" label="详细复盘" tone="plain" font-scale="{{fontScale}}" bindaction="toggleDrawer" />
-<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-catwin-home.png" label="首页" tone="plain" font-scale="{{fontScale}}" bindaction="goHome" />
+  <button wx:if="{{!devPreview && !offline && (canTrackSelf || canTrackAll)}}" class="routeLink" bindtap="openTracks" hover-class="sdvPressed" data-scope="{{canTrackSelf?'self':'all'}}">
+    <pixel-glyph kind="route" size="18" tone="leaf" /><text>行动轨迹</text>
+  </button>
+  <pixel-action class="pixelControl" skin="/assets/pixel-v1/button-catwin-details.png" label="详细复盘" tone="plain" font-scale="{{fontScale}}" bindaction="toggleDrawer" />
 </view>
 </view>
-
-<image class="sdvMeadowFooter meadowBleed14" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
+<view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+</view>
+</view>
 </view>
 </scroll-view>
+<view class="resultActions">
+  <text wx:if="{{replayError}}" class="sdvError">{{replayError}}</text>
+  <view class="reportBottomRow">
+    <button wx:if="{{!devPreview && !isReferee && (match.myRole==='cat' || match.myRole==='mouse')}}" class="sdvBtn bridgeButton bridgeCream reportShare" open-type="share"><pixel-glyph kind="share" size="16" tone="amber" />分享战报</button>
+    <pixel-action class="pixelControl" wx:if="{{canReplay}}" skin="/assets/pixel-v1/button-catwin-replay.png" label="{{owner?'回房间准备下一场':'返回房间等下一场'}}" tone="orange" font-scale="{{fontScale}}" bindaction="replay" />
+    <text wx:else class="waitingHost">{{offline?'重连后可开始下一场':'等待组织者发起下一场'}}</text>
+  </view>
+</view>
+</block>
 <block wx:else>
 <view class="playSurface">
 <view class="playField">
@@ -486,29 +477,37 @@
 </view>
 </scroll-view>
 </view>
-<view wx:if="{{codeOpen}}" class="codeMask" bindtap="closeCode" catchtouchmove="ignoreTouch"></view>
+<view wx:if="{{codeOpen}}" class="codeMask" catchtap="closeCode" catchtouchmove="ignoreTouch" aria-label="点周围关闭核验码"></view>
 <view wx:if="{{codeOpen}}" class="codeSheet" role="dialog" aria-label="现场核验码">
-<view class="codeSheetHeader">
-<view class="sdvIconTitle">
-<pixel-glyph kind="code" size="18" tone="muted" />
-<text>现场核验码</text>
-</view>
-<view class="drawerClose">
-<button class="sheetCloseButton" bindtap="closeCode" aria-label="关闭核验码"><pixel-glyph kind="close" size="16" tone="ink" /></button>
-</view>
-</view>
-<scroll-view scroll-y class="codeSheetBody">
-<view class="codeSafety"><image class="codeBuddy" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true" />双方停稳，让猫扫码</view>
-<view class="inlineQr">
-<view wx:if="{{devPreview}}" class="codePlaceholder"><image src="/assets/sdv-v1/demo-cat-mouse.png" mode="aspectFit" /><text>演示码 · 不可扫描</text></view>
-<image wx:elif="{{image && seconds>0}}" src="{{image}}" mode="aspectFit" aria-label="本场现场动态核验码" />
-<view wx:else class="codePlaceholder"><text>{{codeError?'无法生成':'更新中…'}}</text></view>
-</view>
-<text class="codeExpiry">{{devPreview?'15s 示例':seconds>0?seconds+'s 自动更新':'等待核验码'}}</text>
-<text wx:if="{{codeError}}" class="sdvError codeFailure">{{codeError}}</text>
-<button wx:if="{{devPreview}}" class="sdvBtn sdvBtnGreen sdvBtnSm" bindtap="previewCapture">预演被抓动效</button>
-<text wx:else class="codeFootnote">核验成功后自动收起</text>
-</scroll-view>
+  <view class="journalPals" aria-hidden="true"><include src="/utils/peek-pals.wxml" /></view>
+  <view class="journalFrame">
+    <view class="journalPaper">
+      <view class="journalPins" aria-hidden="true"></view>
+      <view class="codeSheetHeader">
+        <text>现场核验码</text>
+        <button class="sheetCloseButton" bindtap="closeCode" aria-label="关闭核验码"><pixel-glyph kind="close" size="19" tone="ink" /></button>
+      </view>
+      <scroll-view scroll-y="{{true}}" class="codeSheetBody">
+        <view class="inlineQr">
+          <view wx:if="{{devPreview}}" class="codePlaceholder">
+            <image src="/assets/sdv-v1/demo-cat-mouse.png" mode="aspectFit" />
+            <text>演示码 · 不可扫描</text>
+          </view>
+          <image wx:elif="{{image && seconds>0}}" src="{{image}}" mode="aspectFit" aria-label="本场现场动态核验码" />
+          <view wx:else class="codePlaceholder"><text>{{codeError?'无法生成':'更新中…'}}</text></view>
+        </view>
+        <view class="codeExpiry" role="status">
+          <map-icon kind="clock" size="19" tone="amber"/>
+          <text>{{devPreview?'15 秒 · 示例':seconds>0?seconds+' 秒内自动刷新':'等待核验码'}}</text>
+        </view>
+        <text wx:if="{{codeError}}" class="sdvError codeFailure">{{codeError}}</text>
+        <view class="codeSafety">双方停稳，让猫扫码</view>
+        <button wx:if="{{devPreview}}" class="sdvBtn bridgeButton sdvBtnSm" bindtap="previewCapture">预演被抓动效</button>
+        <text wx:else class="codeFootnote">核验成功后自动收起</text>
+      </scroll-view>
+      <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+    </view>
+  </view>
 </view>
 <sdv-modal
 visible="{{rulingModal.visible}}"

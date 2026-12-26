@@ -236,14 +236,17 @@ test('pixel asset extraction excludes map slices and retains historical v3 lock 
   assert.match(read('components/venue-art/venue-art.wxml'),/mode="aspectFit"/);
 });
 
-test('pixel font embeds exactly the retained 107816-byte variable WOFF with its OFL license',()=>{
+test('preserve the licensed 107816-byte master and embed only the variable glyphs missing from Fusion',()=>{
   const m=manifest(),font=m.files.find(f=>f.path.endsWith('.woff')),license=m.files.find(f=>f.path.endsWith('FONT-LICENSE.txt'));
   assert.ok(font&&license);const buffer=bytes(font.path);assert.equal(buffer.length,107816);assert.equal(m.budget.fontBytes,107816);
   assert.equal(sha(buffer),font.sha256);assert.deepEqual(buffer,bytes(font.source));
-  const css=read('utils/pixel-font.wxss'),encoded=css.match(/base64,([A-Za-z0-9+/=]+)/);assert.ok(encoded);assert.deepEqual(Buffer.from(encoded[1],'base64'),buffer);
+  const css=read('utils/pixel-font.wxss'),encoded=css.match(/base64,([A-Za-z0-9+/=]+)/);assert.ok(encoded);const fallback=Buffer.from(encoded[1],'base64');
+  assert.equal(fallback.toString('ascii',0,4),'wOFF');
+  assert.equal(sha(fallback),'104b4d0214bd233d97c3b52fdcbd6aa635e2d7ad092826d821acbb99e480609d');
   assert.match(css,/font-family\s*:\s*['"]?ParkReplicaUI/);assert.match(css,/font-weight\s*:\s*100\s+900/);
   assert.equal(sha(bytes(license.path)),license.sha256);assert.deepEqual(bytes(license.path),bytes(license.source));assert.match(read(license.path),/SIL OPEN FONT LICENSE Version 1\.1/);
-  assert.match(read('app.wxss'),/@import "\.\/utils\/pixel-font\.wxss"/);assert.match(read('utils/pixel-theme.wxss'),/ParkReplicaUI,"PingFang SC"/);
+  assert.match(read('app.wxss'),/@import "\.\/utils\/pixel-font\.wxss"/);assert.match(read('app.wxss'),/@import "\.\/utils\/spring-font\.wxss"/);
+  assert.match(read('utils/pixel-theme.wxss'),/CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC"/);
 });
 
 

@@ -1,5 +1,13 @@
 // Local display only. A quote and a fulfilled order both come from the server.
 const TIERS = [{capacity:15, points:10}, {capacity:30, points:20}, {capacity:60, points:40}];
+// All welcome passes are interchangeable. Keep prices in sync with the
+// capacity selector. The backend still authorizes the quote and redemption.
+function cardPlans() {
+  return TIERS.map(t=>({capacity:t.capacity,cards:t.points/10}));
+}
+function cardSlots(remaining) {
+  return [[],['center'],['pairLeft','pairRight'],['left','right','center']][remaining] || [];
+}
 const STATUS = {
   pending:'确认中', fulfilled:'已开通', review:'待复核', refunded:'已退款', closed:'已关闭'
 };
@@ -112,4 +120,4 @@ function orderInfo(o) {
     when:date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+' '+pad(date.getHours())+':'+pad(date.getMinutes())
   };
 }
-module.exports={describe,extension,eligible,validQuote,sameQuote,matchesOrder,validPayment,money,packages,orderInfo};
+module.exports={cardPlans,cardSlots,describe,extension,eligible,validQuote,sameQuote,matchesOrder,validPayment,money,packages,orderInfo};

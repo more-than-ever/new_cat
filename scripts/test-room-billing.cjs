@@ -372,3 +372,45 @@ test('only the same active foreground room can preserve an existing location ses
   loc.canBackground=()=>true;
   assert.equal(map.keepRoomTracking(),true);
 });
+
+test('a single type of welcome pass, no phantom cards at zero, every fresh tier includes two hours',async()=>{
+  const service=require('../cat-mouse-server/v2/room-billing');
+  const {cardCost}=require('../cat-mouse-server/v2/room-cards');
+  const room={owner_id:'alice',state:{members:[{id:'alice'}],rules:{hidingMs:60000,chasingMs:840000}}};
+  const now=Date.now();
+  assert.deepEqual(billing.cardPlans(),[15,30,60].map(capacity=>({capacity,cards:cardCost(0,capacity)})));
+  for (const {capacity,cards} of billing.cardPlans()) {
+    const order=service.quote(room,{capacity},now);
+    assert.equal(order.totalHours,2);
+    assert.equal(order.amountFen,cards*1000);
+  }
+  for (let remaining=0;remaining<=3;++remaining) {
+    const {page}=await load({bill:{mode:'observe',paymentReady:false},state:{roomCards:{granted:3,remaining}}});
+    assert.equal(page.data.cards.slots.length,remaining);
+    assert.equal(new Set(page.data.cards.slots).size,remaining);
+    assert.deepEqual(page.data.cards.plans,billing.cardPlans());
+    assert.equal(page.data.canRedeem,false);
+  }
+  for(const file of ['components/welcome-letter/welcome-letter.wxml','room-tools/pages/billing/billing.wxml']){
+    assert.match(read(file),/golden-pass\.svg/);
+    assert.doesNotMatch(read(file),/letter\/pass\.svg|team-(cat|mouse)\.png/);
+  }
+});
+test('more players change card cost only, adding time is a separate action',()=>{
+  const b=require('../cat-mouse-server/v2/room-billing');
+  const {cardCost}=require('../cat-mouse-server/v2/room-cards');
+  const room={owner_id:'alice',state:{members:[{id:'alice'}],rules:{hidingMs:60000,chasingMs:840000}}};
+  const now=Date.now();
+  b.apply(room,b.quote(room,{capacity:15},now),now);
+  room.state.billing.usedMs=room.state.billing.roomUsedMs=30*60000;
+  for(const [from,capacity,price] of [[15,30,1],[30,60,2]]){
+    const upgrade=b.quote(room,{capacity},now);
+    assert.equal(cardCost(from,capacity),price);
+    assert.equal(upgrade.totalHours,2);
+    b.apply(room,upgrade,now);
+    assert.equal(b.describe(room,now).remainingSeconds,90*60);
+  }
+  const next=b.quote(room,{capacity:60,addHours:1},now);
+  b.apply(room,next,now);
+  assert.equal(b.describe(room,now).remainingSeconds,150*60);
+});

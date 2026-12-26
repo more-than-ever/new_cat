@@ -15,23 +15,23 @@ function playerMetrics(p){
 }
 Page({
   onShareAppMessage(){return require('../../../utils/friend-share').card(this,'result',require('../../../utils/v2'));},
- data:{matchId:'',scope:'self',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,loading:false,exporting:false,loaded:false,error:'',notice:'',pointCount:0,playerCount:0,fileName:'',players:[],polylines:[],markers:[],latitude:32.0584,longitude:118.7968,exportSheetOpen:false,exportSheetItems:[{id:'csv',label:'导出 CSV 表格',hint:'保留 GCJ-02 原始坐标、时间戳与精度'},{id:'geojson',label:'导出 GeoJSON 路线',hint:'转换为近似 WGS84，适合地图工具打开'}]},
- onLoad(o){this.serial=0;this.files=new Set();this.setData({...presentation.metrics(),matchId:o.matchId||'',scope:o.scope==='all'?'all':'self'});},
+ data:{matchId:'',largeMap:false,fitPoints:[],scope:'self',canSwitch:false,fontScale:1,navHeight:64,themeMode:'day',nightMode:false,loading:false,exporting:false,loaded:false,localRoute:false,error:'',notice:'',pointCount:0,playerCount:0,fileName:'',players:[],polylines:[],markers:[],latitude:32.0584,longitude:118.7968,exportSheetOpen:false,exportSheetItems:[{id:'csv',label:'导出 CSV 表格',hint:'保留 GCJ-02 原始坐标、时间戳与精度'},{id:'geojson',label:'导出 GeoJSON 路线',hint:'转换为近似 WGS84，适合地图工具打开'}]},
+ onLoad(o){this.serial=0;this.files=new Set();this.setData({...presentation.metrics(),matchId:o.matchId||'',largeMap:o.large==='1',scope:o.scope==='all'?'all':'self'});},
  onShow(){
   this.active=true;
   const viewer=wx.getStorageSync('v2UserId'),mode=presentation.readThemeMode();
   this.setData({themeMode:mode,nightMode:mode!=='day'});
   // Keep the native map mounted across the poster and file-share surfaces.
   if(viewer&&viewer===this.viewer&&this.raw&&this.data.loaded&&!this.expired()){
-    this.setData({exporting:!!this.sharing,...(this.sendResult||{})});this.sendResult=null;return;
+    this.setData({loading:false,exporting:!!this.sharing,...(this.sendResult||{})});this.sendResult=null;return;
   }
   this.serial++;this.raw=null;this.viewer=viewer;this.exportPath=null;this.sendResult=null;this.sharing=null;
-  this.setData({fileName:'',notice:'',settlementLabel:'',canPoster:false,loaded:false,loading:false,exporting:false,exportSheetOpen:false,pointCount:0,playerCount:0,polylines:[],markers:[],players:[]});
+  this.setData({canSwitch:false,localRoute:false,fileName:'',notice:'',settlementLabel:'',canPoster:false,loaded:false,loading:false,exporting:false,exportSheetOpen:false,pointCount:0,playerCount:0,polylines:[],markers:[],players:[],fitPoints:[]});
   this.load();
  },
- expired(){return Number.isFinite(this.raw?.expiresAt)&&Date.now()>this.raw.expiresAt;},
+ expired(){return Number.isFinite(this.raw?.expiresAt)&&Date.now()>=this.raw.expiresAt;},
  validTrack(){
-  if(!this.active||!this.raw||!this.viewer||this.viewer!==wx.getStorageSync('v2UserId'))return false;
+  if(!this.active||this.data.loading||!this.raw||!this.viewer||this.viewer!==wx.getStorageSync('v2UserId'))return false;
   if(this.expired()){this.onShow();return false;}
   return true;
  },
@@ -39,21 +39,59 @@ Page({
   this.active=false;this.serial++;
   if(this.viewer!==wx.getStorageSync('v2UserId')||this.expired()){
     this.raw=null;this.exportPath=null;this.sendResult=null;this.sharing=null;
-    this.setData({loaded:false,canPoster:false,polylines:[],markers:[],players:[],fileName:'',notice:''});
+    this.setData({loaded:false,canPoster:false,polylines:[],markers:[],players:[],fitPoints:[],fileName:'',notice:''});
   }
  },
  onUnload(){this.sharing=null;this.onHide();this.raw=null;for(const p of this.files||[])try{wx.getFileSystemManager().unlinkSync(p);}catch{}this.files?.clear();},
  onResize(e){this.setData(presentation.resize(e));},
  backToReport(){wx.navigateBack({fail:()=>wx.reLaunch({url:'/pages/index/index'})});},
- async load(){if(!this.active||this.data.loading)return;if(!this.data.matchId){this.setData({error:'缺少对局参数，请从房间或历史记录打开'});return;}const run=this.serial;this.setData({loading:true,error:''});try{await api.session();if(!this.viewer&&typeof wx!=='undefined'&&'getStorageSync' in wx){try{this.viewer=wx.getStorageSync('v2UserId');}catch{}}const r=await api.tracks(this.data.matchId,this.data.scope);if(!this.active||run!==this.serial)return;if(!this.viewer||this.viewer!==wx.getStorageSync('v2UserId'))throw Error('当前账号已更换，请重新进入');
-  if(r?.matchId!==this.data.matchId||r.scope!==this.data.scope||r.schema!=='tracks-v1'||r.coordinateSystem!=='gcj02'||!Array.isArray(r.players)||r.players.some(p=>!p||!Array.isArray(p.points)))throw Error('轨迹响应不匹配');
+ // Both scopes require affirmative rights from the archived result. An all-team
+ // request always fetches online. Keep the current map if a switch fails.
+ switchScope(){
+  if(!this.validTrack()||!this.data.canSwitch||this.data.exporting||this.data.exportSheetOpen)return;
+  return this.readScope(this.data.scope==='all'?'self':'all');
+ },
+ load(){return this.readScope(this.data.scope);},
+ async readScope(scope){
+  if(!this.active||this.data.loading)return;
+  if(!this.data.matchId){this.setData({error:'缺少对局参数，请从房间或历史记录打开'});return;}
+  const run=this.serial=(this.serial||0)+1,switching=scope!==this.data.scope;
+  this.setData({loading:true,error:''});
+  try{
+  await api.session();
+  if(!this.active||run!==this.serial)return;
+  const who=wx.getStorageSync('v2UserId');
+  if(!this.viewer)this.viewer=who;
+  if(!who||this.viewer!==who)throw Error('当前账号已更换，请重新进入');
+  const r=await api.tracks(this.data.matchId,scope);
+  if(!this.active||run!==this.serial)return;
+  if(this.viewer!==wx.getStorageSync('v2UserId'))throw Error('当前账号已更换，请重新进入');
+  if(Number.isFinite(r?.expiresAt)&&Date.now()>=r.expiresAt)throw Object.assign(Error('轨迹已过期'),{code:'TRACK_EXPIRED'});
+  if(r?.matchId!==this.data.matchId||r.scope!==scope||r.schema!=='tracks-v1'||r.coordinateSystem!=='gcj02'||!Array.isArray(r.players)||r.players.some(p=>!p||!Array.isArray(p.points)))throw Error('轨迹响应不匹配');
   if(r.scope==='all'&&r.canExportAll!==true)throw Error('无权查看全员轨迹');
   const mine=r.players.find(p=>p.id===this.viewer);
   if(r.scope==='self'&&(!mine||r.players.length!==1))throw Error('本人轨迹响应不匹配');
-  this.raw=r;const polylines=[],markers=[];let count=0,first;
-  for(const p of r.players){count+=p.points.length;first=first||p.points[0];for(const part of exporter.segments(p.points)){if(part.length>1)polylines.push({points:part.map(q=>({latitude:q.lat,longitude:q.lng})),color:p.role==='cat'?'#e27b20':'#3f8634',width:4});}if(p.points.length){const start=p.points[0],end=p.points[p.points.length-1],tone=p.role==='cat'?'trackCat':'trackMouse';markers.push({id:markers.length+1,latitude:start.lat,longitude:start.lng,title:p.nickname+' · 起点',...mapMarkers.sprite(tone),callout:mapMarkers.callout(p.role==='cat'?'vertexSelected':'ally',(p.nickname||'成员').slice(0,6)+' · 起点',{display:'BYCLICK'})});if(p.points.length>=2&&(end.lat!==start.lat||end.lng!==start.lng))markers.push({id:markers.length+1,latitude:end.lat,longitude:end.lng,title:p.nickname+' · 终点',...mapMarkers.sprite('trackEnd'),callout:mapMarkers.callout('venue',(p.nickname||'成员').slice(0,6)+' · 终点',{display:'BYCLICK'})});}}
-  this.setData({canPoster:!!mine&&exporter.usableSegments(mine.points).length>0,loaded:true,settlementLabel:r.outcome==='cancelled'?'已取消 · 已归档':'已结束 · 已归档',pointCount:count,playerCount:r.players.length,players:r.players.map(p=>({id:p.id,nickname:p.nickname,role:p.role,points:p.points.length,metricText:playerMetrics(p)})),polylines,markers,latitude:first?.lat??r.venue?.lat??this.data.latitude,longitude:first?.lng??r.venue?.lng??this.data.longitude,notice:count?'绿色路线为鼠队，橙色路线为猫队；断线与暂停处不连线':'当前范围无可用轨迹点，暂不能导出'});
- }catch(e){if(this.active&&run===this.serial){this.raw=null;this.setData({loaded:false,canPoster:false,polylines:[],markers:[],players:[],pointCount:0,playerCount:0,error:e.message});}}finally{if(this.active&&run===this.serial)this.setData({loading:false});}},
+  const polylines=[],markers=[],parts=[];let count=0,first;
+  for(const p of r.players){count+=p.points.length;first=first||p.points[0];for(const part of exporter.segments(p.points)){parts.push(part);if(part.length>1)polylines.push({points:part.map(q=>({latitude:q.lat,longitude:q.lng})),color:p.role==='cat'?'#e27b20':'#3f8634',width:4});}if(p.points.length){const start=p.points[0],end=p.points[p.points.length-1],tone=p.role==='cat'?'trackCat':'trackMouse';markers.push({id:markers.length+1,latitude:start.lat,longitude:start.lng,title:p.nickname+' · 起点',...mapMarkers.sprite(tone),callout:mapMarkers.callout(p.role==='cat'?'vertexSelected':'ally',(p.nickname||'成员').slice(0,6)+' · 起点',{display:'BYCLICK'})});if(p.points.length>=2&&(end.lat!==start.lat||end.lng!==start.lng))markers.push({id:markers.length+1,latitude:end.lat,longitude:end.lng,title:p.nickname+' · 终点',...mapMarkers.sprite('trackEnd'),callout:mapMarkers.callout('venue',(p.nickname||'成员').slice(0,6)+' · 终点',{display:'BYCLICK'})});}}
+  const fitPoints=require('../../../utils/result-route').bounds(parts);
+  this.raw=r;this.exportPath=null;this.sendResult=null;
+  this.setData({scope,fitPoints,canSwitch:!!mine&&r.canExportAll===true,fileName:'',exportSheetOpen:false,localRoute:r.scope==='self'&&r.localRoute===true,canPoster:!!mine&&exporter.usableSegments(mine.points).length>0,loaded:true,settlementLabel:r.outcome==='cancelled'?'已取消 · 已归档':'已结束 · 已归档',pointCount:count,playerCount:r.players.length,players:r.players.map(p=>({id:p.id,nickname:p.nickname,role:p.role,points:p.points.length,metricText:playerMetrics(p)})),polylines,markers,latitude:first?.lat??r.venue?.lat??this.data.latitude,longitude:first?.lng??r.venue?.lng??this.data.longitude,notice:count?'绿色路线为鼠队，橙色路线为猫队；断线与暂停处不连线':'当前范围无可用轨迹点，暂不能导出'});
+  }catch(e){
+   if(!this.active||run!==this.serial)return;
+   const error=e.message||'轨迹读取失败，请重试';
+   if(switching&&this.raw&&!this.expired()&&this.viewer===wx.getStorageSync('v2UserId')&&
+      !['TRACK_EXPIRED','UNAUTHENTICATED'].includes(e.code)){
+    this.setData({error,canSwitch:e.code!=='FORBIDDEN'});
+   }else{
+    this.raw=null;this.exportPath=null;
+    this.setData({loaded:false,canSwitch:false,localRoute:false,canPoster:false,fileName:'',polylines:[],markers:[],players:[],fitPoints:[],pointCount:0,playerCount:0,error});
+   }
+  }finally{if(this.active&&run===this.serial)this.setData({loading:false});}
+ },
+ toggleLargeMap(){
+  if(!this.validTrack()||!this.data.pointCount||this.data.exporting)return;
+  this.setData({largeMap:!this.data.largeMap});
+ },
  openPoster(){if(this.validTrack()&&this.data.canPoster)wx.navigateTo({url:'/poster-tools/pages/share/share?matchId='+encodeURIComponent(this.data.matchId),fail:()=>wx.showToast({title:'海报加载失败，请检查网络后重试',icon:'none'})});},
  openExportSheet(){if(!this.validTrack()||!this.data.loaded||!this.data.pointCount||this.data.exporting)return;this.setData({exportSheetOpen:true});},
  closeExportSheet(){this.setData({exportSheetOpen:false});},

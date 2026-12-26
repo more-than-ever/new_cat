@@ -15,7 +15,10 @@ test('home and creation banners keep their aspect ratio at large type and on nar
 test('room keeps a scrollable list, a separate footer and a single-column option for large type',()=>{
   const css=page('room'),wxml=page('room','wxml');
   assert.match(wxml,/scroll-y class="rosterScroll [^"]*longRoster[^"]*"[^>]*bindscroll="rememberRosterScroll"/);
-  assert.match(wxml,/class="readyContent">[\s\S]*<\/scroll-view>\s*<view class="sdvStickyBar roomFooterBar">/);
+  const ready=wxml.slice(wxml.indexOf('class="readyContent"'));
+  const footer=ready.indexOf('<view class="sdvStickyBar roomFooterBar">');
+  assert.match(ready,/<scroll-view class="roomBodyScroll"[^>]*scroll-y/);
+  assert.ok(footer>ready.lastIndexOf('</scroll-view>') && ready.lastIndexOf('</scroll-view>')>0,'footer outside the lobby scroll area');
   assert.match(css,/\.rosterScroll\{[^}]*height:auto;max-height:\d+px/);
   assert.match(css,/\.fontLarge \.rosterGrid\{grid-template-columns:1fr/);
   assert.match(css,/\.roomFooterBar\{[^}]*env\(safe-area-inset-bottom\)/);

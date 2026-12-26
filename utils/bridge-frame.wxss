@@ -1,0 +1,35 @@
+/* Use the home button's stepped cut, highlight and lower edge at every size. */
+.sdvScreen,.screen,.mapPage{
+  --bridge-cut:polygon(0 7px,4px 7px,4px 3px,8px 3px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 3px,calc(100% - 4px) 3px,calc(100% - 4px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 4px) calc(100% - 7px),calc(100% - 4px) calc(100% - 3px),calc(100% - 8px) calc(100% - 3px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 3px),4px calc(100% - 3px),4px calc(100% - 7px),0 calc(100% - 7px));
+  --bridge-edge:#552d17;--bridge-amber:#df701b;--bridge-honey:#ffe5a7;
+  --bridge-cream-ink:#543016;--bridge-glow:#fff8d3;--bridge-base:#d69c54;
+  --bridge-gilt:#edab48;--bridge-walnut:#743610
+}
+.sdvNight{
+  --bridge-edge:#23161c;--bridge-amber:#a44e21;--bridge-honey:#634532;
+  --bridge-cream-ink:#ffebc0;--bridge-glow:#bc8453;--bridge-base:#442b24;
+  --bridge-gilt:#a47242;--bridge-walnut:#3b241f
+}
+.homeScreen .startBtn,.mapPage .sdvBtn.bridgeButton,.screen .sdvBtn.bridgeButton,.sdvScreen .sdvBtn.bridgeButton,
+.screen .pixelAction.nativeAction,.sdvScreen .pixelAction.nativeAction,.mapPage .pixelAction.nativeAction{
+  clip-path:var(--bridge-cut);border:3px solid var(--bridge-edge);border-radius:0;border-image:none;
+  background:var(--bridge-amber);color:#fffae6;text-shadow:0 2px #a34718;
+  box-shadow:inset 0 3px #ffca68,inset 0 -5px #ac4415,inset 3px 0 #ff9d42,inset -3px 0 #d65918,0 3px #3f220e
+}
+.homeScreen .createBtn,.mapPage .sdvBtn.bridgeButton.bridgeCream,.screen .sdvBtn.bridgeButton.bridgeCream,.sdvScreen .sdvBtn.bridgeButton.bridgeCream,
+.screen .nativeAction.tone-plain,.sdvScreen .nativeAction.tone-plain,.mapPage .nativeAction.tone-plain{
+  border:3px solid var(--bridge-edge);border-image:none;background:var(--bridge-honey);color:var(--bridge-cream-ink);text-shadow:0 2px var(--bridge-glow);
+  box-shadow:inset 0 3px var(--bridge-glow),inset 0 -5px var(--bridge-base),inset 3px 0 #ffd48a,inset -3px 0 #efb769
+}
+.sdvNight .sdvBtn.bridgeButton,.sdvNight .startBtn,.sdvNight .createBtn,
+.sdvNight .nativeAction.tone-plain{ text-shadow:0 1px #23161c }
+.screen .nativeAction.tone-green,.sdvScreen .nativeAction.tone-green,.mapPage .nativeAction.tone-green{
+  background:#448038;box-shadow:inset 0 3px #add573,inset 0 -5px #285226,inset 3px 0 #75b450,inset -3px 0 #35662c;text-shadow:0 2px #2e5323
+}
+.screen .nativeAction.tone-red,.sdvScreen .nativeAction.tone-red,.mapPage .nativeAction.tone-red{
+  background:#b23e2f;box-shadow:inset 0 3px #ff9971,inset 0 -5px #802b1c,inset 3px 0 #d86d47,inset -3px 0 #932e26
+}
+.screen .nativeAction.tone-blue,.sdvScreen .nativeAction.tone-blue,.mapPage .nativeAction.tone-blue{
+  background:#35678d;box-shadow:inset 0 3px #87cfda,inset 0 -5px #253b62,inset 3px 0 #629ac2,inset -3px 0 #2b4f71;text-shadow:0 2px #293452
+}
+.screen .bridgeButton,.sdvScreen .bridgeButton{font-weight:700;min-height:48px;padding:6px 8px 8px}

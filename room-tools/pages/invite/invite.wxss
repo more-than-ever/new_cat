@@ -134,3 +134,13 @@
 }
 
 .inviteError{margin:0}
+
+.inviteScreen .invitation{background:var(--paper);padding:0}
+.inviteScreen .inviteBanner{background:none;box-shadow:none;border:0;border-bottom:1px dashed var(--paper-line);color:var(--paper-ink)}
+.inviteScreen .codePlate{padding:4px 12px;background:var(--paper-sunk);box-shadow:none;border:0}
+.inviteScreen .inviteCode{color:var(--paper-amber)}
+.inviteScreen .spokenNumber{font-size:calc(30px * var(--font-scale));letter-spacing:4px}
+.inviteScreen .inviteBody{gap:14px}
+.inviteScreen .qrBox{border:0;padding:12px;background:#fff}
+.inviteScreen .inviteNote{font-size:calc(15px * var(--font-scale));color:var(--paper-muted)}
+.inviteScreen .codePlate button{border:0;border-image:none;box-shadow:none;background:none;min-height:44px;min-width:44px}

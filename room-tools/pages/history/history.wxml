@@ -1,15 +1,20 @@
-<view class="screen historyScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="历史战绩" back="{{true}}" appearance="{{themeMode}}" />
-
-  <view class="historyWrap">
-    <view class="historyCenter">
-      <view class="sdvWoodCard historyStatsCard">
+<view class="screen historyScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky">
+    <include src="/utils/journal-pals.wxml" />
+    <nav-bar custom="{{true}}" title="历史战绩" back="{{true}}" appearance="{{themeMode}}">
+      <text class="journalTitle">历史战绩</text>
+    </nav-bar>
+  </view>
+  <view class="journalFrame">
+    <view class="journalPaper">
+      <view class="journalPins" aria-hidden="true"></view>
+      <view class="historyStatsCard">
         <view class="historyStatsHead">
           <view class="sdvIconTitle">
             <map-icon kind="clock" size="18" tone="leaf" />
             <text>近期活动概览</text>
           </view>
-          <button wx:if="{{totalCount>0}}" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline" hover-class="sdvPressed" bindtap="promptClear">清空</button>
+          <button wx:if="{{totalCount>0}}" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline linkAction" hover-class="sdvPressed" bindtap="promptClear">清空</button>
         </view>
         <view class="historyStatGrid">
           <view class="historyStatBox">
@@ -27,61 +32,43 @@
         </view>
       </view>
 
-      <navigator wx:if="{{pointsEnabled}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" url="/room-tools/pages/billing/billing">{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}} ›</navigator>
-      <navigator wx:elif="{{hasOrders}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?legacy=1">我的房间订单 ›</navigator>
+      <navigator wx:if="{{pointsEnabled}}" class="walletLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing"><image class="walletTicket" src="/assets/letter/golden-pass.svg" mode="aspectFit" aria-hidden="true" />{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}} ›</navigator>
+      <navigator wx:elif="{{hasOrders}}" class="walletLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?legacy=1">我的房间订单 ›</navigator>
       <button wx:if="{{canRecover}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="recoverLegacy" disabled="{{recovering}}" loading="{{recovering}}">核验并找回本机旧记录</button>
       <text wx:if="{{recoveryNote}}" class="sdvNotice" role="status">{{recoveryNote}}</text>
-      <view wx:if="{{totalCount===0}}" class="sdvPaperCard historyEmpty">
+      <view wx:if="{{totalCount===0}}" class="historyEmpty">
         <image class="historyEmptyArt" src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true" />
         <text class="historyEmptyTitle">暂无已归档活动</text>
         <text class="historyEmptyCopy">活动结束后自动归档，7 天内可查看轨迹或生成个人海报。</text>
-        <button class="sdvBtn sdvBtnGreen sdvBtnSm historyBackBtn" hover-class="sdvPressed" bindtap="goHome">返回首页</button>
+        <button class="sdvBtn sdvBtnSm bridgeButton historyBackBtn" hover-class="sdvPressed" bindtap="goHome">返回首页</button>
       </view>
 
       <view wx:else class="historyList">
-        <view wx:for="{{records}}" wx:key="matchId" class="sdvPaperCard historyItem">
-          <view class="historyTopRow">
-            <view class="historyRoleWrap">
-              <view wx:if="{{item.myRole!=='cat' && item.myRole!=='mouse'}}" class="historyRoleRef" aria-hidden="true"><map-icon kind="crown" size="22" tone="amber" /></view>
-              <image wx:else class="historyRoleImg" src="{{item.myRole==='cat'?'/assets/sdv-v1/team-cat.png':'/assets/sdv-v1/team-mouse.png'}}" mode="aspectFit" aria-hidden="true" />
-              <view class="historyTitleCopy">
-                <text class="historyVenue">{{item.venueName}}</text>
-                <text class="historyMeta">{{item.dateText}} · {{item.roleText}}<block wx:if="{{item.totalPlayers}}"> · {{item.totalPlayers}}人</block><block wx:if="{{item.captured || item.captured===0}}"> · 核验 {{item.captured}}<block wx:if="{{item.target || item.target===0}}">/{{item.target}}</block></block></text>
-              </view>
-            </view>
-            <text class="sdvBadge {{item.outcomeTone}}">{{item.outcomeLabel}}</text>
-          </view>
-
-          <view class="historyActions">
-            <button wx:if="{{item.canTrackSelf}}" class="sdvBtn sdvBtnWood sdvBtnSm" hover-class="sdvPressed" bindtap="openTracks" data-id="{{item.matchId}}" data-scope="self">
-              <map-icon kind="route" size="14" tone="ink" />
-              <text>我的轨迹</text>
-            </button>
-            <button wx:if="{{item.canTrackAll}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="openTracks" data-id="{{item.matchId}}" data-scope="all">
-              <map-icon kind="download" size="14" tone="ink" />
-              <text>全员轨迹</text>
-            </button>
-            <button wx:if="{{item.canPoster}}" class="sdvBtn sdvBtnAmber sdvBtnSm" hover-class="sdvPressed" bindtap="openPoster" data-id="{{item.matchId}}">
-              <map-icon kind="image" size="14" tone="light" />
-              <text>轨迹海报</text>
-            </button>
+        <view class="diaryRule" aria-hidden="true"><image src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /></view>
+        <button wx:for="{{records}}" wx:key="matchId" class="historyItem {{item.trackValid?'':'historyPast'}}" hover-class="historyPressed"
+          disabled="{{!item.trackValid}}" data-id="{{item.matchId}}" data-scope="{{item.canTrackSelf?'self':'all'}}" bindtap="openTracks"
+          aria-label="{{item.venueName}}，{{item.dateText}}，{{item.roleText}}，{{item.outcomeLabel}}，{{item.trackValid?'查看轨迹':item.trackNotice}}">
+          <view wx:if="{{item.myRole!=='cat' && item.myRole!=='mouse'}}" class="historyRoleRef" aria-hidden="true"><map-icon kind="crown" size="24" tone="amber" /></view>
+          <image wx:else class="historyRoleImg" src="{{item.myRole==='cat'?'/assets/sdv-v1/team-cat.png':'/assets/sdv-v1/team-mouse.png'}}" mode="aspectFit" aria-hidden="true" />
+          <view class="historyTitleCopy">
+            <text class="historyVenue">{{fontScale>1.15 && item.compactVenue?item.compactVenue:item.venueName || '活动记录'}}</text>
+            <text class="historyMeta">{{item.dateText}} · {{item.roleText}}<block wx:if="{{item.totalPlayers}}"> · {{item.totalPlayers}}人</block></text>
             <text wx:if="{{!item.trackValid}}" class="historyExpiredTip">{{item.trackNotice}}</text>
           </view>
-        </view>
+          <view class="historyResult {{item.outcome==='cat_win'?'resultCat':item.outcome==='mouse_win'?'resultMouse':'resultNeutral'}}"><text>{{item.outcomeLabel}}</text><map-icon wx:if="{{item.trackValid}}" kind="chevronRight" size="16" /></view>
+        </button>
       </view>
-    </view>
-
-    <view class="meadowFooterStage meadowBleed14">
-      <image class="fenceMascot" src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
-      <image class="sdvMeadowFooter" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
+      <image wx:if="{{totalCount}}" class="journalPhoto" mode="widthFix" src="/room-tools/assets/spring-journal.jpg" aria-hidden="true" />
+      <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
     </view>
   </view>
+  <view class="journalGrass"></view>
 
   <sdv-modal
     visible="{{clearModalOpen}}"
     mode="dialog"
     title="清空本地战绩？"
-    content="仅清除本机缓存的近期活动列表，不会影响已保存至相册的轨迹海报。"
+    content="清除本机的近期活动列表和个人轨迹缓存。已存入相册的海报不受影响。"
     showCancel="{{true}}"
     cancelText="先不"
     confirmText="确认清空"

@@ -20,7 +20,7 @@ function legacyChase(minutes){
 Page({
   onShareAppMessage(){return require('../../../utils/friend-share').card(this,'room',require('../../../utils/v2'));},
  data:{roomId:'',fontScale:1,navHeight:64,themeMode:'day',nightMode:false,mouseTeamVision:false,editable:false,canEditRules:false,hidingSeconds:60,chaseMinutes:6,catVisionM:300,mouseVisionM:200,clueBufferM:200,catTeamShare:true,mouseTeamShare:true,visionShareLabel:'猫鼠都共享',capturedSpectate:false,allowLateJoin:true,dirty:false,loading:false,saving:false,loaded:false,error:'',notice:'',
-  ranges,legacyMinutes:null,drag:null,supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
+  ranges,legacyMinutes:null,drag:null,invalidNumbers:{},shareExpanded:false,guideExpanded:false,supplySetup:null,supplyChecked:false,canManageSupply:false,supplyMessage:'',unsavedModalOpen:false},
  onLoad(o){this.channel=this.getOpenerEventChannel?.();this.setData({...presentation.metrics(),roomId:o.roomId||''});this.serial=0;},
  onShow(){this.active=true;this.serial++;this.returning=false;this.syncUnloadAlert(this.data.dirty);try{if(typeof wx!=='undefined'&&'getStorageSync' in wx){const raw=wx.getStorageSync('sdvTheme'),mode=raw==='night'||raw==='dusk'?raw:'day',n=mode!=='day';if(mode!==this.data.themeMode||n!==!!this.data.nightMode)this.setData({themeMode:mode,nightMode:n});}}catch{}this.load();},
  onHide(){this.active=false;this.serial++;this.syncUnloadAlert(false);this.setData({drag:null,loading:false,saving:false,unsavedModalOpen:false,supplySetup:null,supplyChecked:false,supplyMessage:'',canManageSupply:false});},onUnload(){this.onHide();},onResize(e){this.setData(presentation.resize(e));},
@@ -75,7 +75,8 @@ Page({
    const keys=Object.keys(edited);
    const changed=keys.some(k=>this.baseline[k]!==next[k]&&next[k]!==edited[k]);
    const values=canEditRules?{...next,...edited}:next;
-   const dirty=canEditRules&&keys.some(k=>next[k]!==values[k]);
+   const invalidNumbers=canEditRules?this.data.invalidNumbers:{};
+   const dirty=canEditRules&&(keys.some(k=>next[k]!==values[k])||Object.keys(invalidNumbers).length>0);
    const lost=keys.length&&!canEditRules;
    this.baseline=next;
    if(!dirty||this.body?.expectedVersion!==s.version)this.body=null;
@@ -83,7 +84,7 @@ Page({
     supplySetup:s.supplySetup?{enabled:!!s.supplySetup.enabled}:null,supplyChecked:!!s.supplySetup?.enabled,
     canManageSupply:!!s.supplySetup&&canEditRules,supplyLocked:!!live,
     ...values,legacyMinutes:legacyChase(chaseMinutes),vision,clueBufferM,visionShareLabel:shareLabel(values.catTeamShare,values.mouseTeamShare),
-    loaded:true,editable:!vision&&supported&&canEditRules,canEditRules,dirty,
+    loaded:true,editable:!vision&&supported&&canEditRules,canEditRules,dirty,invalidNumbers,
     notice:lost?'已切换至只读，当前显示房间生效的规则':'',
     error:dirty&&changed?'其他设备也修改了这些规则，请核对后再次保存':''
    });
@@ -102,10 +103,34 @@ Page({
  },
  edit(patch){
   if(!this.active||!this.data.canEditRules||this.data.saving||this.data.loading||this.returning)return;
-  const dirty=Object.keys(this.changes(patch)).length>0;
+  const dirty=Object.keys(this.changes(patch)).length>0||Object.keys(patch.invalidNumbers||this.data.invalidNumbers).length>0;
   this.body=null;
   this.setData({...patch,dirty,notice:'',error:'',drag:null});
   this.syncUnloadAlert(dirty);
+ },
+ // The thumb moves in convenient steps. A typed number is exact down to 1 m/sec/min.
+ // Keep incomplete text out of the persisted draft, even across a supply refresh.
+ writeNumber(field,value){
+  const invalidNumbers={...this.data.invalidNumbers};
+  delete invalidNumbers[field];
+  this.edit({[field]:value,invalidNumbers});
+ },
+ inputRule(e){
+  const cfg=rangeFor(e),raw=e.detail?.value;
+  if(!cfg||typeof raw!=='string'||this.data.drag)return;
+  const {field,min,max}=cfg;
+  if(field==='chaseMinutes'&&legacyChase(this.data.chaseMinutes))return;
+  const n=Number(raw);
+  if(!/^\d{1,8}$/.test(raw)||n<min||n>max){
+   this.edit({invalidNumbers:{...this.data.invalidNumbers,[field]:{raw:raw.slice(0,8)}}});
+   return;
+  }
+  this.writeNumber(field,n);
+  return String(n);
+ },
+ restoreNumber(e){
+  const cfg=rangeFor(e);
+  if(cfg&&this.data.invalidNumbers[cfg.field])this.writeNumber(cfg.field,this.data[cfg.field]);
  },
  // Preview the square thumb and number together. Commit the draft only on release.
  previewRule(e){this.slideRule(e,true);},
@@ -115,7 +140,7 @@ Page({
   const {legacyMinutes,chaseMinutes}=this.data;
   if(!legacyMinutes||this.data.drag)return;
   const {min,max}=ranges.chaseMinutes;
-  this.edit({chaseMinutes:legacyMinutes===chaseMinutes?(legacyMinutes<min?min:max):legacyMinutes});
+  this.writeNumber('chaseMinutes',legacyMinutes===chaseMinutes?(legacyMinutes<min?min:max):legacyMinutes);
  },
  slideRule(e,preview){
   if(!this.active||this.returning||!this.data.canEditRules||this.data.loading||this.data.saving)return;
@@ -128,8 +153,8 @@ Page({
   if(field==='chaseMinutes'&&legacyChase(this.data.chaseMinutes))return;
   if(preview){
    if(this.data.drag?.field!==field||this.data.drag.value!==value)this.setData({drag:{field,value}});
-  }else if(value===this.data[field])this.cancelDrag();
-  else this.edit({[field]:value});
+  }else if(value===this.data[field]&&!this.data.invalidNumbers[field])this.cancelDrag();
+  else this.writeNumber(field,value);
  },
  stepRule(e){
   const cfg=rangeFor(e),direction=Number(e.currentTarget?.dataset?.direction);
@@ -137,8 +162,14 @@ Page({
   const {field,min,max,step}=cfg,cur=this.data[field];
   if(field==='chaseMinutes'&&legacyChase(cur))return;
   const next=Math.max(min,Math.min(max,cur+direction*step));
-  if(next!==cur)this.edit({[field]:next});
+  if(next!==cur||this.data.invalidNumbers[field])this.writeNumber(field,next);
  },
+ toggleBothTeams(){
+  const on=!(this.data.catTeamShare&&this.data.mouseTeamShare);
+  this.edit({catTeamShare:on,mouseTeamShare:on,visionShareLabel:shareLabel(on,on)});
+ },
+ toggleShareDetails(){this.setData({shareExpanded:!this.data.shareExpanded});},
+ toggleGuide(){this.setData({guideExpanded:!this.data.guideExpanded});},
  toggleShare(e){
   const team=e.currentTarget?.dataset?.team;
   if(team!=='cat'&&team!=='mouse')return;
@@ -191,6 +222,12 @@ Page({
  async save(){
   if(!this.active||this.data.saving||this.data.loading||this.data.drag||this.returning)return;
   if(!this.data.canEditRules){this.onTapBack();return;}
+  const bad=Object.keys(this.data.invalidNumbers)[0];
+  if(bad){
+   const cfg=ranges[bad];
+   this.setData({error:cfg.title+'请输入 '+cfg.min+'–'+cfg.max+' '+cfg.unit+'的整数'});
+   return;
+  }
   if(!this.data.dirty){this.navigateBackNow();return;}
   const run=this.serial;
   if(!this.body)this.body={commandId:uuid(),expectedVersion:this.version,...this.changes()};

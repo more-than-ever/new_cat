@@ -24,7 +24,10 @@ function page(platform='devtools'){
  p.setData=x=>Object.assign(p.data,x);p.selectComponent=()=>({focusSelf:()=>true});return p;
 }
 test('public page shows reported simulated point explicitly and clears it on stop, hide and site change',()=>{
- const p=page();p.onLoad({mapId:id,simPosition:'jiulonghu-meiyuan7b'});p.onShow();assert.equal(p.data.simulated,true);assert.match(p.data.locationText,/模拟定位/);assert.match(p.data.coordinateText,/31.882368, 118.828049/);assert.doesNotMatch(p.data.locationError,/超出|未完成/);assert.equal(p.data.geoData.points[0].label,'模拟本人');
+ const p=page();p.onLoad({mapId:id,simPosition:'jiulonghu-meiyuan7b'});p.onShow();assert.equal(p.data.simulated,true);assert.match(p.data.locationText,/梅园7B/);
+ const template=fs.readFileSync(path.resolve(__dirname,'../../pages/venue/venue.wxml'),'utf8');
+ assert.match(template,/simulated\?'模拟定位 · 仅本机':'实时定位 · 仅本机'/);
+ assert.match(p.data.coordinateText,/31.882368, 118.828049/);assert.doesNotMatch(p.data.locationError,/超出|未完成/);assert.equal(p.data.geoData.points[0].label,'模拟本人');
  p.onHide();assert.equal(p.data.geoData.points.length,0);p.onShow();assert.equal(p.data.hasPosition,true);p.stopGps({currentTarget:{}});p.onShow();assert.equal(p.data.hasPosition,false);p.locate();assert.equal(p.data.hasPosition,true);
  p.selectMap('seu-sipailou-v1');assert.equal(p.data.hasPosition,false);assert.equal(p.simulation,null);
  const phone=page('ios');phone.onLoad({mapId:id,simPosition:'jiulonghu-meiyuan7b'});phone.onShow();assert.equal(phone.data.hasPosition,false);assert.match(phone.data.locationError,/仅限电脑/);

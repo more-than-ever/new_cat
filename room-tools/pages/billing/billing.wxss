@@ -5,7 +5,7 @@
   --soft:#735027;
   --good:#305d21;
   --alert:#903313;
-  padding:calc(var(--nav-height,64px) + 10px) 12px calc(var(--safe-bottom,0px) + 16px);
+  padding:var(--nav-height,64px) 14px calc(var(--safe-bottom,0px) + 16px);min-height:100vh;box-sizing:border-box;
   font-size:calc(15px * var(--font-scale,1));
   line-height:1.48;
 }
@@ -17,7 +17,11 @@
 }
 .allowanceBody { max-width:520px; margin:0 auto; }
 .allowanceBody, .stack, .section { display:flex; flex-direction:column; gap:9px; }
-.allowance .section { padding:10px 12px; }
+.allowance .section { padding:12px 5px; gap:12px; }
+.allowance .section + .section { border-top:1px dashed var(--paper-line); padding-top:20px; }
+.allowance .ticketBook { gap:10px; }
+.allowance .ticketBook .detail { font-size:calc(14px * var(--font-scale)); line-height:1.65; color:var(--paper-muted); }
+.allowance .section .quiet { color:var(--paper-leaf); min-height:44px; }
 .allowance .row, .allowance .heading {
   display:flex; align-items:center; flex-wrap:wrap; gap:3px 6px;
 }
@@ -49,15 +53,67 @@
 .allowance .support { width:100%; text-align:left; }
 .allowance .sdvBtn { min-height:44px; white-space:normal; line-height:1.4; }
 .allowance .orderId { word-break:break-all; }
-.allowance .tickets { display:flex; justify-content:space-evenly; margin:8px 0; }
-.allowance .ticket { position:relative; width:80px; height:108px; }
-.allowance .ticketPaper { width:100%; height:100%; image-rendering:pixelated; }
-.allowance .ticketName { position:absolute; left:0; right:0; top:8px; text-align:center; font-size:14px; line-height:18px; color:#fff5c5; text-shadow:0 1px #58371e; font-weight:bold; }
-.allowance .mascot { position:absolute; left:12px; top:30px; width:56px; height:38px; image-rendering:pixelated; }
-.allowance .spentCard { opacity:.45; filter:grayscale(1); }
 .allowance.bigType .quick .quiet { flex:1 0 42%; }
 @media(max-width:350px) {
-  .allowance { padding-left:8px; padding-right:8px; }
-  .allowance .section { padding:8px; }
+  .allowance .section { padding:10px 0; }
   .allowance .quick .quiet { flex:1 0 42%; }
+}
+/* Welcome card wallet. Only this surface uses the full-page journal.
+   Live quota, checkout, refunds and order controls keep their compact layout. */
+.screen.paperPage.cardJournal{
+  padding:0 0 calc(var(--safe-bottom) + 10px);color:var(--paper-ink);
+  background:#a8d469 var(--sdv-grass) repeat;background-size:96px;
+  min-height:var(--vh,100vh)
+}
+.screen.paperPage.sdvNight.cardJournal{background-color:#25414b;background-blend-mode:multiply}
+.cardJournal .mailSky{position:relative;background:var(--horizon,#37b7f1);padding-top:var(--nav-height)}
+.cardJournal .mailView{display:block;width:100%;height:auto;image-rendering:pixelated}
+.sdvNight.cardJournal .mailSky{background:#273a65}
+.sdvNight.cardJournal .nativeNav .navBack{background:transparent;border:0;border-image:none;box-shadow:none}
+.sdvDeepNight .mailView{filter:brightness(.61) saturate(.9)}
+.sdvDusk .mailView{filter:brightness(.86) sepia(.18)}
+.cardJournal .allowanceBody{gap:13px}
+.cardJournal .journalPaper.ticketBook{padding:7px clamp(10px,4vw,21px) 13px;gap:7px}
+.cardJournal .cardTitle .heading{font-size:calc(19px * var(--font-scale))}
+.cardJournal .cardTitle .quiet{font-size:calc(15px * var(--font-scale));font-weight:bold}
+.cardAmount,.giftNote,.cardBeta,.cardRules{text-align:center}
+.allowance .cardAmount .headline{font-size:calc(36px * var(--font-scale));line-height:1.2;color:var(--paper-leaf)}
+.cardJournal .cardAmount .headline{font-size:calc(44px * var(--font-scale))}
+.cardJournal .cardAmount{margin-top:-3px}
+.cardAmount::before,.cardAmount::after{content:"";display:inline-block;width:6px;height:6px;background:#ed961e;margin:0 19px;vertical-align:.65em;transform:rotate(45deg)}
+.giftNote{color:var(--paper-ink);font-size:calc(15px * var(--font-scale))}
+.cardBeta{align-self:center;padding:2px 12px;color:var(--paper-leaf);font-size:calc(15px * var(--font-scale));font-weight:bold;background:#90b24221}
+.cardFan{position:relative;width:236px;height:156px;align-self:center;margin:1px auto 3px}
+.cardInside,.cardPocket{position:absolute;bottom:0;left:32px;width:172px;height:100px;box-sizing:border-box}
+.cardInside{background:#aa5324;border:3px solid #542718;border-bottom:0;bottom:3px;height:94px}
+.cardSeal{position:absolute;bottom:19px;left:98px;width:40px;height:40px}
+.cardFan image{display:block;image-rendering:pixelated}
+.cardFan .ticket{position:absolute;width:82px;height:111px;left:77px;top:0;transform-origin:50% 97%;animation:fanPass .36s steps(6,end) both}
+.cardFan .ticket-left{transform:translate(-52px,3px) rotate(-12deg)}
+.cardFan .ticket-right{transform:translate(52px,3px) rotate(12deg)}
+.cardFan .ticket-pairLeft{transform:translate(-32px,4px) rotate(-8deg)}
+.cardFan .ticket-pairRight{transform:translate(32px,4px) rotate(8deg)}
+.cardFan .ticket-center{animation-delay:.06s}
+.ticketPaper{width:100%;height:100%}
+.allowance .ticket .ticketName{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:14px;line-height:18px;color:#fff5c5;text-shadow:0 1px #58371e;font-weight:bold}
+.ticket .mascot{position:absolute;left:9px;top:30px;width:64px;height:38px}
+.cardFan.emptyFan{height:105px}
+@keyframes fanPass{0%{transform:translateY(36px);opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cardFan .ticket{animation:none}}
+.cardRules{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.cardRuleTitle{display:flex;gap:10px;align-items:center;justify-content:center;font-size:calc(17px * var(--font-scale));font-weight:bold}
+.cardRuleTitle view{height:1px;flex:1;background:var(--paper-line)}
+.cardPlans{display:flex;align-items:stretch;margin:2px 0}
+.cardPlan{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;align-items:center;font-weight:bold}
+.cardPlan+.cardPlan{border-left:1px dashed var(--paper-line)}
+.planPeople{color:var(--paper-leaf);font-size:calc(15px * var(--font-scale))}
+.planCards{font-size:calc(21px * var(--font-scale));line-height:1.25}
+.planGap{font-size:calc(12px * var(--font-scale));font-weight:400;color:var(--paper-amber)}
+.cardJournal .allowanceBody .sdvBtn.replayCard{display:flex;align-items:center;justify-content:center;gap:10px;width:70%!important;min-height:49px;margin:0 auto;font-size:calc(17px * var(--font-scale));padding:4px 10px}
+.replayMail{width:26px;height:20px}
+.cardJournal .allowanceBody>.section{margin:0 8px;background:var(--paper);padding:12px}
+@media(max-width:350px){
+  .cardJournal .cardTitle .heading{font-size:calc(16px * var(--font-scale))}
+  .planPeople{font-size:calc(13px * var(--font-scale))}
+  .cardJournal .allowanceBody .sdvBtn.replayCard{width:84%!important}
 }

@@ -3,7 +3,7 @@ const icons = new Set([
   'chevronUp', 'cloak', 'clock', 'close', 'code', 'compass', 'copy', 'crown',
   'cube', 'dice', 'door', 'download', 'dusk', 'edit', 'eye', 'flag',
   'image', 'info', 'layers', 'locate', 'map', 'minus', 'moon', 'more',
-  'paste', 'pause', 'pin', 'plus', 'route', 'rules', 'scan', 'settings',
+  'paste', 'pause', 'pin', 'plus', 'report-house', 'route', 'rules', 'scan', 'settings',
   'share', 'signal0', 'signal1', 'signal2', 'signal3', 'signal4', 'sun', 'target',
   'team', 'trash', 'undo', 'user', 'warning',
 ]);

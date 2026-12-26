@@ -20,6 +20,16 @@ Component({
    const mapUV=p=>this.data.registration?geo.project(p,this.data.registration,this.data.imageId):this.data.osmReference?osm.project(p,'gcj02',this.data.imageId):null;
    const screen=p=>p&&{x:p.u*this._fit.width,y:p.v*this._fit.height};
    const data=this.data.geoData;
+   const artPath=validArt&&data?.art;
+   if(artPath&&this._vp){
+    const stamp=[data.id,this._vp.width,this._vp.height,this._fit.width,this._fit.height].join('/');
+    if(this._reportStamp!==stamp){
+     const drawn=require('../../utils/result-route').drawArt(artPath,this._vp,this._fit,geometry.MAX_SCALE);
+     this._reportStamp=stamp;
+     this.setData({resultPath:drawn.src});
+     this._paint(drawn.camera);
+    }
+   }else if(this._reportStamp){this._reportStamp='';this.setData({resultPath:''});}
    const tip=data?.headingTip&&validArt?screen(mapUV(data.headingTip)):null;
    this._boardPoints=[];
    const legacy=[];
@@ -53,7 +63,7 @@ Component({
     const pin=this.data.boardPins.find(p=>p.id===Number(e.currentTarget.dataset.id));
     if(pin)this.triggerEvent('piecepick',{keys:pin.hitKeys});
   },
-  onGroundTap(){if(!this._tapMoved && this.data.boardPins?.length)this.triggerEvent('piececlear');},
+  onGroundTap(){if(!this._tapMoved&&this.data.geoData?.art)return this.triggerEvent('routeopen');if(!this._tapMoved && this.data.boardPins?.length)this.triggerEvent('piececlear');},
   remeasure(){if(this._alive)this._scheduleFit(true);},
   _minScale(){return this._fit&&this._vp?Math.min(1,this._vp.width/this._fit.width,this._vp.height/this._fit.height):1;},
   _padding(){return geometry.panPadding(this._vp.width,this._vp.height);},

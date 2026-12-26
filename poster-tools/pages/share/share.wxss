@@ -147,3 +147,11 @@
 .mapLayerPrivacyCard{padding:5px 10px;display:flex;align-items:center;justify-content:center;gap:6px}
 .mapLayerPrivacy{display:block;text-align:center;font-size:calc(11px * var(--font-scale,1));line-height:1.45;color:#5e4c3c}
 .sdvNight .mapLayerPrivacy{color:#e7dfcb}
+
+.shareScreen .shareBanner,.shareScreen .shareHeader,.shareScreen .mapLayerPrivacyCard{background:none;border:0;box-shadow:none;padding:4px 0}
+.shareScreen .shareSub,.shareScreen .mapLayerPrivacy,.shareScreen .shareMiniNote{color:var(--paper-muted);font-size:calc(13px * var(--font-scale));line-height:1.5}
+.shareScreen .shareEmpty{background:var(--paper-sunk);border:0;min-height:230px;color:var(--paper-ink)}
+.shareScreen .shareEmptyTitle,.shareScreen .shareEmptySub{color:var(--paper-ink)}
+.shareScreen .posterCard{padding:0}
+.shareScreen .shareDock{background:var(--paper);border-top:1px solid var(--paper-line);box-shadow:none}
+.shareScreen .shareDock .sdvBtn{min-height:48px}

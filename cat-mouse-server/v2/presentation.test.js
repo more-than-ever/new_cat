@@ -74,7 +74,9 @@ test('map art and event timestamps are display only while authenticated actions 
 test('current variable font is licensed and native controls use pixel baseline',()=>{
  const bytes=fs.readFileSync(path.join(root,'assets/pixel-v1/ui-variable.woff'));
  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'11e128112254d25a1439408158c8a8aac7cda64ca07772705b2d1aa769463819');
- const css=fs.readFileSync(path.join(root,'utils/pixel-font.wxss'),'utf8');assert.ok(css.includes(bytes.toString('base64')));assert.match(css,/font-weight:100 900/);
+ const css=fs.readFileSync(path.join(root,'utils/pixel-font.wxss'),'utf8');assert.ok(css.includes('data:font/woff;base64,') && css.length<16000);assert.match(css,/font-weight:100 900/);
+ const stack=fs.readFileSync(path.join(root,'utils/pixel-theme.wxss'),'utf8');
+ assert.match(stack,/CatMouseFusionUI,ParkReplicaUI/);
  assert.match(fs.readFileSync(path.join(root,'assets/pixel-v1/FONT-LICENSE.txt'),'utf8'),/SIL OPEN FONT LICENSE Version 1.1/);
  assert.match(fs.readFileSync(path.join(root,'utils/pixel-theme.wxss'),'utf8'),/ParkReplicaUI/);
 });

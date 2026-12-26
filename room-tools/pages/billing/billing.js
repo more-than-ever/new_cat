@@ -113,7 +113,7 @@ Page({
       const gift=wallet.roomCards;
       if (gift?.awarded===3) require('../../../utils/welcome').notify(this.viewer,gift.awarded);
       const cards=gift?.granted===3 && Number.isInteger(gift.remaining) && gift.remaining>=0 && gift.remaining<=3
-        ? {remaining:gift.remaining,slots:['team-cat','demo-cat-mouse','team-mouse'],uses:Array.isArray(gift.uses)?gift.uses:[]} : null;
+        ? {remaining:gift.remaining,slots:bill.cardSlots(gift.remaining),plans:bill.cardPlans(),uses:Array.isArray(gift.uses)?gift.uses:[]} : null;
       const entries=orders.filter(o=>o.entry);
       const pending=orders.find(o=>['pending','review'].includes(o.status)) || null;
       const balance=await this.balanceOf(wallet,serial);

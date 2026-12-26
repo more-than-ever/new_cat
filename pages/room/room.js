@@ -51,9 +51,20 @@ const buildMapPreview=(v,simulatedPositions=[],roster=[])=>{
   return {mapPreviewLat:lat,mapPreviewLng:lng,mapPreviewScale:scale,mapPreviewPolygons:polygons,mapPreviewCircles:circles,mapPreviewMarkers:markers};
 };
 Page({
-  onShareAppMessage(){return require('../../utils/friend-share').card(this,'room',require('../../utils/v2'));},
+  onShareAppMessage(event){
+    const share=require('../../utils/friend-share');
+    if(event?.from==='button'&&!this.devPreview&&!this.data.devPreview&&!this.data.match){
+      const qr=require('../../utils/qr-protocol');
+      const {code,roomId}=this.data;
+      if(qr.code(code)&&qr.uuid(roomId))return {
+        ...share.card(this),title:'邀请你加入猫鼠行迹 · 一起出发吧',path:qr.path(code,roomId)
+      };
+    }
+    // Keep revocable friend invitations for menu shares and live games.
+    return share.card(this,'room',api);
+  },
   onResize(e) { this.setData(presentation.resize(e)); },
-  data:{ teamExpanded:false,hostExpanded:false,roomAnchor:'',gapItems:[],simulatedCount:0,roomScrollTop:0,rosterScrollTop:0,updatedCard:'',navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, themeMode:'day', nightMode:false, mouseTeamVision:false, supplySupported:false, supplyEnabled:false, hostMode:'player', isReferee:false, refereeId:'', lobbyRoles:{}, participantCount:0, mapPreviewLat:0, mapPreviewLng:0, mapPreviewScale:15, mapPreviewPolygons:[], mapPreviewCircles:[], mapPreviewMarkers:[], needSetting:false, bgLocReady:true, bgTipDismissed:false, mapId:catalog.DEFAULT_ID,nativeOnly:false,venueOptions:catalog.options,venueMapIndex:0,venueName:catalog.get().label,venueSource:catalog.get().src,venueThumb:VENUE_THUMBS[catalog.DEFAULT_ID]||'',venueResource:'ready',venueSummaryText:'',roomId:'', code:'', connection:'', roster:[], rules:null, owner:false, total:8, totals:[6,7,8,9,10,11,12], venue:null, catsCount:2, miceCount:6, teamRec:recommendTeams(8)||null, teamError:'', editingField:'', targetCount:4, targetCustom:false, ready:false, readyBusy:false, readyCount:0, canStart:false, earlyStart:false, earlyStartModalOpen:false, earlyStartContent:'', startHint:'正在同步房间…',staleReady:false,actionHint:'',mapRetry:false, error:'', loading:false, match:null, devPreview:false, locationSignal:null, signalModalOpen:false, signalModalContent:'', signalModalNeedSetting:false, venueMapSheetOpen:false, venueMapSheetItems:[], inviteModalOpen:false, inviteQrImage:'', inviteQrLoading:false, inviteQrError:'', inviteJoinHint:'', leaveModalOpen:false, deleteModalOpen:false, roomClosedModalOpen:false, memberSheetOpen:false, memberSheetTitle:'', memberSheetItems:[], memberTargetId:'', memberTargetName:'', memberTargetRole:'', kickModalOpen:false, kickTargetId:'', kickTargetName:'', teamModalOpen:false, editTotal:8, editCats:2, editMice:6, editTarget:4, editTargetCustom:false, editTeamRec:null, editTeamError:'', teamSaving:false, editField:'', copyTip:'' },
+  data:{ teamExpanded:false,hostExpanded:false,roomAnchor:'',gapItems:[],simulatedCount:0,roomScrollTop:0,rosterScrollTop:0,updatedCard:'',navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, themeMode:'day', nightMode:false, mouseTeamVision:false, supplySupported:false, supplyEnabled:false, hostMode:'player', isReferee:false, refereeId:'', lobbyRoles:{}, participantCount:0, mapPreviewLat:0, mapPreviewLng:0, mapPreviewScale:15, mapPreviewPolygons:[], mapPreviewCircles:[], mapPreviewMarkers:[], needSetting:false, bgLocReady:true, bgTipDismissed:false, mapId:catalog.DEFAULT_ID,nativeOnly:false,venueOptions:catalog.options,venueMapIndex:0,venueName:catalog.get().label,venueSource:catalog.get().src,venueThumb:VENUE_THUMBS[catalog.DEFAULT_ID]||'',venueResource:'ready',venueSummaryText:'',roomId:'', code:'', connection:'', roster:[], rules:null, owner:false, total:8, totals:[6,7,8,9,10,11,12], venue:null, catsCount:2, miceCount:6, teamRec:recommendTeams(8)||null, teamError:'', editingField:'', targetCount:4, targetCustom:false, ready:false, readyBusy:false, readyCount:0, canStart:false, earlyStart:false, earlyStartModalOpen:false, earlyStartContent:'', startHint:'正在同步房间…',staleReady:false,actionHint:'',mapRetry:false, error:'', loading:false, match:null, devPreview:false, locationSignal:null, signalModalOpen:false, signalModalContent:'', signalModalNeedSetting:false, venueMapSheetOpen:false, venueMapSheetItems:[], inviteModalOpen:false, inviteMini:false, inviteQrImage:'', inviteQrLoading:false, inviteQrError:'', inviteJoinHint:'', leaveModalOpen:false, deleteModalOpen:false, roomClosedModalOpen:false, memberSheetOpen:false, memberSheetTitle:'', memberSheetItems:[], memberTargetId:'', memberTargetName:'', memberTargetRole:'', kickModalOpen:false, kickTargetId:'', kickTargetName:'', teamModalOpen:false, editTotal:8, editCats:2, editMice:6, editTarget:4, editTargetCustom:false, editTeamRec:null, editTeamError:'', teamSaving:false, editField:'', copyTip:'' },
   openGuide(){this.setData({guideOpen:true});},
   closeGuide(){this.setData({guideOpen:false});},
   onLoad(options={}) {
@@ -104,7 +115,7 @@ Page({
     });
     this.updateTitle();if(artToLoad&&!this.data.roomId&&this.active)this.loadVenueArt();},
   onHide() { if(resources.isBootstrapping?.()){this._resourceHide=true;return;} this.stop(); }, onUnload() { this.unloaded=true;this._resourceHide=false;if(this._onNetChange&&typeof wx!=='undefined'&&typeof wx.offNetworkStatusChange==='function'){try{wx.offNetworkStatusChange(this._onNetChange);}catch{}}this._onNetChange=null;this.stop(); },
-  stop() { this.active=false;if(this.data.roleSaving)this.setData({roleSaving:false});if(this.data.loading||this.data.readyBusy||this.data.teamSaving)this.setData({loading:false,readyBusy:false,teamSaving:false});const socket=this.socket;this.socket=null;this.socketOpen=false;clearInterval(this.heartbeatTimer);clearTimeout(this.connectTimer);clearTimeout(this.reconnectTimer);this.heartbeatTimer=null;this.connectTimer=null;this.reconnectTimer=null;try{clearTimeout(this.copyResetTimer);}catch{}this.copyResetTimer=null;if(socket)socket.close();this.fetchSerial=(this.fetchSerial||0)+1;this.fetching=false;this.venueResourceSerial=(this.venueResourceSerial||0)+1;this.inviteSerial=(this.inviteSerial||0)+1;this.removeInviteImage?.();this.lifecycle=(this.lifecycle||0)+1;clearInterval(this.pollTimer);clearInterval(this.locTimer);clearTimeout(this.retryTimer);this.pollTimer=null;this.locTimer=null;this.retryTimer=null;this.locationPromise=null; },
+  stop() { this.active=false;if(this.data.roleSaving)this.setData({roleSaving:false});if(this.data.loading||this.data.readyBusy||this.data.teamSaving)this.setData({loading:false,readyBusy:false,teamSaving:false});const socket=this.socket;this.socket=null;this.socketOpen=false;clearInterval(this.heartbeatTimer);clearTimeout(this.connectTimer);clearTimeout(this.reconnectTimer);this.heartbeatTimer=null;this.connectTimer=null;this.reconnectTimer=null;try{clearTimeout(this.copyResetTimer);}catch{}this.copyResetTimer=null;if(socket)socket.close();this.fetchSerial=(this.fetchSerial||0)+1;this.fetching=false;this.venueResourceSerial=(this.venueResourceSerial||0)+1;if(this.data.inviteModalOpen)this.closeInviteModal();else this.removeInviteImage?.();this.lifecycle=(this.lifecycle||0)+1;clearInterval(this.pollTimer);clearInterval(this.locTimer);clearTimeout(this.retryTimer);this.pollTimer=null;this.locTimer=null;this.retryTimer=null;this.locationPromise=null; },
   clearError(){this.setData({error:'',needSetting:false});},
   checkBgLocation(){
     if(this.devPreview||typeof wx.getSetting!=='function')return;
@@ -173,6 +184,18 @@ Page({
     this.closeVenueMapSheet();
     if(Number.isInteger(idx))this.selectVenueMap({detail:{value:idx}});
   },
+  stepTotal(e){
+    if(this.data.loading||this.data.roomId)return;
+    const delta=Number(e.currentTarget.dataset.delta);
+    if(![1,-1].includes(delta))return;
+    const current=Number(this.data.total);
+    const total=Math.min(60,Math.max(2,(Number.isInteger(current)?current:2)+delta));
+    if(current===total)return;
+    tapHaptic();
+    // Keep manual ratios and targets. Expose their editor if reducing the
+    // group leaves too few mice to meet a custom target.
+    this.teamInput({currentTarget:{dataset:{field:'total'}},detail:{value:total}});
+  },
   teamFocus(e){this.setData({editingField:e.currentTarget.dataset.field});},
   teamBlur(){this.setData({editingField:''});},
   teamInput(e){
@@ -194,7 +217,10 @@ Page({
     const targetCount=this.data.targetCustom?this.data.targetCount:defaultTarget;
     const teamError=this.data.targetCustom?validateTeamTarget(next.total,next.catsCount,next.miceCount,targetCount):teams.validate(next.total,next.catsCount,next.miceCount);
     const patch={total:next.total,catsCount:next.catsCount,miceCount:next.miceCount,error:'',teamError,targetCount};
-    if(field==='total')patch.teamRec=recommendTeams(value);
+    if(field==='total'){
+      patch.teamRec=recommendTeams(value);
+      if(patch.teamRec && teamError)patch.teamExpanded=true;
+    }
     this.setData(patch);
   },
   targetInput(e){
@@ -415,7 +441,7 @@ Page({
       try{if(e.code!=='UNAUTHENTICATED'&&wx.getStorageSync('v2RoomId')===id)wx.removeStorageSync('v2RoomId');}catch{}
       this.stop();
       this.setData({connection:closed?'已关闭':'身份失效',roomClosedModalOpen:true,closedReason:closed?'房主已关闭房间或房间已失效。':e.message,
-        inviteModalOpen:false,inviteQrImage:'',teamModalOpen:false,memberSheetOpen:false,earlyStartModalOpen:false,kickModalOpen:false,deleteModalOpen:false,
+        inviteModalOpen:false,inviteMini:false,inviteQrImage:'',teamModalOpen:false,memberSheetOpen:false,earlyStartModalOpen:false,kickModalOpen:false,deleteModalOpen:false,
         leaveModalOpen:false,guideOpen:false,signalModalOpen:false,owner:false,code:'',roster:[],lobbyRoles:{},showLobbyRoles:false,simulatedCount:0,gapItems:[],canStart:false,error:'',venue:null,mapPreviewMarkers:[]});
     }finally{
       if(serial===this.fetchSerial){this.fetching=false;if(this._refetch&&this.active){this._refetch=false;this.refresh();}}
@@ -642,24 +668,32 @@ Page({
       if(this.active)this.setData({loading:false});
     }
   },
-  removeInviteImage(){if(this.inviteImagePath){try{wx.getFileSystemManager().unlinkSync(this.inviteImagePath);}catch{}this.inviteImagePath=null;}},
-  closeInviteModal(){this.inviteSerial=(this.inviteSerial||0)+1;this.removeInviteImage();this.setData({inviteModalOpen:false,inviteQrImage:'',inviteQrLoading:false,inviteQrError:'',inviteJoinHint:''});},
+  removeInviteImage(){
+    if(this.invitation)require('../../utils/invite-image').clear(this.invitation);
+    this.invitation=null;
+  },
+  sendInviteCode(){
+    const item=this.invitation;
+    if(!item || !this.active || !this.data.inviteModalOpen)return;
+    require('../../utils/invite-image').share(item,()=>{
+      if(this.active && item===this.invitation)this.setData({inviteJoinHint:'长按小程序码发送，或点下方转发邀请'});
+    });
+  },
+  closeInviteModal(){this.inviteSerial=(this.inviteSerial||0)+1;this.removeInviteImage();this.setData({inviteModalOpen:false,inviteMini:false,inviteQrImage:'',inviteQrLoading:false,inviteQrError:'',inviteJoinHint:''});},
   async invite(){
     if(!this.data.roomId||!this.data.code||this.data.inviteModalOpen)return;
     if(this.devPreview){this.setData({inviteModalOpen:true,inviteQrImage:'/assets/sdv-v1/demo-cat-mouse.png',inviteJoinHint:'邀请示例 · 不可扫码或转发'});return;}
     tapHaptic();
     const run=this.inviteSerial=(this.inviteSerial||0)+1;
-    this.setData({inviteModalOpen:true,inviteQrLoading:true,inviteQrError:'',inviteQrImage:'',inviteJoinHint:''});
+    this.setData({inviteModalOpen:true,inviteMini:false,inviteQrLoading:true,inviteQrError:'',inviteQrImage:'',inviteJoinHint:''});
     try{
       await api.session();
       const r=await api.invite(this.data.roomId);
       if(!this.active||run!==this.inviteSerial)return;
-      const qr=require('../../utils/qr-protocol');
-      if(!r?.qrPngBase64||!qr.code(r.code)||(qr.short(r.code)&&r.roomId!==this.data.roomId))throw Error('邀请数据无效，请重试');
-      let image='data:image/png;base64,'+r.qrPngBase64,written=null;
-      try{if(typeof wx!=='undefined'&&wx.env?.USER_DATA_PATH&&'getFileSystemManager' in wx){const file=wx.env.USER_DATA_PATH+'/room-invite-'+Date.now()+'-'+run+'.png';wx.getFileSystemManager().writeFileSync(file,r.qrPngBase64,'base64');image=file;written=file;}}catch{}
-      this.removeInviteImage();this.inviteImagePath=written;
-      this.setData({inviteQrImage:image,inviteJoinHint:!r.canNewPlayerJoin?'房间已满，原成员仍可重连':r.lateJoin?'活动进行中，需房主同意后加入':'扫码或输入房间码加入当前活动'});
+      const item=require('../../utils/invite-image').prepare(r,this.data.roomId,this.data.code,wx);
+      this.removeInviteImage();this.invitation=item;
+      this.setData({inviteQrImage:item.image,inviteMini:item.mini,inviteJoinHint:item.hint});
+      if(item.mini)this.sendInviteCode();
     }catch(e){
       if(this.active&&run===this.inviteSerial)this.setData({inviteQrError:'邀请暂不可用：'+(e?.message||'请重试')});
     }finally{

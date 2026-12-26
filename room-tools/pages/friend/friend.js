@@ -15,25 +15,48 @@ const errors = {
   NOT_FOUND:'当前服务还未开放好友分享'
 };
 
+const emptyView = {frame:null,markers:[],lat:null,lng:null,team:'',phase:'',watch:'',age:30};
+function validMarker(player) {
+  return player && (player.role==='mouse' || player.role==='cat') &&
+    Number.isFinite(player.lat) && Math.abs(player.lat)<=90 &&
+    Number.isFinite(player.lng) && Math.abs(player.lng)<=180;
+}
+
+const neutralArt = '/assets/sdv-v1/spring-plan.jpg';
+function reportImage(outcome) {
+  if (outcome==='cat_win') return '/assets/sdv-v1/result-cat-sdv.png';
+  if (outcome==='mouse_win') return '/assets/sdv-v1/result-mouse-sdv.png';
+  const base=api.config?.settlementAssetBase?.replace(/\/+$/,'');
+  return base ? base+'/summary-banner.png' : neutralArt;
+}
+
 function project(data) {
   if (data.kind === 'result') {
     const r = data.report;
     const result = {cat_win:'猫队获胜',mouse_win:'鼠队获胜'}[r.outcome] || '场次已取消';
-    return {kind:'result',report:r,result,team:r.role==='mouse'?'鼠队':'猫队',
-      duration:Math.floor(r.seconds/60)+' 分 '+r.seconds%60+' 秒'};
+    const {outcome,nickname,captured,target,points} = r;
+    return {...emptyView,kind:'result',status:'',report:{outcome,nickname,captured,target,points:points??null},
+      result,team:r.role==='mouse'?'鼠队':r.role==='cat'?'猫队':'裁判',
+      winner:outcome==='cat_win'||outcome==='mouse_win',reportArt:reportImage(outcome),
+      longMatch:r.seconds>=3600,duration:r.seconds>=3600
+        ? [Math.floor(r.seconds/3600),Math.floor(r.seconds/60)%60,r.seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+        : Math.floor(r.seconds/60)+'分'+r.seconds%60+'秒'};
   }
   const {status,watch,frame,ageSeconds} = data;
-  const state = {kind:'room',status,watch,frame:null,markers:[],age:30,
+  const state = {...emptyView,kind:'room',status,watch,report:null,
+    invitational:status==='member'||status==='lobby',
     hint:watch==='noSource'?'房间码仅用于申请参赛，观战请使用场上好友的分享卡片':
       watch==='locked'?'本场已锁定另一方视角，请返回原邀请':
       watch==='buffering'?'正在缓冲 · 约 '+data.waitSeconds+' 秒':
       '等待好友参赛并更新位置，暂停或出局时不显示画面'};
-  if (watch!=='watching' || !frame || !Number.isFinite(ageSeconds) || ageSeconds < 30) return state;
-  const origin = frame.players.find(x => x.self);
-  if (!origin) return state;
-  return {...state,frame,age:ageSeconds,lat:origin.lat,lng:origin.lng,
+  if (state.invitational || watch!=='watching' || !Array.isArray(frame?.players) || !Number.isFinite(ageSeconds) || ageSeconds < 30) return state;
+  const players = frame.players.filter(validMarker);
+  const origin = players.find(x => x.self === true);
+  if (!origin || origin.role!==frame.role || !['HIDING','CHASING'].includes(frame.phase)) return state;
+  return {...state,frame:{captured:frame.captured,target:frame.target},
+    age:Math.floor(ageSeconds),lat:origin.lat,lng:origin.lng,
     team:frame.role==='cat'?'猫队':'鼠队',phase:frame.phase==='HIDING'?'躲藏中':'追逐中',
-    markers:frame.players.map((x,i) => ({
+    markers:players.map((x,i) => ({
       ...markers.sprite(x.role==='cat'?'trackCat':'trackMouse'),id:i+1,latitude:x.lat,longitude:x.lng,
       ...(x.self?{zIndex:10,callout:{content:'好友',display:'ALWAYS',fontSize:12,
         color:'#412713',bgColor:'#fff2c8',padding:4,borderRadius:2}}:{})
@@ -41,7 +64,7 @@ function project(data) {
 }
 
 Page({
-  data:{navHeight:64,fontScale:1,themeMode:'day',nickname:'',status:'',kind:'',busy:false,error:'',notice:'',markers:[]},
+  data:{navHeight:64,fontScale:1,themeMode:'day',nickname:'',status:'',kind:'',applyOpen:false,busy:false,error:'',notice:'',markers:[]},
   onShareAppMessage(){return card(this);},
   onLoad(options={}) {
     this.token = /^[0-9a-f]{48}$/.test(options.token) ? options.token : '';
@@ -80,11 +103,14 @@ Page({
     this.active=false;
     this.epoch++;
     clearTimeout(this.timer);
-    this.setData({frame:null,markers:[],busy:false,watch:''});
+    this.setData({...emptyView,busy:false,kind:'',applyOpen:false});
   },
   onUnload(){
     this.onHide();
     this._privacyResolve?.({event:'disagree'});
+  },
+  reportFallback(){
+    if (this.data.kind==='result' && this.data.reportArt!==neutralArt) this.setData({reportArt:neutralArt});
   },
   home(){wx.reLaunch({url:'/pages/index/index'});},
   input(e){this.setData({nickname:e.detail.value,notice:''});},
@@ -97,18 +123,32 @@ Page({
     const run=++this.epoch;
     try {
       await api.session();
+      if (!this.active || run!==this.epoch) return;
       const data=await api.request('POST','/api/v2/shares/view',{token:this.token},6000);
       if (!this.active || run!==this.epoch) return;
       this.memberRoom=data.status==='member'?data.roomId:'';
-      this.setData({...project(data),error:''});
+      const applying = data.kind==='room' && data.status==='open';
+      const moved = !!this.data.status && this.data.status!==data.status;
+      this.setData({...project(data),applyOpen:applying && this.data.applyOpen,
+        notice:moved?'':this.data.notice,error:'',expired:false});
       if (data.kind==='room' && data.status!=='member') this.timer=setTimeout(()=>this.load(),2000);
     } catch(e) {
-      if (this.active && run===this.epoch) this.setData({frame:null,markers:[],expired:e.code==='SHARE_EXPIRED',error:errors[e.code]||'暂时无法更新，请重试'});
+      if (this.active && run===this.epoch) this.setData({...emptyView,applyOpen:false,expired:e.code==='SHARE_EXPIRED',error:errors[e.code]||'暂时无法更新，请重试'});
     }
+  },
+  beginEntry(){
+    if (this.active && !this.data.busy && this.data.status==='open') this.setData({applyOpen:true,notice:''});
+  },
+  cancelEntry(){
+    if (!this.data.busy) this.setData({applyOpen:false,notice:''});
+  },
+  submitEntry(){
+    if (this.data.status==='open' && this.data.applyOpen) return this.act();
   },
   async act(){
     const {status,busy,error} = this.data;
     if (busy || error || !this.active || !['lobby','open','member','approved'].includes(status)) return;
+    if (status==='open' && !this.data.applyOpen) return this.beginEntry();
     const nickname=this.data.nickname.trim();
     if ((status==='open'||status==='lobby') && (!nickname || nicknameRisk(nickname))) {
       return this.setData({notice:nickname?'请换一个不含敏感信息的昵称':'请先填写昵称'});
@@ -120,7 +160,10 @@ Page({
     try {
       if (status==='open') {
         await api.request('POST','/api/v2/shares/apply',{token:this.token,nickname});
-        if (this.active && run===this.epoch) wx.setStorageSync('nickname',nickname);
+        if (this.active && run===this.epoch) {
+          wx.setStorageSync('nickname',nickname);
+          this.setData({status:'pending',applyOpen:false});
+        }
         return;
       }
       let denied=false;

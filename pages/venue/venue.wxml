@@ -1,56 +1,58 @@
-<view class="screen venueScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="场地地图" back="{{true}}" appearance="{{themeMode}}" />
-
-  <view class="venueHeaderWrap">
-    <view class="sdvWoodCard venueControlBar">
+<view class="screen venueScreen mapJournal paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky">
+    <include src="/utils/journal-pals.wxml" />
+    <nav-bar custom="{{true}}" title="场地地图" back="{{true}}" appearance="{{themeMode}}">
+      <text class="journalTitle">场地地图</text>
+    </nav-bar>
+  </view>
+  <view class="journalFrame">
+    <view class="journalPaper">
+      <view class="journalPins" aria-hidden="true"></view>
       <view class="venueBar">
-        <view class="venuePicker" hover-class="sdvPressed" bindtap="openVenueSheet" aria-label="切换场地地图">
-          <view class="venuePickerValue">
-            <text class="venuePickerText">{{venueName}}</text>
-            <view class="venuePickerArrow" aria-hidden="true"><map-icon kind="chevronDown" size="14" tone="ink" /></view>
-          </view>
+        <button class="venuePicker" hover-class="sdvPressed" bindtap="openVenueSheet" aria-label="切换场地地图，当前{{venueName}}">
+          <text class="venuePickerText">{{venueName}}</text>
+          <map-icon kind="chevronDown" size="15" tone="ink" />
+        </button>
+        <button wx:if="{{locationOn}}" class="guideStop" bindtap="stopGps" hover-class="sdvPressed" aria-label="停止本人定位">
+          <map-icon kind="close" size="15" tone="danger"/><text>停止定位</text>
+        </button>
+        <view wx:else class="guideStatus" role="status" aria-label="场地导览 · 定位未开启">
+          <map-icon kind="locate" size="16" tone="muted"/><text>未定位</text>
         </view>
-        <text wx:if="{{locationOn}}" class="sdvBadge sdvBadgeGreen">{{simulated?'模拟':'定位中'}}</text>
       </view>
-      <view class="gpsInfo" role="status">
-        <view class="gpsTopRow">
-          <map-icon kind="locate" size="14" tone="{{locationOn?'leaf':'muted'}}" />
-          <text class="venueReference">{{locationOn?(simulated?'模拟定位 · 仅本机':'实时定位 · 仅本机'):'场地导览 · 定位未开启'}}</text>
-          <text wx:if="{{locationOn}}" class="gpsMain">{{locationText}}</text>
+      <view wx:if="{{locationOn || locationError || locDenied}}" class="gpsInfo" role="status">
+        <view wx:if="{{locationOn}}" class="gpsTopRow">
+          <text class="venueReference">{{simulated?'模拟定位 · 仅本机':'实时定位 · 仅本机'}}</text>
+          <text class="gpsMain">{{locationText}}</text>
         </view>
         <text wx:if="{{coordinateText}}" class="gpsCoordinates">{{coordinateText}}</text>
         <text wx:if="{{locationError}}" class="gpsMessage">{{locationError}}</text>
-        <button wx:if="{{locDenied}}" class="sdvBtn sdvBtnBlue sdvBtnSm venuePermBtn" hover-class="sdvPressed" bindtap="openPermSettings">开启定位设置</button>
+        <button wx:if="{{locDenied}}" class="sdvBtn bridgeButton bridgeCream venuePermBtn" hover-class="sdvPressed" bindtap="openPermSettings">开启定位设置</button>
       </view>
-    </view>
-  </view>
+      <view class="venueFrame">
+        <campus-model wx:if="{{modelMode}}" class="campusModel" image-id="{{mapId}}" geo-data="{{geoData}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+locationError}}" bindready="onArtReady" bindmanualcamera="markManualCamera" bindfallback="useArtMap" />
+        <venue-art wx:elif="{{artMode}}" class="venueArt" style="--venue-dock-display:none;--venue-attr-size:10px" image-id="{{mapId}}" src="{{venueSource}}" geo-data="{{geoData}}" osm-reference="{{locationOn}}" auto-tour="{{!locationOn}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+locationError}}" bind:ready="onArtReady" bindmanualcamera="markManualCamera" />
+        <map wx:else id="guideMap" class="guideNativeMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{mapScale}}" markers="{{markers}}" show-location="{{false}}" enable-rotate="{{false}}" bindregionchange="onNativeRegion" />
 
-  <view class="venueFrame">
-    <campus-model wx:if="{{modelMode}}" class="campusModel" image-id="{{mapId}}" geo-data="{{geoData}}" layout-key="{{layoutKey}}" bindready="onArtReady" bindmanualcamera="markManualCamera" bindfallback="useArtMap" />
-    <venue-art wx:elif="{{artMode}}" class="venueArt" style="--venue-dock-display:none" image-id="{{mapId}}" src="{{venueSource}}" geo-data="{{geoData}}" osm-reference="{{locationOn}}" auto-tour="{{!locationOn}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+locationError}}" bind:ready="onArtReady" bindmanualcamera="markManualCamera" />
-    <map wx:else id="guideMap" class="guideNativeMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{mapScale}}" markers="{{markers}}" show-location="{{false}}" enable-rotate="{{false}}" bindregionchange="onNativeRegion" />
-
-    <view class="guideTools">
-      <button wx:if="{{locationOn}}" class="guideIcon guideStop" bindtap="stopGps" aria-label="停止本人定位">
-        <map-icon kind="close" size="16" tone="danger" />
-        <text class="guideLabel">停止定位</text>
-      </button>
-      <button wx:if="{{modelMode}}" class="guideIcon" bindtap="modelReset" aria-label="查看整个3D校园">
-        <map-icon kind="map" size="18" tone="ink" />
-        <text class="guideLabel">全览</text>
-      </button>
-      <button wx:if="{{modelMode}}" class="guideIcon" bindtap="tiltModel" aria-label="切换3D俯视与斜视">
-        <map-icon kind="cube" size="18" tone="ink" />
-        <text class="guideLabel">视角</text>
-      </button>
-      <button class="guideIcon" wx:if="{{mapId!=='native-gcj02-v1'}}" bindtap="openLayerSheet" disabled="{{layerLoading}}" aria-label="选择地图图层">
-        <map-icon kind="layers" size="18" tone="ink" />
-        <text class="guideLabel">图层</text>
-      </button>
-      <button class="guideIcon {{locationOn?'active':''}}" bindtap="locate" aria-label="开启定位或回到本人">
-        <map-icon kind="locate" size="18" tone="{{locationOn?'leaf':'ink'}}" />
-        <text class="guideLabel">定位</text>
-      </button>
+        <view class="guideTools {{!artMode && !modelMode?'nativeTools':''}}">
+          <button wx:if="{{modelMode}}" class="sdvBtn bridgeButton bridgeCream guideIcon" bindtap="modelReset" aria-label="查看整个3D校园">
+            <map-icon kind="map" size="20" tone="ink" />
+            <text class="guideLabel">全览</text>
+          </button>
+          <button wx:if="{{modelMode}}" class="sdvBtn bridgeButton bridgeCream guideIcon" bindtap="tiltModel" aria-label="切换3D俯视与斜视">
+            <map-icon kind="cube" size="20" tone="ink" />
+            <text class="guideLabel">视角</text>
+          </button>
+          <button class="sdvBtn bridgeButton bridgeCream guideIcon" wx:if="{{mapId!=='native-gcj02-v1'}}" bindtap="openLayerSheet" disabled="{{layerLoading}}" aria-label="选择地图图层">
+            <map-icon kind="layers" size="20" tone="ink" />
+            <text class="guideLabel">图层</text>
+          </button>
+          <button class="sdvBtn bridgeButton bridgeCream guideIcon {{locationOn?'active':''}}" bindtap="locate" aria-label="开启定位或回到本人">
+            <map-icon kind="locate" size="20" tone="{{locationOn?'leaf':'ink'}}" />
+            <text class="guideLabel">定位</text>
+          </button>
+        </view>
+      </view>
     </view>
   </view>
 

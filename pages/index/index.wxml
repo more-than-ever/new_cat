@@ -1,98 +1,94 @@
-<view class="sdvScreen homeScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-<nav-bar pinned="{{true}}" title="猫鼠行迹" preview="{{devPreview}}" appearance="{{themeMode}}" />
-<scroll-view class="homeScroll" scroll-y="{{true}}">
-<view class="homeMain">
-<view class="homeContent">
-<view wx:if="{{resumeKind}}" class="resumeBandRow">
-<button class="sdvPlank resumeBand" hover-class="sdvPressed" disabled="{{loading || resumeKind==='checking'}}" bindtap="restore">
-<view class="resumeLeft">
-<map-icon kind="{{resumeKind==='match'?'flag':'door'}}" size="15" tone="amber" />
-<text class="resumeText">{{resumeKind==='room'?'回准备区':resumeKind==='match'?'回到对局':resumeKind==='result'?'上场战报':resumeKind==='unavailable'?'暂未连上房间':'检查活动中…'}}{{resumeSuffix}}</text>
-</view>
-<view class="resumeAction"><text>{{resumeKind==='unavailable'?'重试':resumeKind==='checking'?'稍候':'继续'}}</text><map-icon wx:if="{{resumeKind!=='unavailable' && resumeKind!=='checking'}}" kind="chevronRight" size="14" tone="muted" /></view>
-</button>
-<button wx:if="{{resumeKind==='unavailable' || resumeKind==='result'}}" class="sdvIconBtn sdvIconBtnSm sdvBtnPaper resumeDismiss" hover-class="sdvPressed" bindtap="dismissResume" disabled="{{loading}}" aria-label="移除首页快捷入口"><map-icon kind="close" size="18" tone="ink" /></button>
-</view>
-<view class="sdvWoodCard bulletinBoard">
-<view class="boardGroundShadow" aria-hidden="true"></view>
-<view class="heroStage">
-<view class="heroMedia">
-<image class="homeDuo" src="/assets/sdv-v1/home-bridge-chase.png" mode="widthFix" aria-label="春日农庄里，橘白小猫追着灰鼠跑过溪上的木桥" />
-</view>
-</view>
-<view class="boardBody">
-<view class="entryRow">
-<button class="portraitPick" open-type="chooseAvatar" bindchooseavatar="choosePortrait" disabled="{{loading}}" aria-label="选择微信头像，仅保存在本机">
-<image wx:if="{{avatarPath}}" class="homePortrait" src="{{avatarPath}}" mode="aspectFit" binderror="clearPortrait"/>
-<map-icon wx:else kind="user" size="24" />
-</button>
-<view class="entryValue">
-<input class="entryInput identityInput" type="nickname" value="{{nickname}}" disabled="{{loading}}" maxlength="20" placeholder="微信昵称或自填" placeholder-class="fieldPlaceholder" focus="{{editingName}}" bindfocus="startEditName" bindinput="nameInput" bindblur="finishEditName" bindconfirm="finishEditName" bindnicknamereview="nicknameReview" aria-label="使用微信昵称或自定义称呼" />
-</view>
-<button class="entryTool randNameBtn" hover-class="sdvPressed" bindtap="randomNickname" disabled="{{loading}}" aria-label="随机称呼">
-<map-icon kind="dice" size="28" />
-</button>
-</view>
-<view wx:if="{{nameWarning}}" class="nameCheck" role="alert">
-<text>{{nameWarning}}，要换个昵称吗？继续将显示「昵称违规#编号」。</text>
-<view class="nameChoices"><button bindtap="startEditName">修改昵称</button><button bindtap="useAlias">使用代号</button></view>
-</view>
-<view class="joinSection {{codePulse?'codeFilled':''}}">
-<view class="entryRow">
-<view class="entryValue">
-<map-icon kind="code" size="24" />
-<input class="entryInput codeInput" value="{{code}}" focus="{{codeFocus}}" bindblur="codeBlur" disabled="{{loading}}" maxlength="10" placeholder="输入4位房间号" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号" />
-<button wx:if="{{code}}" class="clearCodeBtn" hover-class="sdvPressed" bindtap="clearCode" disabled="{{loading}}" aria-label="清空房间码"><map-icon kind="close" size="19" /></button>
-</view>
-<button class="entryTool pasteIconBtn" hover-class="sdvPressed" bindtap="readClipboardCode" disabled="{{loading}}" aria-label="从剪贴板粘贴房间码">
-<map-icon kind="paste" size="28" />
-</button>
-</view>
-<text wx:if="{{error}}" class="sdvError homeError" role="alert">{{error}}</text>
-<text wx:elif="{{inviteHint}}" class="inviteLandingHint">{{inviteHint}}</text>
-<view class="cardAction">
-<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-home-join.png" label="{{joinLabel}}" tone="orange" dynamic="{{!code}}" loading="{{loading && busyAction==='join'}}" disabled="{{loading}}" font-scale="{{fontScale}}" bindaction="joinOrScan" />
-</view>
-</view>
-</view>
-</view>
-<view class="secondaryActionWrap">
-<pixel-action class="pixelControl" skin="/assets/pixel-v1/button-home-create.png" label="创建活动" tone="plain" loading="{{loading && busyAction==='create'}}" disabled="{{loading}}" font-scale="{{fontScale}}" bindaction="create" />
-</view>
-<view class="sdvPaperCard signpostBar">
-<view class="signpostRow">
-<button class="signpostLink" hover-class="sdvPressed" bindtap="openVenue">
-<image class="signpostArt" src="/assets/home-tools/map.svg" mode="aspectFit" aria-hidden="true" />
-<text>地图</text>
-</button>
-<button class="signpostLink" hover-class="sdvPressed" bindtap="openHistory">
-<image class="signpostArt" src="/assets/home-tools/history.svg" mode="aspectFit" aria-hidden="true" />
-<text>战绩</text>
-</button>
-<button id="homeRules" class="signpostLink" hover-class="sdvPressed" bindtap="openGuide">
-<image class="signpostArt" src="/assets/home-tools/rules.svg" mode="aspectFit" aria-hidden="true" />
-<text>规则</text>
-</button>
-<button class="signpostLink" hover-class="sdvPressed" bindtap="toggleNightMode" aria-label="{{themeMode==='night'?'切换白天模式':themeMode==='dusk'?'切换夜晚模式':'切换傍晚模式'}}">
-<image class="signpostArt" src="/assets/home-tools/{{themeMode}}.svg" mode="aspectFit" aria-hidden="true" />
-<text>{{themeMode==='night'?'夜晚':themeMode==='dusk'?'傍晚':'白天'}}</text>
-</button>
-</view>
-</view>
-<view wx:if="{{!devPreview}}" class="serviceLinks">
-  <navigator wx:if="{{pointsEnabled && consentAccepted && !needWxPrivacy}}" class="devLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing"><map-icon kind="bag" size="17" tone="amber"/>{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}}</navigator>
-  <button class="devLink" hover-class="sdvPressed" bindtap="officialCheckIn" disabled="{{loading}}" loading="{{loading && busyAction==='referee'}}">场外裁判报到</button>
-</view>
-<button wx:if="{{devAvailable}}" class="devLink" bindtap="openDev">界面调试台</button>
-</view>
-<navigator id="homeSafety" class="homeSafetyLink" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>
-<text class="guideSourceCredit" style="margin:0 auto">v2.2.4</text>
-<view class="homeFenceDock meadowBleed22" aria-hidden="true">
-<image class="sdvMeadowFooter" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
-<view class="homeFenceApron"></view>
-</view>
-</view>
-</scroll-view>
+<view class="sdvScreen homeScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}} {{viewportHeight<680?'shortHome':''}}"
+ style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px;--key-height:{{keyboardHeight}}px">
+  <nav-bar custom="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}">
+    <button class="meHome" data-panel="me" bindtap="openPanel" hover-class="springTap" aria-label="我的，修改昵称、房间卡与更多">
+      <image wx:if="{{avatarPath}}" class="homePortrait" src="{{avatarPath}}" mode="aspectFit" binderror="clearPortrait"/>
+      <image wx:else class="homePortrait" src="/assets/sdv-v1/team-cat.png" mode="aspectFit"/>
+      <text>{{nameWarning?'修改昵称':nickname||'我的'}}</text><view class="meCaret"></view>
+    </button>
+  </nav-bar>
+  <scroll-view class="homeScroll" scroll-y="{{true}}" show-scrollbar="{{false}}">
+    <view class="springScene">
+      <view class="springLand">
+        <image class="homeDuo" src="/assets/sdv-v1/spring-bridge.jpg" mode="widthFix" aria-label="春日木桥上，橘猫和小灰鼠跑过溪流"/>
+      </view>
+      <view class="springShade"></view>
+      <view class="springMast" aria-label="猫鼠行迹">
+        <view class="springGlimmer"></view>
+        <view class="springName"><text class="springGold">猫鼠</text>行迹</view>
+        <view class="springGlimmer after"></view>
+      </view>
+      <view class="startStack">
+        <view wx:if="{{!homePanel && error}}" class="entryNotice" role="alert">{{error}}</view>
+        <button wx:if="{{joinFromInvite && codeValid}}" class="startBtn" hover-class="springTap" disabled="{{loading}}" bindtap="joinOrScan" loading="{{loading && busyAction==='join'}}"><view class="playTri"></view>{{joinLabel}}</button>
+        <button wx:elif="{{resumeKind==='match'||resumeKind==='room'||resumeKind==='checking'}}" class="startBtn" hover-class="springTap" disabled="{{loading || resumeKind==='checking'}}" bindtap="restore"><view class="playTri"></view>{{resumeKind==='checking'?'检查活动中…':resumeKind==='match'?'回到对局':'回准备区'}}</button>
+        <button wx:else class="startBtn" hover-class="springTap" disabled="{{loading}}" data-panel="join" bindtap="openPanel"><view class="playTri"></view>加入活动</button>
+        <button class="startBtn createBtn" hover-class="springTap" bindtap="create" disabled="{{loading}}" loading="{{loading && busyAction==='create'}}"><view class="plusSign"></view>创建活动</button>
+      </view>
+      <view class="homeTools">
+        <button wx:if="{{joinFromInvite && codeValid}}" data-panel="join" hover-class="springTap" bindtap="openPanel">更换房间号</button>
+        <button wx:elif="{{resumeKind==='room'||resumeKind==='match'}}" data-panel="join" hover-class="springTap" bindtap="openPanel">加入其他房间</button>
+        <block wx:elif="{{resumeKind==='result'||resumeKind==='unavailable'}}">
+          <button class="lastRound" hover-class="springTap" bindtap="restore">{{resumeKind==='result'?'上场战报':'重连房间'}}{{resumeSuffix}}</button>
+          <button class="lastDismiss" hover-class="springTap" aria-label="移除首页快捷入口" bindtap="dismissResume">×</button>
+        </block>
+        <button id="homeRules" bindtap="openGuide" hover-class="springTap">
+          <image src="/assets/home-tools/rules.svg" mode="aspectFit" aria-hidden="true"/>怎么玩
+        </button>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{homePanel && !consentOpen && !locPermModalOpen && !guideOpen}}" class="homeOverlay">
+    <view class="homeScrim" bindtap="closePanel" catchtouchmove="holdMask"></view>
+    <view class="homeSheet {{keyboardHeight?'typing':''}}" role="dialog" aria-label="{{homePanel==='me'?'我的':homePanel==='join'?'加入活动':homePanel==='official'?'场外裁判报到':'头像与昵称'}}">
+      <view class="panelHead" bindtouchstart="startSheetDrag" catchtouchmove="holdMask" bindtouchend="endSheetDrag">
+        <button wx:if="{{homePanel==='profile'||homePanel==='official'}}" bindtap="backPanel" disabled="{{loading}}" aria-label="返回"><map-icon kind="chevronLeft" size="22"/></button>
+        <text>{{homePanel==='me'?'我的':homePanel==='join'?'加入活动':homePanel==='official'?'场外裁判报到':'头像与昵称'}}</text>
+        <button class="exitPanel" bindtap="closePanel" disabled="{{loading}}" aria-label="关闭"><map-icon kind="close" size="21"/></button>
+      </view>
+      <scroll-view class="panelScroll" scroll-y="{{true}}" show-scrollbar="{{false}}">
+        <view wx:if="{{homePanel==='me'}}" class="myList">
+          <button class="myRow" data-panel="profile" bindtap="openPanel"><map-icon kind="edit" size="21"/>头像与昵称<text class="rowData">{{nameWarning?'请修改':nickname||'设置'}}</text><view class="rowArrow"></view></button>
+          <navigator wx:if="{{!devPreview && pointsEnabled && consentAccepted && !needWxPrivacy}}" class="myRow" hover-class="springTap" url="/room-tools/pages/billing/billing"><map-icon kind="bag" size="21"/>{{roomCards!=null?'房间卡':'我的行迹点'}}<text class="rowData">{{roomCards!=null?roomCards+' 张':''}}</text><view class="rowArrow"></view></navigator>
+          <button class="myRow" bindtap="openHistory"><map-icon kind="team" size="21"/>我的战绩<view class="rowArrow"></view></button>
+          <button class="myRow" bindtap="openVenue"><map-icon kind="map" size="21"/>场地地图<view class="rowArrow"></view></button>
+          <button wx:if="{{!devPreview}}" class="myRow" data-panel="official" bindtap="openPanel"><map-icon kind="flag" size="21"/>场外裁判报到<view class="rowArrow"></view></button>
+          <button class="myRow" bindtap="toggleNightMode" aria-label="切换白天、傍晚、夜晚外观"><map-icon kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="21"/>外观<text class="rowData">{{themeMode==='night'?'夜晚':themeMode==='dusk'?'傍晚':'白天'}}</text><view class="rowArrow"></view></button>
+          <button wx:if="{{devAvailable}}" class="myRow" bindtap="openDev"><map-icon kind="settings" size="21"/>界面调试台<view class="rowArrow"></view></button>
+          <navigator id="homeSafety" class="homeSafetyLink" hover-class="springTap" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>
+          <text class="guideSourceCredit">v2.2.4</text>
+        </view>
+        <view wx:elif="{{homePanel==='profile'}}" class="panelBody">
+          <button class="portraitPick" open-type="chooseAvatar" bindchooseavatar="choosePortrait" disabled="{{loading}}" aria-label="选择微信头像，仅保存在本机">
+            <image class="homePortrait" src="{{avatarPath||'/assets/sdv-v1/team-cat.png'}}" mode="aspectFit" binderror="clearPortrait"/>
+            <text>更换头像</text>
+          </button>
+          <view class="entryRow">
+            <input class="entryInput" type="nickname" value="{{nickname}}" maxlength="20" disabled="{{loading}}" placeholder="微信昵称或自填" placeholder-class="fieldPlaceholder" adjust-position="{{false}}" bindkeyboardheightchange="panelKeyboard" focus="{{editingName}}" bindfocus="startEditName" bindinput="nameInput" bindblur="finishEditName" bindconfirm="finishEditName" bindnicknamereview="nicknameReview" aria-label="使用微信昵称或自定义称呼"/>
+            <button class="entryTool" bindtap="randomNickname" disabled="{{loading}}" aria-label="随机称呼"><map-icon kind="dice" size="25"/></button>
+          </view>
+          <view wx:if="{{nameWarning}}" class="nameCheck" role="alert">
+            <text>{{nameWarning}}，可以修改昵称或使用「昵称违规#编号」。</text>
+            <view class="nameChoices"><button bindtap="startEditName">修改昵称</button><button bindtap="useAlias">使用代号</button></view>
+          </view>
+          <button wx:else class="startBtn" bindtap="saveProfile" hover-class="springTap">完成</button>
+        </view>
+        <view wx:else class="panelBody {{codePulse?'codeFilled':''}}">
+          <view class="entryRow">
+            <map-icon kind="code" size="22"/>
+            <input class="entryInput codeInput" type="text" confirm-type="done" value="{{code}}" disabled="{{loading}}" adjust-position="{{false}}" bindkeyboardheightchange="panelKeyboard" focus="{{codeFocus}}" bindblur="codeBlur" maxlength="32" placeholder="输入 4 位房间号" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号，也可使用旧版 10 位码" />
+            <button wx:if="{{code}}" class="entryTool" bindtap="clearCode" disabled="{{loading}}" aria-label="清空房间号"><map-icon kind="close" size="21"/></button>
+            <button wx:else class="entryTool" bindtap="readClipboardCode" disabled="{{loading}}" aria-label="粘贴房间号"><map-icon kind="paste" size="24"/></button>
+          </view>
+          <text wx:if="{{error}}" class="panelMessage invalid" role="alert">{{error}}</text>
+          <text wx:elif="{{inviteHint}}" class="panelMessage">{{inviteHint}}</text>
+          <button wx:if="{{homePanel==='official'}}" class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || !codeValid}}" bindtap="officialCheckIn">裁判报到</button>
+          <button wx:else class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || (!!code && !codeValid)}}" bindtap="joinOrScan"><map-icon wx:if="{{!code && !devPreview}}" kind="scan" size="25"/>{{devPreview && !code?'进入演练':joinLabel}}</button>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
 <rules-guide id="rulesGuide" wx:if="{{guideOpen}}" night="{{nightMode}}" font-scale="{{fontScale}}" bindclose="closeGuide" />
 <sdv-modal
 visible="{{consentOpen}}"
@@ -126,5 +122,5 @@ bindconfirm="confirmLocPermModal"
 bindcancel="skipLocPermModal"
 bindclose="closeLocPermModal"
 />
-<welcome-letter enabled="{{consentAccepted && !needWxPrivacy && !consentOpen && !locPermModalOpen && !guideOpen && !editingName && !loading && !devPreview && resumeKind!=='checking' && resumeKind!=='match'}}"/>
+<welcome-letter enabled="{{consentAccepted && !needWxPrivacy && !consentOpen && !locPermModalOpen && !guideOpen && !homePanel && !editingName && !loading && !devPreview && resumeKind!=='checking' && resumeKind!=='match'}}"/>
 </view>

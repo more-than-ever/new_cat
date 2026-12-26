@@ -1,49 +1,105 @@
-<view class="screen friendPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="{{kind==='result'?'好友战报':'猫鼠行迹'}}" appearance="{{themeMode}}" />
-  <view class="sdvWoodCard shareSheet">
+<template name="entrant">
+  <label class="friendInk" for="friendName">
+    <text>参赛昵称</text>
+    <view class="fillName">
+      <input id="friendName" maxlength="20" type="nickname" value="{{nickname}}" placeholder="填写昵称" aria-label="参赛昵称" bindinput="input" bindblur="input" bindnicknamereview="reviewName" />
+      <map-icon kind="edit" size="18" tone="amber"/>
+    </view>
+  </label>
+</template>
+<view class="screen friendPage {{!error && kind==='room'?(invitational?'gardenPost':'livePost'):!error && kind==='result'?'gardenPost resultPost':'paperPage'}} {{applyOpen?'writingPost':''}} {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view wx:if="{{!error && kind==='room' && !invitational}}" class="journalSky">
+    <image class="journalHill" src="/assets/sdv-v1/journal-day.jpg" mode="aspectFill" aria-hidden="true" />
+    <nav-bar custom="{{true}}" title="好友观战" appearance="{{themeMode}}">
+      <text class="journalTitle">{{watch==='noSource'?'申请参赛':'好友观战'}}</text>
+    </nav-bar>
+  </view>
+  <nav-bar wx:else pinned="{{true}}" title="{{kind==='result'?'好友战报':'猫鼠行迹'}}" appearance="{{themeMode}}" />
+  <image wx:if="{{!error && kind==='room' && invitational}}" mode="widthFix" class="gardenScene" src="/assets/sdv-v1/spring-plan.jpg" aria-hidden="true"/>
+  <view wx:if="{{!error && kind==='room' && invitational}}" class="journalFrame invitationCard">
+    <view class="journalPaper">
+      <view class="journalPins" aria-hidden="true"></view>
+      <view class="postOrnament" aria-hidden="true">
+        <view class="postLetter">
+          <image src="/assets/letter/pocket.svg" mode="widthFix"/>
+          <image src="/assets/letter/flap.svg" mode="widthFix"/>
+          <image class="postSeal" src="/assets/letter/seal.svg" mode="widthFix"/>
+        </view>
+      </view>
+      <view class="headline">{{status==='member'?'你已在房间中':'好友邀请你一起玩'}}</view>
+      <view wx:if="{{status==='lobby'}}" class="roomState">房间准备中</view>
+      <view class="entryRow" wx:if="{{status==='lobby'}}"><template is="entrant" data="{{nickname:nickname}}" /></view>
+      <view wx:if="{{status==='lobby'}}" class="joinAdvice">现在可直接加入，开局后需房主同意。</view>
+      <view wx:if="{{notice}}" class="joinAlert">{{notice}}</view>
+      <button class="sdvBtn bridgeButton" bindtap="act" disabled="{{busy}}">{{busy?'正在确认…':status==='member'?'进入房间':'直接加入房间'}}</button>
+      <button class="homeLink" bindtap="home">回到首页 <map-icon kind="chevronRight" size="16" tone="green"/></button>
+      <view class="pawRule" aria-hidden="true"><image src="/assets/item-tokens/paw.png" mode="aspectFit" /></view>
+      <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+    </view>
+  </view>
+  <block wx:elif="{{!error && kind==='room'}}">
+    <view class="watchBar">
+      <view wx:if="{{watch==='noSource'}}">本场已开始 · 参赛需审批</view>
+      <block wx:else>
+        <view class="delay"><map-icon kind="eye" tone="paper" size="19"/>只读观战 · 延迟 {{age}} 秒</view>
+        <text wx:if="{{frame}}">{{team}}视角</text>
+      </block>
+    </view>
+    <map wx:if="{{frame}}" class="spectatorMap" latitude="{{lat}}" longitude="{{lng}}" scale="16" markers="{{markers}}" enable-rotate="{{false}}" show-location="{{false}}"></map>
+    <view wx:else class="watchPause">
+      <image mode="widthFix" class="scene" src="/assets/sdv-v1/home-bridge-chase.png" />
+      <text>{{hint}}</text>
+    </view>
+    <view class="journalFrame watchPanel">
+      <view class="journalPaper">
+        <view wx:if="{{frame}}" class="score"><text>{{phase}}</text><text>已抓 {{frame.captured}} / {{frame.target}}</text></view>
+        <block wx:if="{{status==='open' && applyOpen}}">
+          <template is="entrant" data="{{nickname:nickname}}" />
+          <view class="watchInfo">提交后等待房主同意，申请保留 5 分钟</view>
+        </block>
+        <view wx:elif="{{status==='open' && watch!=='noSource'}}" class="watchInfo">观战不上报你的位置，参赛需房主同意。</view>
+        <view wx:elif="{{status==='approved'}}" class="answer">房主已同意，请进入房间</view>
+        <view wx:elif="{{status==='closed'}}" class="watchInfo">本场不允许中途加入{{watch==='noSource'?'':'，可以继续观战'}}</view>
+        <view wx:elif="{{status==='pending'}}" class="answer">已申请 · 等待房主同意，申请保留 5 分钟</view>
+        <view wx:elif="{{status==='rejected'}}" class="watchInfo">房主未同意本次申请{{watch==='noSource'?'':'，可以继续观战'}}</view>
+        <view wx:if="{{notice}}" class="joinAlert">{{notice}}</view>
+        <view class="watchActions">
+          <button wx:if="{{applyOpen}}" class="sdvBtn bridgeButton bridgeCream" bindtap="cancelEntry" disabled="{{busy}}">取消</button>
+          <button wx:else class="sdvBtn bridgeButton bridgeCream" bindtap="home">回到首页</button>
+          <button wx:if="{{status==='open' && !applyOpen}}" class="sdvBtn bridgeButton" bindtap="beginEntry">申请参赛 〉</button>
+          <button wx:elif="{{status==='open'}}" class="sdvBtn bridgeButton" bindtap="submitEntry" disabled="{{busy}}">{{busy?'正在提交…':'提交申请'}}</button>
+          <button wx:elif="{{status==='approved'}}" class="sdvBtn bridgeButton" bindtap="act" disabled="{{busy}}">{{busy?'正在确认…':'进入房间'}}</button>
+        </view>
+      </view>
+    </view>
+  </block>
+  <block wx:elif="{{!error && kind==='result'}}">
+    <image class="gardenScene" src="{{reportArt}}" binderror="reportFallback" mode="widthFix" aria-label="好友战报插画"/>
+    <view class="journalFrame invitationCard">
+      <view class="journalPaper">
+        <view class="journalPins" aria-hidden="true"></view>
+        <view class="sender {{report.nickname.length>9?'longSender':''}}"><text class="senderName">{{report.nickname}}</text><text>{{report.nickname.length>9?'':'· '}}{{team}}</text></view>
+        <view class="outcome {{winner?'hasWinner':''}}">{{result}}</view>
+        <view class="summaryRow {{longMatch?'longMatch':''}}">
+          <view class="scoreField"><text>已抓/目标</text><text class="value">{{report.captured}} / {{report.target}}</text></view>
+          <view class="scoreField duration"><text>本场用时</text><text class="value">{{duration}}</text></view>
+          <view wx:if="{{report.points != null}}" class="scoreField"><text>好友积分</text><text class="value">{{report.points}} 分</text></view>
+        </view>
+        <view class="joinAdvice">仅分享成绩，不含位置与轨迹</view>
+        <button class="sdvBtn bridgeButton" bindtap="home">回到首页</button>
+        <view class="pawRule" aria-hidden="true"><image src="/assets/item-tokens/paw.png" mode="aspectFit" /></view>
+        <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
+      </view>
+    </view>
+  </block>
+  <view wx:else class="sdvWoodCard shareSheet">
     <view wx:if="{{error}}" class="standby">
       <text>{{error}}</text>
       <button wx:if="{{!expired}}" class="sdvBtn sdvBtnPaper" bindtap="load">重新加载</button>
     </view>
-    <block wx:elif="{{kind==='result'}}">
-      <text class="eyebrow">好 友 战 报　·　{{team}}</text>
-      <view class="headline">{{result}}</view>
-      <image mode="widthFix" class="scene" src="/assets/sdv-v1/{{report.outcome==='cat_win'?'result-cat-sdv.png':report.outcome==='mouse_win'?'result-mouse-sdv.png':'home-bridge-chase.png'}}"/>
-      <view class="line"><text>参赛好友</text><text class="name">{{report.nickname}}</text></view>
-      <view class="line"><text>捕获 / 目标</text><text>{{report.captured}} / {{report.target}}</text></view>
-      <view class="line"><text>本场用时</text><text>{{duration}}</text></view>
-      <view wx:if="{{report.points != null}}" class="line"><text>好友积分</text><text>{{report.points}} 分</text></view>
-      <view class="note">个人战报不包含位置和行动轨迹</view>
-    </block>
-    <block wx:elif="{{kind==='room'}}">
-      <view class="headline">{{status==='member'?'你已在房间中':status==='approved'?'房主已同意':'好友邀请你一起玩'}}</view>
-      <image wx:if="{{status==='lobby'}}" mode="widthFix" class="scene" src="/assets/sdv-v1/home-bridge-chase.png" />
-      <block wx:elif="{{status!=='member'}}">
-        <view wx:if="{{watch==='noSource'}}" class="delay">本场已开始 · 参赛需审批</view>
-        <view wx:else class="delay"><text>只读观战 · 延迟 {{age}} 秒</text><text wx:if="{{frame}}">{{team}}视角</text></view>
-        <block wx:if="{{frame}}">
-          <map class="spectatorMap" latitude="{{lat}}" longitude="{{lng}}" scale="16" markers="{{markers}}" enable-rotate="{{false}}" show-location="{{false}}"></map>
-          <view class="line"><text>{{phase}}</text><text>已抓 {{frame.captured}} / {{frame.target}}</text></view>
-        </block>
-        <view wx:else class="standby">
-          <image mode="widthFix" class="scene" src="/assets/sdv-v1/home-bridge-chase.png" />
-          <text>{{hint}}</text>
-        </view>
-      </block>
-      <block wx:if="{{status==='open' || status==='lobby'}}">
-        <input class="nickname" maxlength="20" type="nickname" value="{{nickname}}" placeholder="参赛昵称" bindinput="input" bindblur="input" bindnicknamereview="reviewName" />
-        <text wx:if="{{status==='lobby'}}" class="note">准备中 · 现在可直接加入，开局后需房主同意。</text>
-        <text wx:elif="{{watch!=='noSource'}}" class="note">参赛需房主同意。只观战无需申请，也不会上报你的位置。</text>
-      </block>
-      <view wx:elif="{{status==='closed'}}" class="note">本场不允许中途加入{{watch==='noSource'?'':'，可以继续观战'}}</view>
-      <view wx:elif="{{status==='pending'}}" class="note">已申请 · 等待房主同意，申请保留 5 分钟</view>
-      <view wx:elif="{{status==='rejected'}}" class="note">房主未同意本次申请{{watch==='noSource'?'':'，可以继续观战'}}</view>
-      <view wx:if="{{notice}}" class="note">{{notice}}</view>
-      <button wx:if="{{status==='lobby' || status==='open' || status==='approved' || status==='member'}}" class="sdvBtn sdvBtnGreen" bindtap="act" disabled="{{busy}}">{{busy?'正在确认…':status==='lobby'?'直接加入房间':status==='open'?'申请参赛':'进入房间'}}</button>
-    </block>
     <view wx:else class="standby">{{consentOpen?'请阅读并确认须知':'正在打开好友分享…'}}</view>
   </view>
-  <button class="sdvBtn sdvBtnPaper" bindtap="home">回到首页</button>
+  <button wx:if="{{error || !kind}}" class="sdvBtn sdvBtnPaper" bindtap="home">回到首页</button>
   <sdv-modal visible="{{consentOpen}}" mode="dialog" title="户外安全与用户隐私须知" showCancel="{{true}}" cancelText="暂不" confirmText="同意并继续" confirmTone="green" confirmOpenType="{{needWxPrivacy?'agreePrivacyAuthorization':''}}" confirmId="agree-btn" fontScale="{{fontScale}}" bindconfirm="confirmConsent" bindcancel="closeConsent" bindclose="closeConsent">
     <safety-copy night="{{nightMode}}" contract-name="{{privacyContractName}}" />
   </sdv-modal>

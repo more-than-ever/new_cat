@@ -13,7 +13,7 @@
   flex-direction:column;
   padding-bottom:0;
   color:#332012;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;
 }
 
 .codeBody{
@@ -192,3 +192,13 @@
 }
 
 .backAction{padding:0 16px}
+
+.codeScreen.paperPage .codeCard,.codeScreen.paperPage .codePlank,.codeScreen.paperPage .safetyNote{
+  background:var(--paper);color:var(--paper-ink);box-shadow:none;border:0;border-image:none
+}
+.codeScreen .codePlank{padding:14px 0}
+.codeScreen .codePlankTitle{color:var(--paper-ink)}
+.codeScreen .qrCard{background:white;border:0;box-shadow:none;padding:12px}
+.codeScreen .demoCard,.codeScreen .demoArtFrame{background:var(--paper-sunk);border:0;box-shadow:none}
+.codeScreen .safetyCopy,.codeScreen .demoCaption,.codeScreen .demoTitle{color:var(--paper-muted)}
+.codeScreen .backAction{--action-plain-bi:none;--action-plain-bg:var(--paper-sunk);--action-plain-color:var(--paper-ink)}

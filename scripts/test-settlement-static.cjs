@@ -52,7 +52,11 @@ test('settlement artwork stays versioned and local settlement scenes, home banne
   const png=read(homeBanner);
   assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(png.readUInt32BE(16)*4,png.readUInt32BE(20)*9);
-  assert.ok(read('pages/index/index.wxml').toString().includes('src="/'+homeBanner+'" mode="widthFix"'));
+  assert.ok(read('utils/friend-share.js').toString().includes('/'+homeBanner),'the wide bridge stays on private-safe share cards');
+  const cover='assets/sdv-v1/spring-bridge.jpg';
+  assert.ok(result.files.some(f=>f.file===cover && f.package==='main' && f.bytes<100000));
+  assert.equal(read(cover).readUInt16BE(0),0xffd8);
+  assert.ok(read('pages/index/index.wxml').toString().includes('src="/'+cover+'" mode="widthFix"'));
   const kitten='assets/sdv-v1/team-cat.png';
   assert.ok(result.files.some(f=>f.file===kitten));
   assert.ok(read('components/nav-bar/nav-bar.wxml').toString().includes('src="/'+kitten+'"'));

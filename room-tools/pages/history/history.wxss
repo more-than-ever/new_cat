@@ -1,213 +1,64 @@
 @import "../../../utils/pixel-theme.wxss";
-
-.historyScreen{
-  min-height:var(--vh,100vh);
-  box-sizing:border-box;
-  display:flex;
-  flex-direction:column;
-  padding:calc(var(--nav-height,64px) + 10px) 14px 0;
-  color:#332012;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC","Microsoft YaHei",sans-serif;
+.screen.paperPage.historyScreen{
+  display:flex;flex-direction:column;min-height:var(--vh,100vh);color:var(--paper-ink);
+  background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px
 }
-
-.historyWrap{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  gap:0;
+.screen.paperPage.historyScreen.sdvNight{background-color:#454747;background-blend-mode:multiply}
+.screen.paperPage.historyScreen.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
+.sdvNight.historyScreen .nativeNav .navBack{background:transparent;border:0;border-image:none;box-shadow:none}
+.historyScreen .journalPaper{--gutter:clamp(10px,3vw,20px);padding:6px var(--gutter) 0}
+.historyStatsCard{padding:0 0 14px;display:flex;flex-direction:column;gap:8px}
+.historyStatsHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.historyStatsHead .sdvIconTitle{font-weight:700}
+.historyScreen .historyStatsHead button{padding:0 2px;width:auto!important;min-width:44px;min-height:44px;font-size:calc(14px * var(--font-scale,1))}
+.historyStatGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.historyStatBox{text-align:center}
+.historyStatBox+.historyStatBox{border-left:1px solid var(--paper-line)}
+.historyStatNum{display:block;font-size:calc(28px * var(--font-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;color:var(--paper-leaf);overflow-wrap:anywhere}
+.historyStatLabel,.historyMeta,.historyExpiredTip{display:block;font-size:calc(13px * var(--font-scale,1));line-height:1.45;color:var(--paper-muted)}
+.historyStatLabel,.historyMeta{margin-top:4px}
+.walletLink{
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
+  background:var(--paper-sunk);color:var(--paper-ink);font-size:calc(16px * var(--font-scale))
 }
-
-.historyCenter{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  padding-bottom:8px;
+.walletTicket{display:block;width:19px;height:25px;transform:rotate(70deg);margin-right:3px;image-rendering:pixelated}
+.diaryRule{display:flex;align-items:center;gap:2px;margin-top:7px}
+.diaryRule::before,.diaryRule::after{display:block;content:"";height:1px;flex:1;background:var(--paper-line)}
+.diaryRule image{width:82px;height:14px}
+.historyScreen .historyList .historyItem{
+ display:flex;align-items:center;gap:9px;width:100%;min-height:72px;padding:15px 1px;margin:0;
+ text-align:left;line-height:1.35;white-space:normal;
+ background:none;border:0;border-radius:0;border-image:none;box-shadow:none;color:var(--paper-ink);opacity:1
 }
-
-.historyWrap .meadowFooterStage{
-  margin-top:auto;
-  flex:none;
+.historyList .historyItem::after{border:0}
+.historyScreen .historyList .historyItem+.historyItem{border-top:1px dashed var(--paper-line)}
+.historyScreen .historyList .historyPressed{background:var(--paper-sunk)}
+.historyTitleCopy{min-width:0;flex:1}
+.historyRoleImg,.historyRoleRef{width:35px;height:35px;flex:none;image-rendering:pixelated}
+.historyRoleRef,.historyResult{display:flex;align-items:center;justify-content:center}
+.historyVenue{display:block;font-weight:700;font-size:calc(17px * var(--font-scale));line-height:1.3;overflow-wrap:anywhere}
+.historyResult{gap:2px;white-space:nowrap;font-size:calc(15px * var(--font-scale));color:var(--paper-leaf);font-weight:700}
+.historyScreen .historyResult.resultCat{color:var(--paper-amber)}
+.historyScreen .historyResult.resultNeutral{color:var(--paper-muted)}
+.historyExpiredTip{margin-top:4px;color:var(--paper-muted)}
+.historyMeta{font-size:calc(13px * var(--font-scale));overflow-wrap:anywhere}
+.journalPhoto{display:block;width:calc(100% + 2 * var(--gutter));height:auto;margin:10px calc(-1 * var(--gutter)) 0;image-rendering:pixelated}
+.sdvNight.historyScreen .historyList .historyItem .historyRoleImg{filter:none}
+.sdvNight .journalPhoto{filter:brightness(.75) saturate(.85)}
+.historyEmpty{padding:32px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.historyEmptyArt{width:150px;height:auto!important;image-rendering:pixelated}
+.historyEmptyTitle{font-size:calc(18px * var(--font-scale,1))}
+.historyEmptyCopy{color:var(--paper-muted);font-size:calc(15px * var(--font-scale,1));line-height:1.6}
+.historyBackBtn{max-width:260px;min-height:44px}
+.fontLarge .historyList .historyItem{gap:6px}
+.fontLarge .historyRoleImg,.fontLarge .historyRoleRef{width:30px;height:30px}
+.fontLarge .historyResult{font-size:calc(13px * var(--font-scale))}
+@media(max-width:350px){.historyScreen .historyList .historyItem{gap:6px}.historyVenue{font-size:calc(15px * var(--font-scale))}.historyRoleImg,.historyRoleRef{width:28px;height:28px}}
+@media(max-width:365px){
+ .fontLarge.historyScreen .historyList .historyItem{position:relative;align-items:flex-start}
+ .fontLarge .historyTitleCopy{width:100%}
+ .fontLarge .historyVenue{padding-right:72px;font-size:calc(14px * var(--font-scale))}
+ .fontLarge .historyResult{position:absolute;right:0;top:15px;font-size:calc(12px * var(--font-scale))}
+ .fontLarge .historyMeta,.fontLarge .historyExpiredTip{font-size:calc(12px * var(--font-scale))}
+ .fontLarge .historyRoleImg,.fontLarge .historyRoleRef{margin-top:6px}
 }
-
-.historyStatsCard{
-  padding:8px 10px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-
-.historyStatsHead{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.historyStatGrid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:8px;
-}
-
-.historyStatBox{
-  padding:8px 6px;
-  background:#fff2d4;
-  border:2px solid #b58447;
-  box-shadow:inset 0 1px 0 #fff9e8;
-  text-align:center;
-}
-
-.historyStatNum{
-  display:block;
-  font-size:calc(20px * var(--font-scale,1));
-  line-height:1.2;
-  font-variant-numeric:tabular-nums;
-  color:#a64d0b;
-}
-
-.historyStatLabel{
-  display:block;
-  margin-top:2px;
-  font-size:calc(11px * var(--font-scale,1));
-  color:#5e3616;
-}
-
-.historyEmpty{
-  padding:20px 14px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  gap:8px;
-}
-
-.historyEmptyArt{
-  width:118px;
-  aspect-ratio:240 / 95;
-  height:auto!important;
-  image-rendering:pixelated;
-}
-
-.historyEmptyTitle{
-  font-size:calc(16px * var(--font-scale,1));
-  color:#3b1d0b;
-}
-
-.historyEmptyCopy{
-  font-size:calc(12px * var(--font-scale,1));
-  line-height:1.5;
-  color:#5e4c3c;
-}
-
-.historyBackBtn{
-  margin-top:4px;
-}
-
-.historyList{
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-}
-
-.historyItem{
-  padding:8px 10px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-
-.historyTopRow{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.historyRoleWrap{
-  flex:1;
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-.historyRoleImg{
-  width:28px;
-  height:28px;
-  flex:none;
-  image-rendering:pixelated;
-}
-
-.historyRoleRef{
-  width:28px;
-  height:28px;
-  flex:none;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#fff2d4;
-  border:1.5px solid #b58447;
-  box-sizing:border-box;
-}
-
-.historyTitleCopy{
-  flex:1;
-  min-width:0;
-}
-
-.historyVenue{
-  display:block;
-  font-size:calc(15px * var(--font-scale,1));
-  line-height:1.3;
-  color:#3b1d0b;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.historyMeta{
-  display:block;
-  margin-top:2px;
-  font-size:calc(11px * var(--font-scale,1));
-  line-height:1.35;
-  font-variant-numeric:tabular-nums;
-  color:#5e4c3c;
-}
-
-.historyActions{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:8px;
-}
-
-.historyActions>button{
-  flex:1 1 108px;
-  min-width:0;
-}
-
-.historyExpiredTip{
-  font-size:calc(12px * var(--font-scale,1));
-  color:#7c522b;
-}
-
-.fontLarge .historyStatGrid{grid-template-columns:1fr}
-.fontLarge .historyActions{flex-direction:column}
-.fontLarge .historyActions>button{flex:auto}
-.sdvNight .historyExpiredTip{color:#faecd0}
-
-/* 统计数字属于同一张概览卡，使用柔和分隔而非再次套框。 */
-.historyStatGrid{gap:0;background:#fff2d4}
-.historyStatBox{border:0;box-shadow:none;background:transparent}
-.historyStatBox+.historyStatBox{border-left:1px solid #e2c799}
-.sdvNight .historyStatGrid{background:#4d3826}
-.sdvNight .historyStatBox+.historyStatBox{border-left-color:#7b593a}
-.sdvNight.sdvDeepNight .historyStatGrid{background:#1d1814}
-.sdvNight.sdvDeepNight .historyStatBox+.historyStatBox{border-left-color:#514033}
-
-.historyVenue{white-space:normal;overflow-wrap:anywhere}
-.historyActions>button,.historyBackBtn,.historyStatsHead button{min-height:44px}
-.fontLarge .historyStatBox+.historyStatBox{border-left:0;border-top:1px solid #e2c799}
-.sdvNight.fontLarge .historyStatBox+.historyStatBox{border-top-color:#7b593a}
-.sdvNight.sdvDeepNight.fontLarge .historyStatBox+.historyStatBox{border-top-color:#514033}

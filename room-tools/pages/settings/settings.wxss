@@ -5,22 +5,39 @@
   --setting-warm:#9e4311;--setting-line:#cfa76b;
   width:var(--vw,100vw);max-width:100%;min-height:var(--vh,100vh);
   display:flex;flex-direction:column;box-sizing:border-box;color:var(--setting-ink);
-  padding:calc(var(--nav-height,64px) + 10px) 14px calc(70px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));
+  height:var(--vh,100vh);overflow:hidden;padding:0;
 }
 .settingsScreen.sdvNight{
   --setting-ink:#ffebc9;--setting-dim:#e9cda3;--setting-accent:#b5e49b;
   --setting-warm:#ffbc71;--setting-line:#957047;
 }
 .settingsScreen.sdvDeepNight{--setting-ink:#f9e6c8;--setting-dim:#d5c6b1;--setting-line:#75583d}
-.settingsWrap,.settingsCenter{flex:1;display:flex;flex-direction:column}
-.settingsCenter{padding:4px 0 8px}
-.settingsWrap .meadowFooterStage{flex:none;margin-top:0}
-.settingsPanel{position:relative;display:flex;flex-direction:column;padding:8px 13px 16px;overflow:visible}
+.settingsScreen .journalFrame{flex:1;min-height:0}
+.settingsScreen .journalPaper{display:flex;flex-direction:column;flex:1;min-height:0;padding:4px 0 5px}
+.settingsScroll{flex:1;display:block;min-height:0;height:0}
+.settingsPanel{padding:6px clamp(12px,3.9vw,24px) 18px}
+.settingsActions{
+ position:relative;flex:none;padding:7px clamp(14px,8vw,52px) calc(9px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));
+}
+.settingsActions .sdvBtn{width:100%;min-height:52px;font-size:calc(18px * var(--font-scale));font-weight:700}
+.settingsActions .settingsError{display:block;margin-bottom:5px;padding:6px 9px;background:var(--paper);color:var(--paper-danger)}
+.screen.paperPage.settingsScreen{
+  background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px
+}
+.screen.paperPage.settingsScreen.sdvNight{background-color:#454747;background-blend-mode:multiply}
+.screen.paperPage.settingsScreen.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
+.settingsScreen .settingsBack{
+ display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;width:44px!important;
+ padding:0 0 2px;margin:0 6px 0 -8px;border:0;border-image:none;background:transparent;box-shadow:none
+}
+.settingsScreen .settingsBack::after{border:none}
+.sdvNight .settingsBack map-icon{filter:brightness(2)}
+
 .settingsCard{display:flex;flex-direction:column;min-width:0;color:var(--setting-ink)}
-.settingsDivider{display:flex;align-items:center;height:16px;margin:13px 0 10px}
+.settingsDivider{display:flex;align-items:center;height:14px;margin:4px 0 3px}
 .dividerLine{height:1px;flex:1;background:var(--setting-line)}
 .dividerArt{display:block;width:86px;height:15px}
-.settingsCorner{position:absolute;width:48px;height:48px;pointer-events:none;right:-13px;bottom:-15px;transform:rotate(180deg)}
+
 .settingsCardHead,.rangeTop,.switchRow,.settingRuleRow{display:flex;align-items:center;gap:8px}
 .settingsCardHead{min-height:32px}
 .sectionTitle{font-size:calc(18px * var(--font-scale,1));font-weight:700;line-height:1.35}
@@ -34,13 +51,24 @@
 .settingRuleRow .settingSub{margin:0;flex:1}
 
 /* Numeric rules use one native slider and two unboxed, full-size fine controls. */
-.ruleRange{padding:10px 0 4px}
-.ruleRange+.ruleRange{padding-top:12px}
+.ruleRange{padding:0}
+.ruleRange+.ruleRange{padding-top:1px}
 .rangeIcon{flex:none;width:22px;height:22px;image-rendering:pixelated}
-.rangeValue{display:flex;align-items:baseline;gap:4px;white-space:nowrap;color:var(--setting-accent);font-size:calc(13px * var(--font-scale,1));line-height:1.25}
-.rangeNumber{font-size:calc(21px * var(--font-scale,1));font-weight:700}
+.rangeValue{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--setting-accent);font-size:calc(13px * var(--font-scale,1));line-height:1.25}
+.rangeNumber{
+  display:block;box-sizing:border-box;width:calc(59px * var(--font-scale));min-height:38px;line-height:1.2;
+  text-align:center;border:0;border-bottom:2px solid var(--setting-accent);margin:0;padding:0;outline:0;
+  color:inherit;font-weight:700;background:transparent;border-radius:0;font-family:inherit
+}
+.rangeNumber:focus{color:var(--setting-warm);background:var(--paper-sunk);border-color:var(--setting-warm)}
+.rangeValue.isInvalid{color:var(--paper-danger)}
+.isInvalid .rangeNumber{border-color:var(--paper-danger)}
+.numberIssue{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--paper-danger);font-size:calc(13px * var(--font-scale))}
+.numberIssue text{min-width:0}
+.numberIssue .textDetail{min-height:34px}
+
 .rangeValue.isChanging{color:var(--setting-warm)}
-.rangeLine{display:flex;align-items:center;min-height:44px;margin:0 -8px}
+.rangeLine{display:flex;align-items:center;min-height:44px;margin:-5px -8px -7px}
 /* The native slider receives taps and drags. The rail is inset half a 24px thumb at each end. */
 .rangeTrack{position:relative;flex:1;min-width:0;height:44px;--edge:#643512;--gold:#ffae41}
 .rangeInput{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;box-sizing:border-box;opacity:0}
@@ -79,9 +107,9 @@
 .switchRow{min-height:48px}
 .switchRow+.switchRow{padding-top:6px;margin-top:6px;border-top:1px dashed var(--setting-line)}
 .settingsPanel .ruleSwitch{width:58px}
-.switchRail{position:relative;width:52px;height:26px;border-radius:7px;background:#90785f;box-shadow:inset 0 2px 0 #0003}
+.switchRail{position:relative;width:52px;height:26px;border-radius:0;background:#90785f;box-shadow:inset 0 2px 0 #0003}
 .switchRail.isOn{background:#497f32}
-.switchThumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:4px;background:#fff6d9;box-shadow:inset 0 -3px 0 #ebcc93,0 1px 1px #38260c66;transition:transform .15s ease-out}
+.switchThumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:0;background:#fff6d9;box-shadow:inset 0 -3px 0 #ebcc93,0 1px 1px #38260c66;transition:transform .15s ease-out}
 .isOn .switchThumb{transform:translateX(26px)}
 .switchRail::before{content:"";position:absolute;right:9px;top:12px;width:9px;height:3px;background:#fff4dc}
 .switchRail.isOn::before{left:9px;top:7px;width:9px;height:5px;background:transparent;border-left:3px solid #fffce7;border-bottom:3px solid #fffce7;transform:rotate(-45deg)}
@@ -89,11 +117,24 @@
 .sdvNight .switchRail{background:#736053}
 .sdvNight .switchRail.isOn{background:#4d8239}
 @media(prefers-reduced-motion:reduce){.switchThumb{transition:none}}
+.settingsPanel .textDetail{
+ display:flex;align-items:center;gap:3px;padding:0 3px;min-height:44px;flex:none;
+ background:transparent;margin:0;color:var(--paper-leaf);line-height:1.4;
+ font-size:calc(14px * var(--font-scale));box-shadow:none;border:none;border-radius:0
+}
+.settingsPanel .textDetail::after{border:0}
+.settingsPanel .textDetail.switchPressed{opacity:.6}
+.shareMaster{margin-top:3px}
+.shareMaster .settingTitle{font-size:calc(17px * var(--font-scale));font-weight:700}
+.settingsPanel .switchRail.isMixed{background:linear-gradient(90deg,#497f32 50%,#90785f 50%)}
+.isMixed .switchThumb{transform:translateX(13px)}
+.teamOptions{padding-left:12px;border-left:2px solid var(--paper-line);margin-bottom:6px}
+.supplySettings{padding:4px 0 0;margin-top:4px;border-top:1px solid var(--paper-line)}
 .supplyState{display:block;margin-top:-2px}
-.batchNotice{margin-bottom:8px;font-size:calc(13px * var(--font-scale,1));line-height:1.4;color:var(--setting-accent)}
+
 .legacyChase{margin-top:10px;padding:10px 0;border-top:1px dashed var(--setting-line)}
 .legacyChase .sdvBtn{min-height:44px;margin-top:6px}
-.supplySettings .ruleState{white-space:nowrap}
+
 .fontLarge .supplySettings .sectionTitle{font-size:calc(14px * var(--font-scale,1))}
 .fontLarge .supplySettings .switchRow{gap:4px}
 .supplyGuide{padding:6px 0 0}
@@ -101,12 +142,21 @@
 .supplyGuideLabels{display:flex;gap:4px;margin-top:4px;color:var(--setting-dim);font-size:calc(11px * var(--font-scale,1));line-height:1.35}
 .supplyGuideLabels>view{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;text-align:center}
 .guideNum{flex:none;text-align:center;width:16px;height:16px;border-radius:50%;background:#945e2b;color:#fff6de;font-size:10px;line-height:16px}
-.sdvNight .supplyGuideArt,.sdvNight .rangeIcon,.sdvNight .settingsCorner,.sdvNight .dividerArt{filter:brightness(.88) saturate(.82)}
+.sdvNight .supplyGuideArt,.sdvNight .rangeIcon,.sdvNight .dividerArt{filter:brightness(.88) saturate(.82)}
 .settingsPanel .settingsBanner,.settingsPanel .settingsErrorBox{margin:8px 0}
+.settingsScreen .settingsPanel .settingsBanner{border:0;border-image:none;box-shadow:none;padding:6px 0 14px;border-bottom:1px dashed var(--paper-line);color:var(--paper-muted);background:none}
+.settingsScreen .sectionTitle{color:var(--paper-ink)}
+.settingsScreen .rangeNumber{font-size:calc(23px * var(--font-scale))}
+.settingsScreen .ruleState,.settingsScreen .supplyState{font-size:calc(13px * var(--font-scale))}
+.settingsScreen .settingTitle{font-weight:700}
+.settingsScreen .rangeTop .settingTitle{font-size:calc(16px * var(--font-scale))}
+.narrowCanvas .textDetail,.fontLarge .textDetail{font-size:calc(12px * var(--font-scale))}
+.narrowCanvas .settingsActions{padding-left:14px;padding-right:14px}
+.narrowCanvas .switchRow{gap:4px}
+
 .settingsErrorBox{display:flex;flex-direction:column;gap:6px}
 .settingsError{margin:0}
-.settingsScreen .sdvStickyBar{padding-left:18px;padding-right:18px}
-.settingsScreen .sdvStickyBar .settingsError{margin-bottom:4px}
+
 .ruleSummary>view{display:flex;align-items:center;gap:8px;padding:10px 2px;font-size:calc(15px * var(--font-scale,1));line-height:1.4}
 .ruleSummary>view+view{border-top:1px dashed var(--setting-line)}
 .ruleSummary text{flex:1;min-width:0}

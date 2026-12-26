@@ -182,6 +182,73 @@ test('slider previews are local, cancel restores the readout, and release only s
  assert.deepEqual(fields,{expectedVersion:3,chaseMinutes:3,hidingSeconds:90,catVisionM:1000,mouseVisionM:50});
 });
 
+test('numeric entry accepts exact whole numbers between slider steps without rounding the room payload',async()=>{
+ const {page:p,api,wx}=fixture(settings);
+ let submitted;
+ wx.navigateBack=()=>{};
+ api.room=async()=>lobby([]);
+ api.settings=async(_,body)=>{submitted=body;return {version:4};};
+ await p.load();
+ const patch={hidingSeconds:71,chaseMinutes:17,catVisionM:325,mouseVisionM:183};
+ for(const [field,n] of Object.entries(patch)){
+  p.inputRule(slider(field,String(n)));
+  assert.equal(p.data[field],n);
+ }
+ p.previewRule(slider('catVisionM',400));p.cancelDrag();
+ assert.equal(p.data.catVisionM,325);
+ p.stepRule({currentTarget:{dataset:{field:'mouseVisionM',direction:1}}});
+ assert.equal(p.data.mouseVisionM,233);
+ p.stepRule({currentTarget:{dataset:{field:'mouseVisionM',direction:-1}}});
+ await p.save();
+ const {commandId,...fields}=submitted;
+ assert.ok(commandId);
+ assert.deepEqual(fields,{expectedVersion:3,...patch});
+});
+
+test('invalid or incomplete input stays editable, blocks submission, and clears only on explicit correction',async()=>{
+ const {page:p,api,wx}=fixture(settings);
+ let writes=0,returned=0;
+ wx.navigateBack=()=>returned++;
+ api.room=async()=>lobby([]);
+ api.settings=async()=>{writes++;return {version:4};};
+ await p.load();
+ for(const raw of ['','301','29','30.5','3e1','-50',' 40','1x2']){
+  p.inputRule(slider('hidingSeconds',raw));await p.save();
+  assert.equal(p.data.invalidNumbers.hidingSeconds.raw,raw);
+  assert.equal(p.data.hidingSeconds,60);assert.equal(p.data.dirty,true);
+  assert.match(p.data.error,/躲藏时间/);
+ }
+ p.inputRule(slider('mouseVisionM','1001'));
+ p.commitRule(slider('hidingSeconds',60));await p.save();
+ assert.equal(p.data.invalidNumbers.hidingSeconds,undefined);
+ assert.match(p.data.error,/鼠队视野/);
+ p.onTapBack();assert.equal(p.data.unsavedModalOpen,true);p.closeUnsavedModal();
+ await p.load();
+ assert.equal(p.data.invalidNumbers.mouseVisionM.raw,'1001');
+ p.restoreNumber(slider('mouseVisionM'));
+ assert.equal(p.data.dirty,false);
+ assert.equal(writes,0);assert.equal(returned,0);
+});
+
+test('combined vision switch handles split teams, permission changes and in-progress locks',async()=>{
+ const {page:p,api}=fixture(settings);
+ const s=lobby([]);api.room=async()=>structuredClone(s);
+ await p.load();
+ p.toggleBothTeams();assert.equal(p.data.visionShareLabel,'猫鼠都不共享');
+ p.toggleShareDetails();assert.equal(p.data.shareExpanded,true);
+ p.toggleShare({currentTarget:{dataset:{team:'mouse'}}});
+ assert.equal(p.data.visionShareLabel,'仅鼠共享');
+ p.toggleBothTeams();assert.equal(p.data.visionShareLabel,'猫鼠都共享');assert.equal(p.data.dirty,false);
+ p.inputRule(slider('__proto__','72'));p.inputRule(slider('owner','72'));assert.equal(p.data.dirty,false);
+ p.inputRule(slider('chaseMinutes','0'));s.owner=false;await p.load();
+ assert.equal(Object.keys(p.data.invalidNumbers).length,0);
+ p.toggleBothTeams();p.inputRule(slider('hidingSeconds','81'));assert.equal(p.data.dirty,false);
+ s.owner=true;s.match={phase:'CHASING'};await p.load();
+ p.toggleBothTeams();p.inputRule(slider('catVisionM','361'));
+ assert.equal(p.data.visionShareLabel,'猫鼠都共享');assert.equal(p.data.catVisionM,300);
+ assert.equal(p.data.dirty,false);
+});
+
 test('sliders and fine controls enforce the field, range, step, authority and lifecycle',async()=>{
  const {page:p,api}=fixture(settings);
  api.room=async()=>lobby([]);
@@ -371,7 +438,14 @@ test('only opt-in exposes role badges, hiding clears previous roles on the recei
 });
 test('track actions precede the map and long rosters have their own scroll container',()=>{
  const tpl=fs.readFileSync(path.resolve(__dirname,'../../room-tools/pages/tracks/tracks.wxml'),'utf8');
- for(const action of ['openPoster','openExportSheet','sendFile'])assert.ok(tpl.indexOf('bindtap="'+action+'"')>0&&tpl.indexOf('bindtap="'+action+'"')<tpl.indexOf('<map '));
+ const normal=tpl.slice(tpl.indexOf('<view wx:else class="tracksWrap">'));
+ assert.match(tpl,/<view wx:if="{{largeMap && loaded && pointCount}}" class="expandedRoute">[\s\S]*?<map class="expandedMap"[\s\S]*?bindtap="toggleLargeMap"/);
+ const map=normal.indexOf('<map class="trackMap"');
+ assert.ok(map>0);
+ for(const action of ['openPoster','openExportSheet','sendFile']){
+  const index=normal.indexOf('bindtap="'+action+'"');
+  assert.ok(index>0 && index<map,action+' must precede the normal map');
+ }
  assert.match(tpl,/<scroll-view scroll-y="{{playerCount>3}}"[^]*wx:for="{{players}}"[^]*<\/scroll-view>/);
 });
 

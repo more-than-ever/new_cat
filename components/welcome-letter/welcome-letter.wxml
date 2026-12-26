@@ -11,12 +11,12 @@
           <image class="wlLid wlLidUp" src="/assets/letter/lining.svg" mode="aspectFit"/>
           <view class="wlInside"/>
           <view class="wlDeal wlLeft"><view class="wlCard">
-            <image class="wlPaper" src="/assets/letter/pass.svg" mode="aspectFit"/>
-            <text class="wlLabel">房间卡</text><image class="wlFace" src="/assets/sdv-v1/team-cat.png" mode="aspectFit"/>
+            <image class="wlPaper" src="/assets/letter/golden-pass.svg" mode="aspectFit"/>
+            <text class="wlLabel">房间卡</text><image class="wlDuo" src="/assets/sdv-v1/demo-cat-mouse.png" mode="aspectFit"/>
           </view></view>
           <view class="wlDeal wlRight"><view class="wlCard">
-            <image class="wlPaper" src="/assets/letter/pass.svg" mode="aspectFit"/>
-            <text class="wlLabel">房间卡</text><image class="wlFace" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit"/>
+            <image class="wlPaper" src="/assets/letter/golden-pass.svg" mode="aspectFit"/>
+            <text class="wlLabel">房间卡</text><image class="wlDuo" src="/assets/sdv-v1/demo-cat-mouse.png" mode="aspectFit"/>
           </view></view>
           <view class="wlDeal wlMiddle"><view class="wlCard">
             <image class="wlPaper" src="/assets/letter/golden-pass.svg" mode="aspectFit"/>

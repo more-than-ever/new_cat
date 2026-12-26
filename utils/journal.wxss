@@ -1,0 +1,43 @@
+.journalSky{position:relative;flex:none;width:100%;height:calc(var(--nav-height,64px) + clamp(43px,12.5vw,64px));z-index:2;background:linear-gradient(var(--horizon,#1baef1) 70%,transparent 88%)}
+.journalHill{display:block;position:absolute;inset:0;width:100%;height:calc(100% - 7px);image-rendering:pixelated}
+.journalTitle{display:block;white-space:nowrap;font-size:clamp(18px,5.4vw,24px);font-weight:700;color:#40240f;text-shadow:0 1px #fae9be}
+.sdvDusk .journalHill{filter:brightness(.76) sepia(.22) saturate(.92) hue-rotate(13deg)}
+.sdvDeepNight .journalHill{filter:brightness(.48) saturate(.82) hue-rotate(26deg)}
+.sdvNight .journalTitle{color:#fff3c9;text-shadow:1px 2px #241c28}
+.journalFrame{
+  position:relative;z-index:1;display:flex;flex-direction:column;flex:none;
+  margin:-7px clamp(5px,1.7vw,14px) 0;padding:5px;clip-path:var(--bridge-cut);
+  border:2px solid var(--bridge-edge);background:var(--bridge-gilt);
+  box-shadow:inset 0 2px var(--bridge-glow),inset 0 -3px var(--bridge-walnut),inset 2px 0 #ffdb7a,inset -2px 0 #ac601c
+}
+.journalPaper{
+  position:relative;padding:11px clamp(8px,2.8vw,16px) 12px;background:var(--paper);min-width:0;
+  border:2px solid var(--bridge-walnut);box-shadow:inset 0 3px var(--paper-glint),inset 0 -2px var(--paper-line);
+  clip-path:var(--bridge-cut)
+}
+.journalPins{position:absolute;top:-2px;left:-2px;right:-2px;display:flex;justify-content:space-between;height:10px;pointer-events:none}
+.journalPins::before,.journalPins::after{
+  content:"";display:block;width:10px;height:10px;box-sizing:border-box;border:2px solid var(--bridge-walnut);
+  background:var(--bridge-gilt);box-shadow:inset 0 2px var(--bridge-glow)
+}
+.journalPinsEnd{top:auto;bottom:-2px}
+.journalGrass{flex:1;position:relative;min-height:calc(var(--safe-bottom,0px) + 12px);overflow:hidden}
+.journalGrass image{position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;image-rendering:pixelated}
+.sdvNight .journalGrass{filter:brightness(.67)}
+/* The two animals have distinct open/closed frames in a single pixel sheet. */
+.journalPals{position:absolute;z-index:2;pointer-events:none;right:7%;bottom:-5px;width:clamp(98px,31vw,136px);height:clamp(49px,15.5vw,68px)}
+.peekCat,.peekMouse{position:absolute;left:0;bottom:0;width:50%;height:100%;overflow:hidden;animation:catPeek 6.4s steps(5,end) infinite}
+.peekMouse{left:48%;animation:mousePeek 6.4s steps(5,end) infinite}
+.journalPals image{position:absolute;top:0;left:0;width:200%;height:auto;max-width:none;image-rendering:pixelated;animation:blinkCat 6.4s steps(1,end) infinite}
+.peekMouse image{left:-100%;animation-name:blinkMouse}
+.palsEnvelope{position:absolute;width:34%;left:32%;height:41%;bottom:-7%;background:#ffdf94;box-sizing:border-box;border:2px solid #5f3015;box-shadow:inset 0 2px #fff5c5;transform:rotate(5deg);overflow:hidden;animation:envelopePass 6.4s steps(4,end) infinite}
+.palsEnvelope::before,.palsEnvelope::after{content:"";position:absolute;top:-8%;width:70%;height:50%;border-bottom:2px solid #b96021;background:#fff3ca}
+.palsEnvelope::before{left:-13%;transform:rotate(26deg)}
+.palsEnvelope::after{right:-13%;transform:rotate(-26deg)}
+.palsEnvelope view{position:absolute;z-index:1;top:27%;left:40%;width:20%;height:44%;background:#cb3e0b;border:1px solid #852509;box-shadow:inset 1px 1px #ff7936}
+@keyframes catPeek{0%,8%,20%,76%,88%,100%{transform:translateY(0)}13%,81%{transform:translateY(-3px)}}
+@keyframes mousePeek{0%,15%,32%,79%,95%,100%{transform:translateY(0)}22%,85%{transform:translateY(-4px)}}
+@keyframes blinkCat{0%,46%,92%{transform:none}43.5%,89%{transform:translateY(-47.8%)}}
+@keyframes blinkMouse{0%,32%,59%,91%{transform:none}29%,56.5%,88%{transform:translateY(-47.8%)}}
+@keyframes envelopePass{0%,13%,28%,73%,96%,100%{transform:translateY(0) rotate(5deg)}22%,82%{transform:translateY(-3px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.journalPals view,.journalPals image{animation:none}}

@@ -10,18 +10,20 @@ const validCode=code=>typeof code==='string'&&/^(?:\d{4}|[0-9A-F]{10})$/.test(co
 const codeHelp='请输入 4 位数字房间号，旧版 10 位码也可使用';
 const FUN_NAMES=['小橘','田鼠','松果','青苔','风铃','溪石','橡果','星露','草帽','露珠','树莓','薄荷','山雀','麦穗','云朵','向日葵'];
 Page({
-  onShareAppMessage(){return require('../../utils/friend-share').card(this,'home',require('../../utils/v2'));},
+  onShareAppMessage(){return require('../../utils/friend-share').card(this.playerInvite?{data:{...this.data,...this.playerInvite},inviteRoomId:this.playerInvite.ref}:this,'home',require('../../utils/v2'));},
   onResize(e) { this.setData(presentation.resize(e)); },
-  data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, nameWarning:'', avatarPath:'', code:'', codeValid:false, joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
+  data: { navHeight:64, statusHeight:20, viewportWidth:390, viewportHeight:844, safeBottom:0, fontScale:1, nickname:'', editingName:false, nameWarning:'', avatarPath:'', code:'', codeValid:false, homePanel:'', keyboardHeight:0, joinFromInvite:false, joinLabel:'扫码加入', codeFocus:false, codePulse:false, inviteHint:'', loading:false, error:'', resumeKind:'', devAvailable:false, devPreview:false, locPermModalOpen:false, themeMode:'day', nightMode:false, consentAccepted:false, consentOpen:false, needWxPrivacy:false, privacyContractName:'《猫鼠行迹小程序隐私保护指引》' },
   onLoad(options={}) {
     this.active=true;this.unloaded=false;this.devPreview=preview.accepts(options.devPreview);
     this.setData({...presentation.metrics(),devPreview:this.devPreview,devAvailable:preview.enabled()});
-    const code=invitation.launch(options);
-    if(code)this.fillCode(code,options.roomRef);
-    else if(options.roomCode)this.codeError('分享的房间码无效，请重新输入');
+    const scene=options.scene && invitation.fromScene(options.scene);
+    if(scene)this.fillCode(scene.code,scene.roomRef,true);
+    else if(!options.scene&&invitation.launch(options))this.fillCode(options.roomCode,options.roomRef,true);
+    else if(options.roomCode||options.scene)this.codeError('分享的房间码无效，请重新输入');
   },
   onHide(){
     this.active=false;
+    if(this.data.keyboardHeight)this.setData({keyboardHeight:0});
     this.resumeRequestId=(this.resumeRequestId||0)+1;
     if(this.settingsRequest)return;
     this.checkInEpoch=(this.checkInEpoch||0)+1;
@@ -88,6 +90,64 @@ Page({
   },
   onUnload(){this.active=false;this.unloaded=true;this.settingsRequest?.finish(null);this._locPermResolve?.(null);this.resumeRequestId=(this.resumeRequestId||0)+1;},
   dismissResume(){tapHaptic();if(typeof wx!=='undefined'&&'removeStorageSync' in wx){try{wx.removeStorageSync('v2RoomId');}catch{}}this.setData({resumeKind:''});},
+  openPanel(e) {
+    if(this.data.loading || this.scanning || this.pasting || this._navigating)return;
+    const panel=e.currentTarget.dataset.panel;
+    if(!['me','join','profile','official'].includes(panel))return;
+    tapHaptic();
+    this.profileOrigin='';
+    if(panel==='official') {
+      // Referee codes must never replace a pending player invitation.
+      this.playerInvite={code:this.data.code,codeValid:this.data.codeValid,ref:this.inviteRoomId,
+        joinLabel:this.data.joinLabel,joinFromInvite:this.data.joinFromInvite};
+      this.inviteRoomId='';
+    }
+    this.setData({homePanel:panel,keyboardHeight:0,codeFocus:false,codePulse:false,inviteHint:'',error:'',
+      ...(panel==='official'?{code:'',codeValid:false,joinFromInvite:false}:{}),
+      ...(panel==='join'&&this.data.code&&!this.data.codeValid?{inviteHint:codeHelp}:{})});
+  },
+  closePanel() {
+    if(this.data.loading || this.scanning || this.pasting)return;
+    const panel=this.data.homePanel;
+    if(!panel)return;
+    if(panel==='profile' && this.data.editingName)this.finishEditName();
+    const patch={homePanel:'',keyboardHeight:0,codeFocus:false,codePulse:false,editingName:false,error:'',inviteHint:''};
+    if(panel==='join')patch.joinFromInvite=this.data.codeValid;
+    if(this.playerInvite){
+      const {ref,...invite}=this.playerInvite;
+      this.inviteRoomId=ref;this.playerInvite=null;
+      Object.assign(patch,invite);
+    }
+    wx.hideKeyboard?.();
+    this.setData(patch);
+  },
+  backPanel() {
+    if(this.data.loading || this.scanning || this.pasting)return;
+    if(this.data.homePanel==='profile' && this.profileOrigin){
+      const homePanel=this.profileOrigin;
+      this.profileOrigin='';
+      this.setData({homePanel,keyboardHeight:0,editingName:false});
+    }else{
+      this.closePanel();
+      this.setData({homePanel:'me'});
+    }
+  },
+  saveProfile() {
+    this.finishEditName();
+    if(!this.checkNickname())return;
+    this.backPanel();
+  },
+  panelKeyboard(e){
+    if(!this.data.homePanel)return;
+    const raw=Number(e.detail?.height)||0;
+    this.setData({keyboardHeight:Math.max(0,Math.min(raw,this.data.viewportHeight-this.data.navHeight-150))});
+  },
+  startSheetDrag(e){this.sheetStartY=e.touches?.[0]?.clientY;},
+  endSheetDrag(e){
+    if(e.changedTouches?.[0]?.clientY-this.sheetStartY>52)this.closePanel();
+    this.sheetStartY=undefined;
+  },
+  holdMask(){},
   openGuide() {
     tapHaptic();
     this.setData({guideOpen:true});
@@ -134,14 +194,15 @@ Page({
       else if(next==='paste')this.readClipboardCode();
     });
   },
-  fillCode(code,roomRef){
+  fillCode(code,roomRef,openSheet=false){
     if(!validCode(code))return this.codeError(codeHelp);
     this.inviteRoomId=code.length===4&&invitation.uuid(roomRef)?roomRef:'';
-    this.setData({code,codeValid:true,joinLabel:'加入 · '+code.slice(-4),codeFocus:false,codePulse:false,inviteHint:'核对房间号后，再点加入',error:''});
+    if(this.data.keyboardHeight)wx.hideKeyboard?.();
+    this.setData({...(openSheet?{homePanel:'join'}:{}),code,codeValid:true,joinFromInvite:this.data.homePanel!=='official',joinLabel:'加入 · '+code.slice(-4),codeFocus:false,codePulse:false,inviteHint:'核对房间号后，再点加入',error:''});
     afterRender(()=>{if(!this.unloaded&&this.data.code===code)this.setData({codePulse:true});});
   },
   codeError(message){
-    this.setData({error:message,inviteHint:'',codePulse:false,codeFocus:false,editingName:false});
+    this.setData({homePanel:this.data.homePanel==='official'?'official':'join',error:message,inviteHint:'',codePulse:false,codeFocus:false,editingName:false});
     afterRender(()=>{if(!this.unloaded)this.setData({codeFocus:true});});
   },
   codeBlur(){this.setData({codeFocus:false});},
@@ -245,15 +306,17 @@ Page({
     this.reviewName='';
     this.setData({nameWarning:'',nickname:alias,editingName:false,error:''});
     if(!this.devPreview)wx.setStorageSync('nickname',alias);
+    if(this.data.homePanel==='profile')this.backPanel();
   },
   checkNickname(){
     if(this.data.nickname===alias&&!this.data.editingName&&!this.data.nameWarning)return true;
     const risk=this.data.nameWarning||nicknameRisk(this.data.nickname);
     if(!risk)return true;
-    this.setData({nameWarning:risk,editingName:false});
+    if(this.data.homePanel!=='profile')this.profileOrigin=this.data.homePanel||'';
+    this.setData({homePanel:'profile',nameWarning:risk,editingName:false});
     return false;
   },
-  clearCode(){if(this.data.loading)return;tapHaptic();this.inviteRoomId='';this.setData({code:'',codeValid:false,joinLabel:'扫码加入',codePulse:false,codeFocus:true,inviteHint:'',error:''});},
+  clearCode(){if(this.data.loading)return;tapHaptic();this.inviteRoomId='';this.setData({code:'',codeValid:false,joinFromInvite:false,joinLabel:'扫码加入',codePulse:false,codeFocus:true,inviteHint:'',error:''});},
   nameInput(e) {
     this.reviewName=e.detail.value.trim();this.reviewRejected='';
     this.setData({nickname:e.detail.value,nameWarning:'',editingName:true});
@@ -264,7 +327,7 @@ Page({
     if(code!==this.data.code)this.inviteRoomId='';
     const length=/^\d{1,4}$/.test(code)?4:10;
     const inviteHint=!code||codeValid?'':/[^0-9A-F]/.test(code)||code.length>10?codeHelp:'还差 '+(length-code.length)+' 位';
-    this.setData({code,codeValid,joinLabel:codeValid?'加入 · '+code.slice(-4):code?'加入房间':'扫码加入',inviteHint,error:'',codePulse:false});
+    this.setData({code,codeValid,joinFromInvite:false,joinLabel:codeValid?'加入 · '+code.slice(-4):code?'加入房间':'扫码加入',inviteHint,error:'',codePulse:false});
     return code;
   },
   resolveLocation(choice){
@@ -383,9 +446,9 @@ Page({
       if(code.length===4&&!invitation.uuid(joined?.roomId))throw Error('加入结果未确认，请重新加入');
       const id=joined?.roomId||code;wx.setStorageSync('v2RoomId',id);
       this.resumeRequestId=(this.resumeRequestId||0)+1;
-      this.setData({resumeKind:joined?.status?'match':'room',resumeSuffix:' · '+code.slice(-4),inviteHint:''});
+      this.setData({homePanel:'',keyboardHeight:0,joinFromInvite:false,resumeKind:joined?.status?'match':'room',resumeSuffix:' · '+code.slice(-4),inviteHint:''});
       const target=joined?.status?'/pages/map/map?roomId=':'/pages/room/room?roomId=';
-      this.enter(target+encodeURIComponent(id)+permission,'已加入，点上方「继续」重新打开');
+      this.enter(target+encodeURIComponent(id)+permission,'已加入，请点返回按钮继续活动');
     }
     catch(e) { if(!this.unloaded&&this.checkInEpoch===epoch){const message=e.message||'加入失败';
       this.codeError(message);
@@ -398,7 +461,7 @@ Page({
     tapHaptic();
     if(this.data.resumeKind==='unavailable'){this.onShow();return;}
     this.setData({error:''});
-    this.enter((this.data.resumeKind==='room'?'/pages/room/room?roomId=':'/pages/map/map?roomId=')+encodeURIComponent(id),'暂时无法打开，请再点「继续」');
+    this.enter((this.data.resumeKind==='room'?'/pages/room/room?roomId=':'/pages/map/map?roomId=')+encodeURIComponent(id),'暂时无法打开，请重试');
   },
   openDev(){if(preview.enabled())wx.navigateTo({url:'/pages/dev/dev'});},
   openHistory(){tapHaptic();wx.navigateTo({url:'/room-tools/pages/history/history'});},

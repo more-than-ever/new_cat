@@ -1,5 +1,5 @@
 :host{display:block;min-width:0;width:100%}
-.pixelAction{position:relative;display:flex;align-items:center;justify-content:center;width:100%!important;margin:0!important;box-sizing:border-box;font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC",sans-serif;font-weight:400;line-height:1.25;border-radius:0;min-height:44px}
+.pixelAction{position:relative;display:flex;align-items:center;justify-content:center;width:100%!important;margin:0!important;box-sizing:border-box;font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;font-weight:400;line-height:1.25;border-radius:0;min-height:44px}
 .pixelAction::after{border:0}
 .sourceAction{padding:0;background:transparent;overflow:visible}
 .actionArt{display:block;width:100%;height:auto!important}

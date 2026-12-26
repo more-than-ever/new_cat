@@ -2,6 +2,8 @@
   "description": "猫鼠行迹小程序 - 线下实景追逐活动",
   "packOptions": {
     "ignore": [
+      {"type":"file","value":"assets/sdv-v1/create-banner.png"},
+      {"type":"file","value":"room-tools/assets/settings-scene-pixel-transparent-v1.png"},
       {"type":"prefix","value":"assets/board-pieces/cat"},
       {"type":"prefix","value":"assets/board-pieces/mouse"},
       {"type":"file","value":"assets/sdv-v1/hud-cat.svg"},
@@ -18,6 +20,7 @@
       {"type":"file","value":"assets/pixel-v1/FONT-LICENSE.txt"},
       {"type":"file","value":"assets/pixel-v1/code-demo-art.png"},
       {"type":"prefix","value":"assets/sdv-v1/guide-"},
+      {"type":"prefix","value":"assets/sdv-v1/ready-avatar-"},
       {"type":"file","value":"assets/pixel-v1/drawer-rules-icon.png"},
       {"type":"file","value":"assets/pixel-v1/rules-icon-cat.png"},
       {"type":"file","value":"assets/pixel-v1/rules-icon-clock.png"},

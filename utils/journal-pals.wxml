@@ -1,0 +1,5 @@
+<image class="journalHill" src="/assets/sdv-v1/journal-day.jpg" mode="aspectFill" aria-hidden="true" />
+<view class="journalPals" aria-hidden="true">
+  <include src="/utils/peek-pals.wxml" />
+  <view wx:if="{{roster}}" class="palsEnvelope"><view></view></view>
+</view>

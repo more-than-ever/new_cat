@@ -65,7 +65,7 @@ page,.sdvScreen{
   width:var(--vw,100vw);
   min-height:var(--vh,100vh);
   box-sizing:border-box;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC","Microsoft YaHei",sans-serif;
   font-weight:400;
   overflow-x:hidden
 }
@@ -169,7 +169,7 @@ page,.sdvScreen{
   border-radius:0;
   background:transparent;
   color:#3b1d0b;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;
   font-size:calc(17px * var(--font-scale,1));
   font-weight:400;
   line-height:1.3;
@@ -264,7 +264,7 @@ page,.sdvScreen{
   border-radius:0;
   background:transparent;
   color:#5e3616;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;
   font-size:calc(15px * var(--font-scale,1));
   line-height:1.3;
   white-space:normal;
@@ -298,7 +298,7 @@ page,.sdvScreen{
   border-image-repeat:round;
   image-rendering:pixelated;
   color:#3b1d0b;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;
   font-size:calc(17px * var(--font-scale,1));
   line-height:1.35
 }
@@ -575,7 +575,7 @@ page,.sdvScreen{
   image-rendering:pixelated;
   filter:drop-shadow(0 4px 0 rgba(59,29,11,.34));
   color:#3b1d0b;
-  font-family:CatMouseFusionUI,ParkReplicaUI,"PingFang SC",sans-serif;
+  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;
   animation:sdvTopNoticeDrop .2s steps(4,end)
 }
 .sdvTopNoticeBanner.tone-amber{
@@ -1492,15 +1492,15 @@ page,.sdvScreen{
   filter:brightness(.54) saturate(.74) contrast(1.04)
 }
 .sdvNight.sdvDeepNight .qr,.sdvNight.sdvDeepNight .roomQr,.sdvNight.sdvDeepNight .inlineQr image{
-  filter:brightness(.76)
+  filter:none
 }
 .sdvNight.sdvDeepNight .qrCard,.sdvNight.sdvDeepNight .qrBox,.sdvNight.sdvDeepNight .inlineQr{
-  background:#b8b1a4;
+  background:#fff;
   border-color:#3c3024;
   box-shadow:none
 }
 .sdvNight.sdvDeepNight .roomQr{
-  background:#b8b1a4
+  background:#fff
 }
 .sdvNight.sdvDeepNight .sdvWoodCard,.sdvNight.sdvDeepNight .sdvPlankSky,.sdvNight.sdvDeepNight .sdvPlankWood{
   background:transparent;
@@ -1795,16 +1795,16 @@ page,.sdvScreen{
   color:#9a9182
 }
 .sdvNight.sdvDeepNight .sdvIconTitle,.sdvNight.sdvDeepNight .identityLabel,.sdvNight.sdvDeepNight .identityCompactLabel,.sdvNight.sdvDeepNight .playerName,.sdvNight.sdvDeepNight .roomCode,.sdvNight.sdvDeepNight .inviteCode,.sdvNight.sdvDeepNight .venueTitle,.sdvNight.sdvDeepNight .summaryVenue,.sdvNight.sdvDeepNight .compactClock,.sdvNight.sdvDeepNight .bodyCopy,.sdvNight.sdvDeepNight .drawerHeaderTitle,.sdvNight.sdvDeepNight .toolLabel,.sdvNight.sdvDeepNight .teamSpriteText,.sdvNight.sdvDeepNight .rosterName,.sdvNight.sdvDeepNight .settingsCopy,.sdvNight.sdvDeepNight .statsValue,.sdvNight.sdvDeepNight .instruction,.sdvNight.sdvDeepNight .demoTitle,.sdvNight.sdvDeepNight .devTitle,.sdvNight.sdvDeepNight .entryTitle,.sdvNight.sdvDeepNight .venueReference,.sdvNight.sdvDeepNight .tracksTitle,.sdvNight.sdvDeepNight .guideStepDesc,.sdvNight.sdvDeepNight .shareEmptyTitle,.sdvNight.sdvDeepNight .consentCopy,.sdvNight.sdvDeepNight .historyVenue,.sdvNight.sdvDeepNight .historyEmptyTitle,.sdvNight.sdvDeepNight .statVenue,.sdvNight.sdvDeepNight .emptyTitle,.sdvNight.sdvDeepNight .statusTitle,.sdvNight.sdvDeepNight .resumeText,.sdvNight.sdvDeepNight .sectionHeading,.sdvNight.sdvDeepNight .heading{
-  color:#9a9182
+  color:var(--paper-ink,#fce6c7)
 }
 .sdvNight.sdvDeepNight .drawerTabs>button,.sdvNight.sdvDeepNight .sdvPill,.sdvNight.sdvDeepNight .resultReason,.sdvNight.sdvDeepNight .createParamHint,.sdvNight.sdvDeepNight .progressTag,.sdvNight.sdvDeepNight .progressSep,.sdvNight.sdvDeepNight .fieldPlaceholder,.sdvNight.sdvDeepNight .venueHint,.sdvNight.sdvDeepNight .legendFoot,.sdvNight.sdvDeepNight .demoCaption,.sdvNight.sdvDeepNight .inviteNote,.sdvNight.sdvDeepNight .settingsNote,.sdvNight.sdvDeepNight .statLabel,.sdvNight.sdvDeepNight .statDenom,.sdvNight.sdvDeepNight .eventTime,.sdvNight.sdvDeepNight .createParamBar,.sdvNight.sdvDeepNight .devNote,.sdvNight.sdvDeepNight .gpsCoordinates,.sdvNight.sdvDeepNight .tracksSub,.sdvNight.sdvDeepNight .vibeMuted .toolLabel,.sdvNight.sdvDeepNight .shareEmptySub,.sdvNight.sdvDeepNight .historyStatLabel,.sdvNight.sdvDeepNight .historyMeta,.sdvNight.sdvDeepNight .historyExpiredTip,.sdvNight.sdvDeepNight .historyEmptyCopy,.sdvNight.sdvDeepNight .rosterState,.sdvNight.sdvDeepNight .waitingHost,.sdvNight.sdvDeepNight .recordNote,.sdvNight.sdvDeepNight .emptyRoster,.sdvNight.sdvDeepNight .stickyHint,.sdvNight.sdvDeepNight .devLink,.sdvNight.sdvDeepNight .codeHint,.sdvNight.sdvDeepNight .qrLoading,.sdvNight.sdvDeepNight .codeFooter,.sdvNight.sdvDeepNight .codeFootnote,.sdvNight.sdvDeepNight .codePlaceholder{
-  color:#736b5f
+  color:var(--paper-muted,#decaa6)
 }
 .sdvNight.sdvDeepNight .identityCompactName,.sdvNight.sdvDeepNight .victoryTitle,.sdvNight.sdvDeepNight .role-cat .roleName,.sdvNight.sdvDeepNight .signpostLink,.sdvNight.sdvDeepNight .resumeAction,.sdvNight.sdvDeepNight .venueDropValue,.sdvNight.sdvDeepNight .safetyCopy,.sdvNight.sdvDeepNight .codePlankTitle,.sdvNight.sdvDeepNight .entryNumber,.sdvNight.sdvDeepNight .venuePickerArrow,.sdvNight.sdvDeepNight .fieldArrow,.sdvNight.sdvDeepNight .consentLinkBtn,.sdvNight.sdvDeepNight .historyStatNum,.sdvNight.sdvDeepNight .orangeNumber,.sdvNight.sdvDeepNight .venueDropArrow{
-  color:#a88656
+  color:var(--paper-amber,#ffcd83)
 }
 .sdvNight.sdvDeepNight .victory-mouseWin .victoryTitle,.sdvNight.sdvDeepNight .role-mouse .roleName,.sdvNight.sdvDeepNight .phaseName,.sdvNight.sdvDeepNight .vibeActive .toolLabel,.sdvNight.sdvDeepNight .guideStepTitle,.sdvNight.sdvDeepNight .consentTitle,.sdvNight.sdvDeepNight .summaryPlankTitle,.sdvNight.sdvDeepNight .inviteTitle,.sdvNight.sdvDeepNight .inviteLandingHint{
-  color:#6b9464
+  color:var(--paper-leaf,#c7e8a5)
 }
 .sdvNight.sdvDeepNight .victory-cancelled .victoryTitle{
   color:#7d7569

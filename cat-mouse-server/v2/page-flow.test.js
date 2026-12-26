@@ -278,6 +278,44 @@ test('history ignores forged scope and stale identities; participant-host may ex
  assert.deepEqual(urls.map(u=>u.split('?')[1]),['matchId=host&scope=all','matchId=host&scope=self','matchId=new-owner&scope=self','matchId=ref&scope=all']);
  store.v2UserId='other';p.openTracks(tap({id:'host',scope:'all'}));assert.equal(urls.length,4);
 });
+test('one history row opens a scope picker only for authorised participants and preserves the previous track on network failure',async()=>{
+ const point={lat:32,lng:118,accuracy:9,sampledAt:1010,recordedAt:1050,phase:'CHASING',segment:0};
+ const me={id:'me',role:'mouse',nickname:'小鼠',points:[point]},cat={...me,id:'c',role:'cat'};
+ const data={schema:'tracks-v1',matchId:'m',coordinateSystem:'gcj02',canExportAll:true};
+ const calls=[];
+ let error;
+ const {p}=load('room-tools/pages/tracks/tracks',{api:{tracks:async(id,scope)=>{
+  calls.push(scope);
+  if(error)throw error;
+  return {...data,scope,players:scope==='self'?[me]:[me,cat]};
+ }}});
+ p.onLoad({matchId:'m',scope:'self'});p.onShow();await tick();
+ assert.ok(p.data.canSwitch);assert.equal(p.data.scope,'self');
+ p.openExportSheet();await p.switchScope();assert.deepEqual(calls,['self']);p.closeExportSheet();
+ error=Error('离线');const before=p.data.markers;await p.switchScope();
+ assert.equal(p.data.scope,'self');assert.equal(p.data.markers,before);assert.equal(p.raw.scope,'self');
+ error=null;p.exportPath='self-file';p.data.fileName='self-file';
+ await Promise.all([p.switchScope(),p.switchScope()]);
+ assert.equal(p.data.scope,'all');assert.equal(p.data.players.length,2);
+ assert.equal(p.exportPath,null);assert.equal(p.data.fileName,'');
+ await p.switchScope();assert.equal(p.data.scope,'self');assert.equal(p.data.players.length,1);
+ error=Object.assign(Error('无全员权限'),{code:'FORBIDDEN'});
+ await p.switchScope();assert.equal(p.data.canSwitch,false);assert.equal(p.raw.scope,'self');
+ await p.switchScope();
+ assert.deepEqual(calls,['self','all','all','self','all']);
+});
+test('a regular player and a nonparticipating referee cannot switch to an unauthorised track scope',async()=>{
+ for(const scope of ['self','all']){
+  const one={id:scope==='self'?'me':'other',role:'cat',nickname:'猫',points:[]};
+  let calls=0;
+  const {p}=load('room-tools/pages/tracks/tracks',{api:{tracks:async()=>{
+   calls++;return {schema:'tracks-v1',matchId:'m',scope,coordinateSystem:'gcj02',canExportAll:scope==='all',players:[one]};
+  }}});
+  p.onLoad({matchId:'m',scope});p.onShow();await tick();
+  assert.equal(p.data.canSwitch,false);await p.switchScope();assert.equal(calls,1);
+ }
+});
+
 test('no-point and malformed all-player results never enable export; share cancellation preserves the same map and file',async()=>{
  const point={lat:32,lng:118,accuracy:5,sampledAt:1000,recordedAt:1000,phase:'CHASING',segment:0};
  const data={schema:'tracks-v1',matchId:'m',scope:'all',coordinateSystem:'gcj02',canExportAll:true,players:[{id:'me',role:'mouse',nickname:'小鼠',points:[]}]};
@@ -354,7 +392,13 @@ test('friend portal asks for consent, drops early frames, never joins or request
   data.ageSeconds=30;
   await p.load();
   assert.equal(p.data.markers.length,1);
-  await Promise.all([p.act(),p.act()]);await tick();
+  p.beginEntry();assert.equal(p.data.applyOpen,true);
+  p.cancelEntry();assert.equal(p.data.applyOpen,false);
+  await p.submitEntry();assert.ok(!calls.some(x=>x.endsWith('/apply')));
+  p.beginEntry();p.input({detail:{value:''}});await p.submitEntry();
+  assert.equal(p.data.notice,'请先填写昵称');
+  p.input({detail:{value:'小橘'}});await Promise.all([p.submitEntry(),p.submitEntry()]);await tick();
+  assert.equal(p.data.applyOpen,false);
   assert.equal(p.data.status,'pending');
   assert.equal(calls.filter(x=>x.endsWith('/apply')).length,1);
   assert.ok(!calls.includes('scope.userLocation')&&!calls.some(x=>x.endsWith('/join')));
@@ -365,6 +409,57 @@ test('friend portal asks for consent, drops early frames, never joins or request
   assert.equal(nav[0],'/pages/room/room?roomId=approved-room&locDenied=1');
  }finally{p.onHide();}
  assert.equal(p.data.frame,null);
+});
+
+
+test('watch form cannot submit a stale application, transfer coordinates or send a second request after success',async()=>{
+ const calls=[];
+ let data={kind:'room',status:'open',watch:'noSource'};
+ const {p}=load('room-tools/pages/friend/friend',{api:{request:async (_,url)=>{
+  calls.push(url);
+  if(url.endsWith('/view'))return data;
+  throw Error('request should not be sent');
+ }},wx:{authorize:()=>assert.fail('location requested')}});
+ p.onLoad({token:'f'.repeat(48)});p.active=true;
+ try {
+  await p.load();p.beginEntry();p.input({detail:{value:'小吉'}});
+  await p.load();assert.equal(p.data.applyOpen,true);assert.equal(p.data.nickname,'小吉');
+  data={...data,status:'approved'};
+  await p.load();assert.equal(p.data.applyOpen,false);
+  await p.submitEntry();assert.ok(calls.every(x=>x.endsWith('/view')));
+  data={kind:'room',status:'open',watch:'watching',ageSeconds:34,
+   frame:{role:'cat',phase:'CHASING',captured:2,target:4,players:[
+    {self:true,role:'cat',lat:32,lng:118},{role:'mouse',lat:289,lng:114}]}};
+  await p.load();assert.equal(p.data.markers.length,1);assert.equal(p.data.age,34);
+  assert.equal(p.data.frame.players,undefined);
+  for(const next of [{...data,watch:'locked'},{...data,ageSeconds:29.99},
+    {...data,frame:{...data.frame,role:'mouse'}},{...data,frame:{...data.frame,phase:'PAUSED'}},
+    {kind:'room',status:'member'},{kind:'room',status:'lobby'}]){
+   data=next;await p.load();assert.equal(p.data.frame,null);
+   assert.equal(p.data.markers.length,0);assert.equal(p.data.lat,null);assert.equal(p.data.lng,null);
+  }
+ }finally{p.onHide();}
+});
+
+test('shared lobby needs a nickname and one tap, report shares no private route or maps',async()=>{
+ let data={kind:'room',status:'lobby'};
+ const calls=[],nav=[];
+ const {p}=load('room-tools/pages/friend/friend',{api:{request:async (_,url,b)=>{
+   if(url.endsWith('/view'))return data;
+   calls.push([url,b.nickname]);return {roomId:'r'};
+ }},wx:{authorize:o=>o.success(),reLaunch:o=>nav.push(o.url)}});
+ p.onLoad({token:'f'.repeat(48)});p.active=true;
+ try {
+  await p.load();assert.equal(p.data.invitational,true);
+  p.input({detail:{value:'   '}});await p.act();assert.equal(calls.length,0);
+  p.input({detail:{value:'小橘'}});await Promise.all([p.act(),p.act()]);
+  assert.equal(nav.length,1);assert.deepEqual(calls,[['/api/v2/shares/join','小橘']]);
+  p.onHide();p.active=true;
+  data={kind:'result',report:{role:'mouse',seconds:4000,captured:3,target:5,outcome:'mouse_win',points:null,nickname:'小栗',lat:1,lng:1,route:[1,2]}};
+  await p.load();assert.equal(p.data.team,'鼠队');assert.equal(p.data.report.points,null);
+  assert.equal(p.data.report.route,undefined);assert.equal(p.data.report.lat,undefined);
+  assert.equal(p.data.markers.length,0);assert.equal(p.data.frame,null);
+ }finally{p.onHide();}
 });
 
 test('direct room code redirects live entrants to the approval page without recording a false membership',async()=>{
@@ -378,4 +473,41 @@ test('direct room code redirects live entrants to the approval page without reco
  await p.join();
  assert.equal(urls[0],'/room-tools/pages/friend/friend?token='+'c'.repeat(48));
  assert.equal(store.v2RoomId,undefined);
+});
+
+test('private report preview requests only self once and drops a late response on viewer, room or permission change',async()=>{
+ for(const change of ['viewer','room','permission','hide','logout','none']){
+  const calls=[];let resume;
+  const {p,store,urls}=load(map,{store:{v2Token:'token'},api:{tracks:(id,scope)=>{
+   calls.push([id,scope]);return new Promise(res=>{resume=res;});
+  }}});
+  p.active=true;
+  Object.assign(p.data,{terminal:true,match:{id:'m',phase:'FINISHED',trackVersion:'tracks-v1',myRole:'cat',endedAt:Date.now()},
+    owner:true,offline:false,canTrackSelf:true,canTrackAll:true});
+  p.readResultRoute('m','me');p.readResultRoute('m','me');await tick();
+  assert.deepEqual(calls,[['m','self']]);
+  if(change==='viewer')store.v2UserId='stranger';
+  if(change==='room')p.data.match.id='m2';
+  if(change==='permission')p.data.canTrackSelf=false;
+  if(change==='hide')p.active=false;
+  if(change==='logout')store.v2Token='';
+  resume({schema:'tracks-v1',matchId:'m',coordinateSystem:'gcj02',scope:'self',expiresAt:Date.now()+60000,
+    players:[{id:'me',points:[{lat:31,lng:118,accuracy:150,sampledAt:1,recordedAt:2}]}]});
+  await tick();
+  if(change!=='none'){assert.ok(!p.data.reportRoute);continue;}
+  assert.equal(p.data.reportRoute.id,'m');p.openResultMap();
+  assert.equal(urls.length,1);assert.match(urls[0],/scope=self.*large=1/);
+  p.readResultRoute('m','me');await tick();assert.equal(calls.length,1);
+  store.v2Token='';p.checkResultRoute();assert.equal(p.data.reportRoute,null);
+ }
+});
+test('report stays usable when the track API fails, expired previews are removed without changing the winner',async()=>{
+ const {p}=load(map,{store:{v2Token:'token'},api:{tracks:async()=>{throw Error('server offline');}}});
+ p.active=true;Object.assign(p.data,{terminal:true,canTrackSelf:true,match:{id:'m',phase:'FINISHED',outcome:'mouse_win'}});
+ p.readResultRoute('m','me');await tick();
+ assert.match(p.data.routeHint,/暂未加载/);
+ p.data.reportRoute={id:'m',until:Date.now()-1};
+ p.checkResultRoute();
+ assert.equal(p.data.reportRoute,null);
+ assert.equal(p.data.match.outcome,'mouse_win');
 });

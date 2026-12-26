@@ -3,10 +3,16 @@
     <view class="rangeTop">
       <image class="rangeIcon" src="{{cfg.icon}}" mode="aspectFit" aria-hidden="true" />
       <text class="settingTitle">{{cfg.title}}</text>
-      <view class="rangeValue {{drag && drag.field===cfg.field?'isChanging':''}}">
-        <text class="rangeNumber">{{drag && drag.field===cfg.field?drag.value:value}}</text>
+      <view class="rangeValue {{drag && drag.field===cfg.field?'isChanging':bad?'isInvalid':''}}">
+        <input class="rangeNumber" type="number" confirm-type="done" maxlength="8" disabled="{{locked || !!drag}}" cursor-spacing="24"
+          data-field="{{cfg.field}}" bindinput="inputRule" aria-label="{{cfg.title}}，可输入 {{cfg.min}} 到 {{cfg.max}} {{cfg.unit}}"
+          value="{{drag && drag.field===cfg.field?drag.value:bad?bad.raw:value}}" />
         <text>{{cfg.unit}}</text>
       </view>
+    </view>
+    <view wx:if="{{bad && !drag}}" class="numberIssue" role="alert">
+      <text>请输入 {{cfg.min}}–{{cfg.max}} 的整数</text>
+      <button class="textDetail" data-field="{{cfg.field}}" bindtap="restoreNumber" disabled="{{locked}}">恢复 {{value}}</button>
     </view>
     <view class="rangeLine">
       <button class="nudge" hover-class="nudgePressed" data-field="{{cfg.field}}" data-direction="-1" disabled="{{locked || value<=cfg.min}}" bindtap="stepRule" aria-label="减少{{cfg.title}} {{cfg.step}}{{cfg.unit}}"><map-icon kind="minus" size="18" /></button>
@@ -25,38 +31,25 @@
 </template>
 
 <template name="knob">
-  <view class="switchRail {{on?'isOn':''}}" aria-hidden="true"><view class="switchThumb"></view></view>
+  <view class="switchRail {{mixed?'isMixed':on?'isOn':''}}" aria-hidden="true"><view class="switchThumb"></view></view>
 </template>
 
-<view class="screen settingsScreen {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar wx:if="{{!dirty}}" pinned="{{true}}" title="详细设置" back="{{true}}" appearance="{{themeMode}}" />
-  <nav-bar wx:else pinned="{{true}}" custom="{{true}}" back="{{false}}" appearance="{{themeMode}}">
-    <button class="navBack" bindtap="onTapBack" aria-label="返回"><map-icon kind="chevronLeft" size="18" tone="ink" /></button>
-    <view class="navBrand withBack"><text class="navTitle">详细设置</text></view>
-  </nav-bar>
-
-  <view class="settingsWrap">
-    <view class="settingsCenter">
-      <view class="sdvWoodCard settingsPanel">
+<view class="screen settingsScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky">
+    <include src="/utils/journal-pals.wxml" />
+    <nav-bar custom="{{true}}" title="详细设置" back="{{false}}" appearance="{{themeMode}}">
+      <button class="settingsBack" bindtap="onTapBack" aria-label="返回"><map-icon kind="chevronLeft" size="23" tone="ink" /></button>
+      <text class="journalTitle">详细设置</text>
+    </nav-bar>
+  </view>
+  <view class="journalFrame">
+    <view class="journalPaper">
+      <view class="journalPins" aria-hidden="true"></view>
+      <scroll-view class="settingsScroll" scroll-y="{{true}}" show-scrollbar="{{false}}">
+      <view class="settingsPanel">
       <text wx:if="{{supplyLocked}}" class="sdvNotice settingsBanner settingsLockBanner" role="status">活动进行中，本场规则已锁定</text>
       <text wx:elif="{{loaded && !canEditRules && !error}}" class="sdvNotice settingsBanner" role="status">本场规则 · 仅房主可修改</text>
       <text wx:if="{{loading && !loaded && !supplySetup}}" class="sdvNotice settingsBanner">正在同步房间设置…</text>
-      <view wx:if="{{supplySetup && canManageSupply}}" class="settingsCard supplySettings">
-        <view class="switchRow">
-          <map-icon kind="bag" size="23" tone="teal" />
-          <text class="sectionTitle">使用道具</text>
-          <text class="ruleState">立即生效</text>
-          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canManageSupply || saving || loading}}" bindtap="toggleSupplyBtn" aria-role="switch" aria-checked="{{supplySetup.enabled}}" aria-label="使用道具，修改立即生效">
-            <template is="knob" data="{{on:supplyChecked}}" />
-          </button>
-        </view>
-        <text class="supplyState" aria-live="polite">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):supplyMessage || '切换后全员需重新准备，返回时不会撤销。'}}</text>
-        <view wx:if="{{supplySetup.enabled}}" class="supplyGuide" aria-label="补给圈沿公共主路旁已标注的人行道自动生成。追逐中进圈停稳 10 秒，领取阵营道具。">
-          <image class="supplyGuideArt" src="/room-tools/assets/settings-scene-pixel-transparent-v1.png" mode="widthFix" aria-hidden="true" />
-          <view class="supplyGuideLabels"><view><text class="guideNum">1</text><text class="guideCopy">进入补给圈</text></view><view><text class="guideNum">2</text><text class="guideCopy">停稳 10 秒</text></view><view><text class="guideNum">3</text><text class="guideCopy">领取道具</text></view></view>
-        </view>
-      </view>
-
       <view wx:if="{{error && !(dirty && canEditRules)}}" class="settingsErrorBox" role="alert"><text class="sdvError settingsError">{{error}}</text><button class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="load" disabled="{{loading||saving}}">重新读取</button></view>
 
       <view wx:if="{{loaded && !canEditRules && !error}}" class="settingsCard ruleSummary">
@@ -71,21 +64,19 @@
       </view>
       <block wx:elif="{{loaded && canEditRules}}">
       <view class="settingsCard">
-        <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
-        <text class="batchNotice">以下规则需保存，准备状态不变</text>
         <view class="settingsCardHead">
           <map-icon kind="clock" size="19" tone="amber" />
           <text class="sectionTitle">对局时长</text>
-          <text class="ruleState {{dirty?'pending':''}}">{{dirty?'规则待保存':'已同步'}}</text>
+          <text class="ruleState {{dirty?'pending':''}}">{{dirty?'规则待保存':'点数字可修改'}}</text>
         </view>
-        <template is="rangeControl" data="{{cfg:ranges.hidingSeconds,value:hidingSeconds,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <template is="rangeControl" data="{{cfg:ranges.hidingSeconds,bad:invalidNumbers.hidingSeconds,value:hidingSeconds,drag:drag,locked:!canEditRules || saving || loading}}" />
         <view wx:if="{{legacyMinutes}}" class="legacyChase">
           <text class="settingTitle">原追逐时间 {{legacyMinutes}} 分钟</text>
           <text class="settingSub">{{legacyMinutes===chaseMinutes?'当前时长可保留。重新设置可选 3–60 分钟。':'保存后将替换旧时长。'}}</text>
           <button class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="toggleLegacyChase" disabled="{{saving || loading || !!drag}}" hover-class="sdvPressed">{{legacyMinutes===chaseMinutes?'改为 '+(legacyMinutes>60?60:3)+' 分钟后调整':'保留原时长'}}</button>
         </view>
         <block wx:if="{{!legacyMinutes || legacyMinutes!==chaseMinutes}}">
-          <template is="rangeControl" data="{{cfg:ranges.chaseMinutes,value:chaseMinutes,drag:drag,locked:!canEditRules || saving || loading}}" />
+          <template is="rangeControl" data="{{cfg:ranges.chaseMinutes,bad:invalidNumbers.chaseMinutes,value:chaseMinutes,drag:drag,locked:!canEditRules || saving || loading}}" />
         </block>
       </view>
 
@@ -95,20 +86,48 @@
           <image class="rangeIcon" src="/room-tools/assets/settings-icon-eye.svg" mode="aspectFit" aria-hidden="true" />
           <text class="sectionTitle">视野范围与共享</text>
         </view>
-        <template is="rangeControl" data="{{cfg:ranges.catVisionM,value:catVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
-        <template is="rangeControl" data="{{cfg:ranges.mouseVisionM,value:mouseVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
-        <text class="settingSub">开启后，队友发现的对手会同步到本队地图。</text>
-        <view class="switchRow">
-          <view class="switchText"><text class="settingTitle">猫队共享视野</text></view>
-          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="cat" bindtap="toggleShare" aria-role="switch" aria-checked="{{catTeamShare}}" aria-label="猫队共享视野">
-            <template is="knob" data="{{on:catTeamShare}}" />
+        <template is="rangeControl" data="{{cfg:ranges.catVisionM,bad:invalidNumbers.catVisionM,value:catVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <template is="rangeControl" data="{{cfg:ranges.mouseVisionM,bad:invalidNumbers.mouseVisionM,value:mouseVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
+        <view class="switchRow shareMaster">
+          <text class="settingTitle">队内共享</text>
+          <button class="textDetail" hover-class="switchPressed" bindtap="toggleShareDetails" aria-expanded="{{shareExpanded}}" aria-label="分队调整，{{visionShareLabel}}">
+            <text>{{shareExpanded?'收起':catTeamShare!==mouseTeamShare?visionShareLabel:'分队调整'}}</text>
+            <map-icon kind="{{shareExpanded?'chevronUp':'chevronDown'}}" size="13" />
+          </button>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleBothTeams" aria-role="switch" aria-checked="{{catTeamShare && mouseTeamShare}}" aria-label="队内共享，{{visionShareLabel}}，{{catTeamShare && mouseTeamShare?'全部关闭':'全部开启'}}">
+            <template is="knob" data="{{on:catTeamShare && mouseTeamShare,mixed:catTeamShare!==mouseTeamShare}}" />
           </button>
         </view>
+        <view wx:if="{{shareExpanded}}" class="teamOptions">
+          <text class="settingSub">开启后，队友发现的对手会同步到本队地图。</text>
+          <view class="switchRow">
+            <view class="switchText"><text class="settingTitle">猫队共享视野</text></view>
+            <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="cat" bindtap="toggleShare" aria-role="switch" aria-checked="{{catTeamShare}}" aria-label="猫队共享视野">
+              <template is="knob" data="{{on:catTeamShare}}" />
+            </button>
+          </view>
+          <view class="switchRow">
+            <view class="switchText"><text class="settingTitle">鼠队共享视野</text></view>
+            <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="mouse" bindtap="toggleShare" aria-role="switch" aria-checked="{{mouseTeamShare}}" aria-label="鼠队共享视野">
+              <template is="knob" data="{{on:mouseTeamShare}}" />
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{supplySetup && canManageSupply}}" class="settingsCard supplySettings">
         <view class="switchRow">
-          <view class="switchText"><text class="settingTitle">鼠队共享视野</text></view>
-          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="mouse" bindtap="toggleShare" aria-role="switch" aria-checked="{{mouseTeamShare}}" aria-label="鼠队共享视野">
-            <template is="knob" data="{{on:mouseTeamShare}}" />
+          <map-icon kind="bag" size="23" tone="teal" />
+          <text class="sectionTitle">使用道具</text>
+          <button class="textDetail" hover-class="switchPressed" bindtap="toggleGuide" aria-expanded="{{guideExpanded}}">{{guideExpanded?'收起图解':'领取图解'}}<map-icon kind="{{guideExpanded?'chevronUp':'chevronDown'}}" size="13" /></button>
+          <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canManageSupply || saving || loading}}" bindtap="toggleSupplyBtn" aria-role="switch" aria-checked="{{supplySetup.enabled}}" aria-label="使用道具，修改立即生效">
+            <template is="knob" data="{{on:supplyChecked}}" />
           </button>
+        </view>
+        <text class="supplyState" aria-live="polite">{{supplyChecked!==supplySetup.enabled?(supplyChecked?'正在查找主路人行道…':'正在关闭…'):supplyMessage || '立即生效，切换后全员需重新准备。'}}</text>
+        <view wx:if="{{guideExpanded}}" class="supplyGuide" aria-label="补给圈沿公共主路旁已标注的人行道自动生成。追逐中进圈停稳 10 秒，领取阵营道具。">
+          <image class="supplyGuideArt" src="/room-tools/assets/settings-spring.png" mode="widthFix" aria-hidden="true" />
+          <view class="supplyGuideLabels"><view><text class="guideNum">1</text><text class="guideCopy">进入补给圈</text></view><view><text class="guideNum">2</text><text class="guideCopy">停稳 10 秒</text></view><view><text class="guideNum">3</text><text class="guideCopy">领取道具</text></view></view>
         </view>
       </view>
 
@@ -134,18 +153,15 @@
 
       </block>
       <text wx:if="{{notice}}" class="sdvNotice settingsBanner">{{notice}}</text>
-      <image class="settingsCorner settingsCornerBottom" src="/room-tools/assets/settings-floral-corner.svg" mode="aspectFit" aria-hidden="true" />
       </view>
-    </view>
-    <view class="meadowFooterStage meadowBleed14">
-      <image class="fenceMascot" src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
-      <image class="sdvMeadowFooter" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
+      </scroll-view>
+      <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
     </view>
   </view>
 
-  <view wx:if="{{loaded}}" class="sdvStickyBar">
+  <view wx:if="{{loaded}}" class="settingsActions">
     <text wx:if="{{canEditRules && dirty && error}}" class="sdvError settingsError" role="alert">{{error}}</text>
-    <button class="sdvBtn {{canEditRules && dirty?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading || !!drag}}" loading="{{saving}}">
+    <button class="sdvBtn bridgeButton {{canEditRules && dirty?'':'bridgeCream'}}" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading || !!drag}}" loading="{{saving}}">
       <map-icon kind="{{canEditRules && dirty?'check':'chevronLeft'}}" size="16" tone="{{canEditRules && dirty?'light':'ink'}}" />
       <text>{{canEditRules && dirty?'保存并返回':supplyLocked?'返回对局':'返回房间'}}</text>
     </button>

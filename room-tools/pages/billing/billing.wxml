@@ -1,5 +1,10 @@
-<view class="screen allowance {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}} {{fontScale>1.15?'bigType':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="{{legacy?'我的房间订单':historyOnly?(beta?'我的房间卡':'我的权益'):'房间额度'}}" back="{{true}}" appearance="{{themeMode}}" />
+<view class="screen allowance paperPage {{historyOnly && beta && cards && !loading && !problem?'cardJournal':''}} {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}} {{fontScale>1.15?'bigType':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view wx:if="{{historyOnly && beta && cards && !loading && !problem}}" class="mailSky">
+    <nav-bar custom="{{true}}" title="我的房间卡" back="{{true}}" appearance="{{themeMode}}"><text class="journalTitle">我的房间卡</text></nav-bar>
+    <image class="mailView" mode="widthFix" src="/room-tools/assets/spring-mail.jpg" aria-hidden="true"/>
+  </view>
+  <nav-bar wx:else pinned="{{true}}" title="{{legacy?'我的房间订单':historyOnly?(beta?'我的房间卡':'我的权益'):'房间额度'}}" back="{{true}}" appearance="{{themeMode}}" />
+  <image wx:if="{{historyOnly && cards && !beta && !live && !problem && !loading}}" class="springBanner" mode="widthFix" src="/room-tools/assets/spring-mail.jpg" aria-hidden="true"/>
   <view class="allowanceBody">
     <button wx:if="{{live}}" class="sdvBtn sdvBtnPaper sdvBtnSm returnMap" bindtap="back">返回地图 · 计时与定位规则不变</button>
     <view wx:if="{{loading || problem}}" class="sdvPaperCard section">
@@ -7,27 +12,53 @@
       <button wx:if="{{problem}}" class="sdvBtn sdvBtnGreen sdvBtnSm" bindtap="refresh">重新加载</button>
     </view>
     <block wx:else>
-      <view wx:if="{{cards}}" class="sdvWoodCard section">
-        <view class="row">
-          <view class="heading"><map-icon kind="bag" size="18" tone="amber"/>我的房间卡</view>
-          <button class="quiet" bindtap="refresh" disabled="{{busy}}">刷新</button>
-        </view>
-        <view class="row"><text class="headline">剩余 {{cards.remaining}} 张</text><text class="accent">首次登录赠 3 张</text></view>
-        <view class="tickets" aria-hidden="true">
-          <view wx:for="{{cards.slots}}" wx:key="*this" class="ticket {{index>=cards.remaining?'spentCard':''}}">
-            <image class="ticketPaper" mode="aspectFit" src="/assets/letter/{{index===1?'golden-pass':'pass'}}.svg"/>
-            <text class="ticketName">房间卡</text>
-            <image class="mascot" mode="aspectFit" src="/assets/sdv-v1/{{item}}.png"/>
+      <block wx:if="{{cards}}">
+        <view class="{{historyOnly && beta?'journalFrame':'sdvWoodCard'}}">
+          <view class="{{historyOnly && beta?'journalPaper':''}} section ticketBook">
+            <view wx:if="{{historyOnly && beta}}" class="journalPins" aria-hidden="true"></view>
+            <view class="row cardTitle">
+              <view class="heading"><map-icon kind="bag" size="20" tone="amber"/>{{historyOnly?'可用房间卡':'我的房间卡'}}</view>
+              <button class="quiet" bindtap="refresh" disabled="{{busy}}" aria-label="刷新房间卡余额">刷新</button>
+            </view>
+            <view class="cardAmount" aria-label="可用 {{cards.remaining}} 张房间卡">
+              <text class="headline">{{cards.remaining}} 张</text>
+            </view>
+            <view class="cardFan {{!cards.remaining?'emptyFan':''}}" aria-hidden="true">
+              <view class="cardInside"></view>
+              <view wx:for="{{cards.slots}}" wx:key="*this" class="ticket ticket-{{item}}">
+                <image class="ticketPaper" mode="aspectFit" src="/assets/letter/golden-pass.svg"/>
+                <text class="ticketName">房间卡</text>
+                <image class="mascot" mode="aspectFit" src="/assets/sdv-v1/demo-cat-mouse.png"/>
+              </view>
+              <image class="cardPocket" mode="aspectFit" src="/assets/letter/pocket.svg"/>
+              <image class="cardSeal" mode="aspectFit" src="/assets/letter/seal.svg"/>
+            </view>
+            <text class="giftNote">{{cards.remaining?'首次登录赠 3 张':'首登赠送的 3 张已用完'}}</text>
+            <text wx:if="{{beta}}" class="cardBeta">公测免费，暂不扣卡</text>
+            <view wx:if="{{historyOnly}}" class="cardRules">
+              <view class="cardRuleTitle"><view></view><text>用卡开房均含 2 小时</text><view></view></view>
+              <view class="cardPlans">
+                <view wx:for="{{cards.plans}}" wx:key="capacity" class="cardPlan">
+                  <text class="planPeople">{{item.capacity}} 人房</text>
+                  <text class="planCards">{{item.cards}} 张</text>
+                  <text wx:if="{{item.cards>cards.remaining && cards.remaining}}" class="planGap">差 {{item.cards-cards.remaining}} 张</text>
+                </view>
+              </view>
+              <text class="detail">扩容只补差额，剩余时间不变</text>
+            </view>
+            <text wx:elif="{{!bill.paid}}" class="detail">用卡开房均含 2 小时，人数只影响用卡张数。</text>
+            <text wx:else class="detail">扩容只补差额，剩余时间不变。</text>
+            <text wx:if="{{!beta && historyOnly && cards.remaining}}" class="detail">未用的卡可跨房使用。在你创建的房间里点「房间额度」，确认后才扣卡。</text>
+            <view wx:for="{{cards.uses}}" wx:key="remaining" class="row cut">
+              <text>已用于 {{item.capacity}} 人房</text><text class="detail">−{{item.cost}} 张 · 余 {{item.remaining}} 张</text>
+            </view>
+            <view wx:if="{{historyOnly && beta}}" class="journalPins journalPinsEnd" aria-hidden="true"></view>
           </view>
         </view>
-        <text wx:if="{{beta}}" class="accent">公测免费开房，赠卡留到正式计费后用。</text>
-        <text class="detail">1 张开 15 人房，2 张开 30 人房，均含 2 小时。每个账号仅赠一次，未用的卡可跨房使用。</text>
-        <text wx:if="{{!beta && historyOnly && cards.remaining}}" class="detail">在你创建的房间里点「房间额度」，确认后才扣卡。</text>
-        <view wx:for="{{cards.uses}}" wx:key="remaining" class="row cut">
-          <text>已用于 {{item.capacity}} 人房</text><text class="detail">−{{item.cost}} 张 · 余 {{item.remaining}} 张</text>
-        </view>
-        <button wx:if="{{!live}}" class="quiet" bindtap="replayGift" disabled="{{busy}}">重播欢迎信 ›</button>
-      </view>
+        <button wx:if="{{!live}}" class="{{historyOnly && beta?'sdvBtn bridgeButton bridgeCream replayCard':'quiet'}}" hover-class="sdvPressed" bindtap="replayGift" disabled="{{busy}}">
+          <image wx:if="{{historyOnly && beta}}" class="replayMail" mode="aspectFit" src="/assets/letter/pocket.svg"/>重播欢迎信
+        </button>
+      </block>
       <view wx:if="{{bill && beta}}" class="sdvPaperCard section">
         <view class="heading"><map-icon kind="clock" size="18" tone="amber"/>本轮安排</view>
         <text>{{bill.players}} 人 · {{bill.round}}</text>

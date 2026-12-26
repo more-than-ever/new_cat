@@ -1,0 +1,30 @@
+.screen.paperPage.mapJournal{
+  display:flex;flex-direction:column;box-sizing:border-box;width:var(--vw,100vw);height:var(--vh,100vh);
+  min-height:0;overflow:hidden;
+  background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px;color:var(--paper-ink)
+}
+.screen.paperPage.mapJournal.sdvNight{background-color:#454747;background-blend-mode:multiply}
+.screen.paperPage.mapJournal.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
+.sdvNight.mapJournal .nativeNav .navBack{background:transparent;border:0;border-image:none;box-shadow:none}
+.mapJournal .journalFrame{flex:1;min-height:0;padding:4px;margin-left:4px;margin-right:4px}
+.mapJournal .journalPaper{display:flex;flex-direction:column;flex:1;min-height:0;padding:0}
+.mapJournal .journalPins{top:0;left:0;right:0}
+.venueBar,.venuePicker,.guideStatus,.guideStop,.gpsTopRow{display:flex;align-items:center}
+.venueBar{flex:none;min-height:48px;padding:0 12px 0 15px;gap:9px;border-bottom:1px solid var(--paper-line)}
+.venuePicker,.guideStop{gap:7px;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;line-height:1.35;color:var(--paper-ink)}
+.venuePicker{flex:1;min-width:0;justify-content:flex-start;min-height:46px;text-align:left;font-size:calc(16px * var(--font-scale));font-weight:700}
+.venuePickerText{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.venuePicker map-icon{flex:none}
+.guideStatus,.guideStop{position:relative;flex:none;width:auto;justify-content:center;gap:5px;min-height:44px;font-size:calc(14px * var(--font-scale));padding-left:11px}
+.guideStatus::before,.guideStop::before{content:"";position:absolute;height:21px;width:1px;left:0;top:50%;transform:translateY(-50%);background:var(--paper-line)}
+.guideStop{color:var(--paper-danger)}
+.venuePicker::after,.guideStop::after,.guideIcon::after{border:0}
+.mapJournal.narrowCanvas .venueBar{padding:0 9px;gap:6px}
+.mapJournal.narrowCanvas .venuePicker{font-size:calc(14px * var(--font-scale))}
+.mapJournal.narrowCanvas.fontLarge .venuePickerText{word-spacing:-.39em;letter-spacing:-.02em}
+.mapJournal.narrowCanvas.fontLarge .venuePicker{gap:4px}
+.mapJournal.narrowCanvas .guideStop,.mapJournal.narrowCanvas .guideStatus{font-size:calc(12px * var(--font-scale));padding-left:7px}
+@media(max-height:650px){
+  .mapJournal .journalSky{height:calc(var(--nav-height) + 35px)}
+  .mapJournal .journalPals{width:90px;height:45px}
+}

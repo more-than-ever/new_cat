@@ -1,5 +1,6 @@
-<view class="screen safetyPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--safe-bottom:{{safeBottom}}px">
+<view class="screen safetyPage paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--safe-bottom:{{safeBottom}}px">
   <nav-bar pinned="{{true}}" title="安全与隐私" back="{{true}}" appearance="{{themeMode}}" />
+  <image class="springBanner" mode="widthFix" src="/room-tools/assets/spring-sign.jpg" aria-hidden="true"/>
   <view class="sdvPaperCard safetyPaper">
     <text class="noticeTitle">户外安全与用户隐私须知</text>
     <safety-copy night="{{nightMode}}" />
