@@ -19,23 +19,25 @@
       <view class="mapWindow">
         <view class="mapInner">
           <map wx:if="{{nativeMap}}" class="field" id="supplyMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="16" include-points="{{fitPoints}}" markers="{{markers}}" circles="{{circles}}" polyline="{{showRoads?roads:[]}}" enable-scroll enable-zoom />
-          <block wx:else wx:for="{{sheetKey}}" wx:for-item="area" wx:key="*this">
-            <movable-area class="field" scale-area>
-              <movable-view class="mapSheet" direction="all" scale scale-min="1" scale-max="3" out-of-bounds="{{false}}">
-                <image class="terrain" src="/room-tools/assets/supply-{{area}}.png" mode="aspectFit" binderror="showNative" aria-hidden="true"/>
-                <image class="roadPlot" hidden="{{!showRoads}}" src="/room-tools/assets/supply-{{area}}-roads.png" mode="aspectFit" binderror="showNative" aria-hidden="true"/>
-                <view class="fieldLimit" style="width:{{sheet.boundary}}%;height:{{sheet.boundary}}%"></view>
-                <view wx:for="{{sheet.options}}" wx:key="id" class="candidatePoint" style="{{item.style}}"></view>
-                <view wx:if="{{hasSite}}" class="supplyRadius" style="{{sheet.target}};width:{{sheet.diameter}}%;height:{{sheet.diameter}}%"></view>
-                <block wx:for="{{sheet.players}}" wx:key="id">
-                  <view class="stem" style="{{item.stem}}"></view>
-                  <view class="playerDot {{item.role}}" style="{{item.point}}"></view>
-                </block>
-                <image wx:for="{{sheet.players}}" wx:key="id" class="playerBadge" style="{{item.head}}" mode="aspectFit" src="/assets/sdv-v1/team-{{item.role}}.png" aria-label="模拟{{item.role==='cat'?'猫':'鼠'}} {{item.id}}"/>
-                <image wx:if="{{hasSite}}" class="gift" src="/room-tools/assets/supply-gift.svg" style="{{sheet.target}}" mode="aspectFit" aria-label="本轮补给，候选 {{siteId}}"/>
-              </movable-view>
-            </movable-area>
-            <text class="credit">© OpenStreetMap contributors · ODbL</text>
+          <block wx:else>
+            <block wx:for="{{sheetKey}}" wx:for-item="area" wx:key="*this">
+              <movable-area class="field" scale-area>
+                <movable-view class="mapSheet" direction="all" scale scale-min="1" scale-max="3" out-of-bounds="{{false}}">
+                  <image class="terrain" src="/room-tools/assets/supply-{{area}}.png" mode="aspectFit" binderror="showNative" aria-hidden="true"/>
+                  <image class="roadPlot" hidden="{{!showRoads}}" src="/room-tools/assets/supply-{{area}}-roads.png" mode="aspectFit" binderror="showNative" aria-hidden="true"/>
+                  <view class="fieldLimit" style="width:{{sheet.boundary}}%;height:{{sheet.boundary}}%"></view>
+                  <view wx:for="{{sheet.options}}" wx:key="id" class="candidatePoint" style="{{item.style}}"></view>
+                  <view wx:if="{{hasSite}}" class="supplyRadius" style="{{sheet.target}};width:{{sheet.diameter}}%;height:{{sheet.diameter}}%"></view>
+                  <block wx:for="{{sheet.players}}" wx:key="id">
+                    <view class="stem" style="{{item.stem}}"></view>
+                    <view class="playerDot {{item.role}}" style="{{item.point}}"></view>
+                  </block>
+                  <image wx:for="{{sheet.players}}" wx:key="id" class="playerBadge" style="{{item.head}}" mode="aspectFit" src="/assets/sdv-v1/team-{{item.role}}.png" aria-label="模拟{{item.role==='cat'?'猫':'鼠'}} {{item.id}}"/>
+                  <image wx:if="{{hasSite}}" class="gift" src="/room-tools/assets/supply-gift.svg" style="{{sheet.target}}" mode="aspectFit" aria-label="本轮补给，候选 {{siteId}}"/>
+                </movable-view>
+              </movable-area>
+              <text class="credit">© OpenStreetMap contributors · ODbL</text>
+            </block>
           </block>
         </view>
       </view>
