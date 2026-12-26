@@ -3,8 +3,8 @@
 // Design values for the isolated rehearsal, from balance/items-v1/model.cjs.
 // This renderer has no access to a room, position stream, inventory or game commands.
 const ITEMS={
-  quiet:{name:'静步靴',team:'猫',seconds:[12,20,26],hint:'脚印沿走过的路线淡出，仅自己可见。'},
-  cloak:{name:'隐身斗篷',team:'鼠',seconds:[16,26,34],hint:'本人留下发光轮廓，猫方的精确点和线索圈一起消失。'},
+  quiet:{name:'静步靴',team:'猫',seconds:[12,20,26],hint:'鼠暂时看不见你，也收不到预警。脚印仅自己可见，仍可扫码。'},
+  cloak:{name:'隐身斗篷',team:'鼠',seconds:[16,26,34],hint:'猫暂时看不见你和线索圈，仍可扫码。点下方切换视角看区别。'},
   eagle:{name:'鹰眼',team:'猫',seconds:[24,24,24],range:[350,395,435],locked:true,hint:'扫描线经过演示目标时，目标外圈亮一次。'},
   listen:{name:'听风铃',team:'鼠',seconds:[24,24,24],range:[245,285,320],locked:true,hint:'声波向外扩散，波纹在本级半径处消失。'},
   gold:{name:'金身',team:'鼠',seconds:[8,14,20],windup:4,locked:true,hint:'先有 4 秒前摇，再出现保护壳与剩余时间环。'}

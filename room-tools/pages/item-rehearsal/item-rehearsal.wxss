@@ -1,285 +1,62 @@
 @import "../../../utils/pixel-theme.wxss";
 
-.book{
-  box-sizing:border-box;
-  width:var(--vw,100vw);
-  min-height:var(--vh,100vh);
-  display:flex;
-  flex-direction:column;
-  color:#3b1d0b;
-  font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC","Microsoft YaHei",sans-serif;
+.screen.paperPage.book{
+  display:flex;flex-direction:column;min-height:var(--vh,100vh);
+  background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px;
+  color:var(--paper-ink);font-size:calc(15px * var(--font-scale,1));line-height:1.4
 }
-
-.bookContent{
-  box-sizing:border-box;
-  flex:1;
-  width:100%;
-  max-width:540px;
-  margin:0 auto;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  padding:calc(var(--nav-height,64px) + 10px) 14px calc(10px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));
+.screen.paperPage.book.sdvNight{background-color:#415342;background-blend-mode:multiply}
+.screen.paperPage.book.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
+.book .journalSky{height:calc(var(--nav-height,64px) + 32px)}
+.book .bookContent{width:96.4%;max-width:526px;align-self:center}
+.bookContent .journalPaper{padding:8px 11px 13px}
+.choices,.titleRow,.levelRow,.levels,.actionsRow,.timer{display:flex;align-items:center}
+.choices{align-items:stretch;border-bottom:1px solid var(--paper-line)}
+.bookContent .choice,.bookContent .levelBtn{
+  display:flex;justify-content:center;align-items:center;
+  margin:0;background:none;border:0;box-shadow:none;
+  color:var(--paper-muted);border-radius:0;min-height:44px;white-space:normal
 }
-
-.bookContent .meadowFooterStage{
-  margin-top:auto;
-  flex:none;
-}
-
-.choicesCard{
-  padding:2px 4px;
-}
-
-.choices{
-  display:flex;
-  align-items:stretch;
-  justify-content:space-between;
-  gap:4px;
-}
-
 .bookContent .choice{
-  flex:1 1 0;
-  min-width:0;
-  width:auto!important;
-  min-height:54px;
-  margin:0;
-  padding:5px 2px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  background:transparent;
-  border:2px solid transparent;
-  border-radius:0;
-  box-shadow:none;
-  color:#5e3616;
-  font-size:calc(11px * var(--font-scale,1));
-  line-height:1.25;
-  white-space:normal;
-  overflow-wrap:anywhere;
+  flex:1;min-width:0;width:auto!important;flex-direction:column;gap:4px;
+  font-size:calc(13px * var(--font-scale,1));border-bottom:3px solid transparent;
+  padding:5px 0;line-height:1.28;text-wrap:balance
 }
-
-.bookContent .choice::after{border:0}
-
-.choice image{
-  width:30px;
-  height:30px;
-  image-rendering:pixelated;
-  flex:none;
-}
-
+.choice image{width:32px;height:32px;image-rendering:pixelated}
+.choice::after,.levelBtn::after{border:0}
 .bookContent .choice.selected{
-  background:#e8cb92;
-  border-color:#7b3c14;
-  box-shadow:inset 0 2px 0 #fff2d4,inset 0 -2px 0 #c99d5e;
-  color:#3b1d0b;
+  background:var(--paper-sunk);border-color:var(--bridge-amber);color:var(--paper-amber);font-weight:bold
 }
-
-.stageCard{
-  padding:4px 6px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
+.titleRow,.levelRow{flex-wrap:wrap;gap:4px 10px}
+.titleRow{margin-top:10px}
+.itemName{font-size:calc(19px * var(--font-scale,1));font-weight:bold}
+.itemTeam,.itemDuration,.viewLabel{font-size:calc(13px * var(--font-scale,1));color:var(--paper-leaf)}
+.itemTeam.locked{color:var(--paper-amber)}
+.itemDuration,.viewLabel{margin-left:auto}
+.hintText,.mapCredit{display:block}
+.hintText{margin:4px 0 9px;line-height:1.43}
+.stage{position:relative;width:100%;padding-bottom:100%;height:0;overflow:hidden;background:var(--paper-sunk)}
+.field{position:absolute;inset:0;display:block;width:100%;height:100%}
+.mapCredit{color:var(--paper-muted);font-size:calc(11px * var(--font-scale,1));margin:5px 0}
+.message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--paper-sunk);gap:12px;padding:12px;text-align:center}
+.timer{gap:12px;padding:3px 0;min-height:32px}
+.timerBadge{color:var(--paper-leaf);font-weight:bold}
+.timeRail{flex:1;height:10px;background:var(--paper-sunk);border:1px solid var(--paper-line)}
+.remaining{height:100%;background:var(--paper-leaf);transition:width .28s linear}
+.levelRow{padding:4px 0 9px}
+.levelLabel{color:var(--paper-muted)}
+.levels{flex:1;max-width:258px}
+.bookContent .levelBtn{flex:1;min-width:44px;padding:0 4px;font:inherit;border-bottom:3px solid transparent}
+.bookContent .levelBtn.active{background:var(--paper-tint);border-color:var(--paper-leaf);color:var(--paper-leaf);font-weight:bold}
+.actionsRow{gap:8px;flex-wrap:wrap}
+.book .sdvBtn.bridgeButton{flex:1;min-height:49px;margin:0;padding:6px 3px 8px;
+  display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.35;font-size:calc(15px * var(--font-scale,1))}
+.book .message .sdvBtn{width:60%;flex:none}
+.book.fontLarge .actionsRow .sdvBtn{flex-basis:100%}
+.book .journalGrass{min-height:calc(max(var(--safe-bottom),env(safe-area-inset-bottom)) + 28px)}
+@media(max-width:350px){
+ .bookContent .choice{font-size:calc(12px * var(--font-scale,1))}
+ .book .sdvBtn map-icon{display:none}
 }
-
-.titleRow{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.titleCopy{
-  flex:1;
-  min-width:0;
-}
-
-.itemName{
-  font-size:calc(18px * var(--font-scale,1));
-  line-height:1.3;
-  color:#3b1d0b;
-  overflow-wrap:anywhere;
-}
-
-.stage{
-  position:relative;
-  box-sizing:border-box;
-  border:2px solid #3b1c0a;
-  border-radius:0;
-  background:#ddd3af;
-  overflow:hidden;
-}
-
-.field{
-  display:block;
-  width:100%;
-  height:clamp(200px,calc(var(--vw,390px) - 108px),290px);
-}
-
-.message{
-  position:absolute;
-  inset:0;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  align-items:center;
-  justify-content:center;
-  padding:12px;
-  background:#fbe3b0;
-  color:#3b1d0b;
-  font-size:calc(13px * var(--font-scale,1));
-  text-align:center;
-}
-
-.mapCredit{
-  display:block;
-  font-size:calc(10px * var(--font-scale,1));
-  line-height:1.35;
-  color:#5e3616;
-}
-
-.detailCard{
-  padding:6px 8px;
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-}
-
-.detailHead{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.toolRow{
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
-}
-
-.levelLabel{
-  font-size:calc(12px * var(--font-scale,1));
-  color:#5e3616;
-  flex:none;
-}
-
-.levels{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex:none;
-}
-
-.bookContent .levelBtn{
-  width:52px!important;
-  min-width:52px;
-  min-height:44px;
-  padding:4px 6px;
-}
-
-.timerBadge{
-  margin-left:auto;
-}
-
-.hintBox{
-  margin:0;
-}
-
-.hintText{
-  flex:1;
-  min-width:0;
-  font-size:calc(13px * var(--font-scale,1));
-  line-height:1.45;
-  color:inherit;
-}
-
-.actionsRow{
-  display:flex;
-  align-items:stretch;
-  gap:8px;
-}
-
-.actionsRow .actionBtn{
-  flex:1 1 0;
-  min-width:0;
-}
-
-.fontLarge .choices{
-  flex-wrap:wrap;
-}
-
-.fontLarge .bookContent .choice{
-  flex:1 1 28%;
-}
-
-.fontLarge .timerBadge{
-  margin-left:0;
-}
-
-.fontLarge .actionsRow{
-  flex-direction:column;
-}
-
-/* 夜间与黄昏主题沿用全站星露谷色板 */
-.sdvNight .bookContent .choice{
-  color:#d8c29e;
-}
-
-.sdvNight .bookContent .choice.selected{
-  background:#5c4028;
-  border-color:#e4ba72;
-  box-shadow:inset 0 2px 0 #7a5738;
-  color:#faecd0;
-}
-
-.sdvNight .itemName{
-  color:#faecd0;
-}
-
-.sdvNight .stage{
-  border-color:#1b1008;
-  background:#231b15;
-}
-
-.sdvNight .message{
-  background:#3b2b1d;
-  color:#faecd0;
-}
-
-.sdvNight .mapCredit,
-.sdvNight .levelLabel{
-  color:#d8c29e;
-}
-
-.sdvNight.sdvDeepNight .bookContent .choice{
-  color:#b5a78f;
-}
-
-.sdvNight.sdvDeepNight .bookContent .choice.selected{
-  background:#33261a;
-  border-color:#b5864c;
-  box-shadow:none;
-  color:#f5ebd6;
-}
-
-.sdvNight.sdvDeepNight .itemName{
-  color:#efe2c9;
-}
-
-.sdvNight.sdvDeepNight .mapCredit,
-.sdvNight.sdvDeepNight .levelLabel{
-  color:#b5a78f;
-}
-
-.book .choice{border:0;box-shadow:none;color:var(--paper-muted);border-bottom:2px solid var(--paper-line)}
-.book .choice.selected{color:var(--paper-leaf);background:var(--paper-tint);border-bottom-color:var(--paper-leaf)}
-.book .stage{border:0;box-shadow:none;background:var(--paper-sunk)}
-.book .mapCredit{color:var(--paper-muted);font-size:calc(12px * var(--font-scale))}
-.book .hintBox{background:none;box-shadow:none;border:0;padding:4px 0}
-.book .hintBox .hintText{color:var(--paper-leaf);font-size:calc(14px * var(--font-scale))}
-.book .actionsRow .actionBtn{min-height:46px}
-.book .levelBtn{min-height:44px}
+@media(prefers-reduced-motion:reduce){.remaining{transition:none}}

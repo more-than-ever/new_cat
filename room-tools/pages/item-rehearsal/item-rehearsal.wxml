@@ -1,67 +1,56 @@
 <view class="screen book paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--font-scale:{{fontScale}};--nav-height:{{navHeight}}px;--safe-bottom:{{safeBottom}}px;--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px">
-  <nav-bar pinned="{{true}}" title="道具图鉴" back="{{true}}" appearance="{{themeMode}}" />
-  <view class="bookContent">
-    <view class="sdvPaperCard choicesCard">
+  <view class="journalSky">
+    <image class="journalHill" src="/assets/sdv-v1/journal-day.jpg" mode="aspectFill" aria-hidden="true"/>
+    <nav-bar custom="{{true}}" title="道具图鉴" back="{{true}}" appearance="{{themeMode}}">
+      <text class="journalTitle">道具图鉴</text>
+    </nav-bar>
+  </view>
+  <view class="journalFrame bookContent">
+    <view class="journalPaper">
+      <view class="journalPins"></view>
       <view class="choices" aria-label="选择道具">
         <button wx:for="{{choices}}" wx:key="kind" class="choice {{item.kind===kind?'selected':''}}" hover-class="sdvPressed" data-kind="{{item.kind}}" bindtap="choose" aria-label="{{item.name}}" aria-pressed="{{item.kind===kind}}">
           <image src="{{item.icon}}" mode="aspectFit" />
           <text>{{item.name}}</text>
         </button>
       </view>
-    </view>
-
-    <view class="sdvWoodCard stageCard">
       <view class="titleRow">
-        <view class="sdvIconTitle titleCopy">
-          <map-icon kind="bag" size="16" tone="amber" />
-          <text class="itemName">{{name}}</text>
-        </view>
-        <text class="sdvBadge {{locked?'sdvBadgeGray':team==='猫'?'sdvBadgeAmber':'sdvBadgeGreen'}}">{{team}}队 · {{locked?'未开放':'对局道具'}}</text>
+        <text class="itemName">{{name}}</text>
+        <text class="itemTeam {{locked?'locked':''}}">{{team}}队 · {{locked?'仅演示':'实战道具'}}</text>
+        <text class="itemDuration">{{range?range+' 米 · ':''}}{{seconds}} 秒</text>
       </view>
+      <text class="hintText">{{hint}}</text>
       <view class="stage">
         <canvas type="2d" id="sampleField" class="field" aria-label="在九龙湖校园演示道具效果" />
         <view wx:if="{{loading||error}}" class="message">
           <text>{{error||'加载地图…'}}</text>
-          <button wx:if="{{error}}" class="sdvBtn sdvBtnWood sdvBtnSm sdvBtnInline" hover-class="sdvPressed" bindtap="loadCanvas">重试</button>
+          <button wx:if="{{error}}" class="sdvBtn bridgeButton bridgeCream sdvBtnSm sdvBtnInline" hover-class="sdvPressed" bindtap="loadCanvas">重试</button>
         </view>
       </view>
       <text class="mapCredit">九龙湖 · 演示位置 · © OpenStreetMap contributors</text>
-    </view>
-
-    <view class="sdvPaperCard detailCard">
-      <view class="detailHead">
-        <view class="sdvIconTitle">
-          <map-icon kind="eye" size="15" tone="leaf" />
-          <text>效果演示</text>
-        </view>
-        <text class="sdvBadge sdvBadgeBlue">{{range?range+' 米 · ':''}}{{seconds}} 秒</text>
+      <view class="timer" aria-live="off">
+        <text class="timerBadge">{{status || '准备演示'}}</text>
+        <view class="timeRail" aria-hidden="true"><view class="remaining" style="width:{{remainingPct}}%"></view></view>
       </view>
-      <view class="toolRow levelRow">
+      <view class="levelRow">
         <text class="levelLabel">等级</text>
         <view class="levels">
-          <button wx:for="{{levels}}" wx:key="*this" class="sdvBtn sdvBtnSm sdvBtnInline levelBtn {{level===item?'sdvBtnAmber':'sdvBtnPaper'}}" hover-class="sdvPressed" data-level="{{item}}" bindtap="setLevel" aria-label="{{item}}级" aria-pressed="{{level===item}}">{{item}}级</button>
+          <button wx:for="{{levels}}" wx:key="*this" class="levelBtn {{level===item?'active':''}}" hover-class="sdvPressed" data-level="{{item}}" bindtap="setLevel" aria-label="{{item}}级" aria-pressed="{{level===item}}">{{item}} 级</button>
         </view>
-        <text class="sdvBadge {{kind==='cloak'&&opponent?'sdvBadgeAmber':'sdvBadgeGreen'}} timerBadge">{{kind==='cloak'&&opponent?'猫方视角':status}}</text>
-      </view>
-      <view class="sdvGuideTip hintBox">
-        <view class="sdvGuideDot"></view>
-        <text class="hintText">{{hint}}</text>
+        <text wx:if="{{kind==='cloak'}}" class="viewLabel">{{opponent?'猫方视角':'本人视角'}}</text>
       </view>
       <view class="actionsRow">
-        <button class="sdvBtn sdvBtnGreen sdvBtnSm actionBtn" hover-class="sdvPressed" bindtap="restart">
-          <map-icon kind="undo" size="14" tone="light" />
-          <text>重新演示</text>
+        <button class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="restart">
+          <map-icon kind="undo" size="16" tone="light" />重新演示
         </button>
-        <button wx:if="{{kind==='cloak'}}" class="sdvBtn sdvBtnWood sdvBtnSm actionBtn" hover-class="sdvPressed" bindtap="changeView">
-          <map-icon kind="eye" size="14" tone="ink" />
-          <text>{{opponent?'切到本人视角':'切到猫方视角'}}</text>
+        <button wx:if="{{kind==='cloak'}}" class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="changeView">
+          <map-icon kind="eye" size="15" tone="ink" />{{opponent?'切到本人视角':'切到猫方视角'}}
         </button>
       </view>
+      <view class="journalPins journalPinsEnd"></view>
     </view>
-
-    <view class="meadowFooterStage meadowBleed14">
-      <image class="fenceMascot" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true" />
-      <image class="sdvMeadowFooter" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
-    </view>
+  </view>
+  <view class="journalGrass">
+    <image src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
   </view>
 </view>

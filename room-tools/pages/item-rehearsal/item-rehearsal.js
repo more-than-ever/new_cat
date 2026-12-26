@@ -3,8 +3,11 @@ const presentation=require('../../../utils/presentation');
 const choices=Object.keys(ITEMS).map(kind=>({kind,name:ITEMS[kind].name,icon:PATHS[kind]}));
 Page({
   onShareAppMessage(){return require('../../../utils/friend-share').card(this);},
-  data:{choices,levels:[1,2,3],kind:'quiet',level:1,opponent:false,loading:true,error:'',status:'',themeMode:'day',nightMode:false,fontScale:1,navHeight:64,viewportWidth:390,viewportHeight:844,safeBottom:0},
-  onLoad(query){this.setData(presentation.metrics());this.revise(ITEMS[query.kind]?query.kind:'quiet',1);},
+  data:{choices,levels:[1,2,3],kind:'quiet',level:1,opponent:false,loading:true,error:'',status:'',remainingPct:100,themeMode:'day',nightMode:false,fontScale:1,navHeight:64,viewportWidth:390,viewportHeight:844,safeBottom:0},
+  onLoad(query={}){
+    this.setData(presentation.metrics());
+    this.revise(choices.some(item=>item.kind===query.kind)?query.kind:'quiet',1);
+  },
   onShow(){this.visible=true;this.setData(presentation.metrics());if(this.ctx){this.started=Date.now();this.draw();}},
   onHide(){this.visible=false;clearTimeout(this.timer);},
   onUnload(){this.visible=false;this.unloaded=true;clearTimeout(this.timer);},
@@ -31,6 +34,7 @@ Page({
     });
   },
   revise(kind,level){
+    if(!this.data.levels.includes(level)||!choices.some(choice=>choice.kind===kind))return;
     const item=ITEMS[kind];
     this.setData({kind,level,opponent:false,name:item.name,team:item.team,hint:item.hint,locked:!!item.locked,
       range:item.range?.[level-1]||0,seconds:item.seconds[level-1]});
@@ -45,9 +49,15 @@ Page({
     if(!this.visible||!this.ctx)return;
     const {kind,level,opponent}=this.data,elapsed=(Date.now()-this.started)/1000;
     const left=paint(this.ctx,this.size,this.imgs,kind,level,elapsed,opponent);
-    const phase=kind==='gold'&&elapsed<4?'准备 ': '剩余 ';
-    const status=left?phase+(phase==='准备 '?Math.ceil(4-elapsed):left)+' 秒':'演示结束';
-    if(status!==this.data.status)this.setData({status});
+    const windup=ITEMS[kind].windup||0;
+    const preparing=windup>0 && elapsed<windup;
+    const total=preparing?windup:this.data.seconds;
+    const seconds=preparing?Math.ceil(windup-elapsed):left;
+    const status=left?(preparing?'准备 ':'剩余 ')+seconds+' 秒':'演示结束';
+    const remainingPct=Math.min(100,Math.round(100*seconds/total));
+    if(status!==this.data.status||remainingPct!==this.data.remainingPct){
+      this.setData({status,remainingPct});
+    }
     if(left)this.timer=setTimeout(()=>this.draw(),100);
   }
 });
