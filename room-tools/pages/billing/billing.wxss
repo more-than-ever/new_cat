@@ -66,21 +66,38 @@
   min-height:var(--vh,100vh)
 }
 .screen.paperPage.sdvNight.cardJournal{background-color:#25414b;background-blend-mode:multiply}
-.cardJournal .mailSky{position:relative;background:var(--horizon,#37b7f1);padding-top:var(--nav-height)}
-.cardJournal .mailView{display:block;width:100%;height:auto;image-rendering:pixelated}
+.cardJournal .mailSky{position:relative;background:linear-gradient(#109fe9,#2ec1f7);padding-top:calc(var(--nav-height) - 11px)}
+.cardJournal .mailView{display:block;width:100%;height:auto;image-rendering:pixelated;
+  -webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)
+}
 .sdvNight.cardJournal .mailSky{background:#273a65}
 .sdvNight.cardJournal .nativeNav .navBack{background:transparent;border:0;border-image:none;box-shadow:none}
 .sdvDeepNight .mailView{filter:brightness(.61) saturate(.9)}
 .sdvDusk .mailView{filter:brightness(.86) sepia(.18)}
-.cardJournal .allowanceBody{gap:13px}
-.cardJournal .journalPaper.ticketBook{padding:7px clamp(10px,4vw,21px) 13px;gap:7px}
-.cardJournal .cardTitle .heading{font-size:calc(19px * var(--font-scale))}
+.cardJournal .allowanceBody{gap:10px}
+.cardJournal .ticketBook .cardRules{gap:5px;margin-top:4px}
+.cardJournal .journalPaper.ticketBook{padding:7px clamp(10px,4vw,21px) 10px;gap:5px}
+.cardJournal .ticketBook.withUses{gap:3px}
+.cardJournal .withUses .cut{padding-top:4px}
+.cardJournal .withUses .cardAmount .headline{font-size:clamp(44px,14vw,53px)}
+.cardJournal .withUses .cardFan{transform:scale(.93);margin:-5px auto -3px}
+.cardJournal .cardTitle .heading{font-size:calc(22px * var(--font-scale))}
+.cardJournal .cardTitle map-icon{transform:scale(1.2)}
 .cardJournal .cardTitle .quiet{font-size:calc(15px * var(--font-scale));font-weight:bold}
 .cardAmount,.giftNote,.cardBeta,.cardRules{text-align:center}
 .allowance .cardAmount .headline{font-size:calc(36px * var(--font-scale));line-height:1.2;color:var(--paper-leaf)}
-.cardJournal .cardAmount .headline{font-weight:700;font-size:calc(49px * var(--font-scale))}
-.cardJournal .cardAmount{margin-top:-3px}
+.cardJournal .cardAmount .headline{font-weight:700;font-size:clamp(46px,16vw,63px);line-height:1.12;text-shadow:1px 0 currentColor}
+.cardJournal .cardAmount{margin-top:-3px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.cardJournal .cardAmount::before,.cardJournal .cardAmount::after{
+  flex:none;width:22px;height:36px;margin:0 15px;transform:none;
+  background:linear-gradient(32deg,transparent 34%,#fbb019 35% 60%,transparent 61%) right top/15px 10px,
+    linear-gradient(-32deg,transparent 34%,#fbb019 35% 60%,transparent 61%) right bottom/15px 10px,
+    linear-gradient(#fbb019,#fbb019) left center/16px 5px;
+  background-repeat:no-repeat
+}
+.cardJournal .cardAmount::after{transform:scaleX(-1)}
 .cardAmount::before,.cardAmount::after{content:"";display:inline-block;width:6px;height:6px;background:#ed961e;margin:0 19px;vertical-align:.65em;transform:rotate(45deg)}
+.cardJournal .giftNote{font-size:calc(17px * var(--font-scale));font-weight:700;margin-top:2px}
 .giftNote{color:var(--paper-ink);font-size:calc(15px * var(--font-scale))}
 .cardBeta{align-self:center;padding:2px 12px;color:var(--paper-leaf);font-size:calc(15px * var(--font-scale));font-weight:bold;background:#90b24221}
 .cardFan{position:relative;width:236px;height:156px;align-self:center;margin:1px auto 3px}
@@ -98,6 +115,34 @@
 .allowance .ticket .ticketName{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:14px;line-height:18px;color:#fff5c5;text-shadow:0 1px #58371e;font-weight:bold}
 .ticket .mascot{position:absolute;left:9px;top:30px;width:64px;height:38px}
 .cardFan.emptyFan{height:105px}
+.ticket-left .mascot,.ticket-pairLeft .mascot,.ticket-right .mascot,.ticket-pairRight .mascot{height:30px;top:28px}
+.ticket-left .mascot{left:16px}
+.ticket-right .mascot{left:2px}
+/* Same card, same benefits. More space between tickets shows all three faces. */
+@media(min-width:356px){
+  .cardJournal .cardFan{width:280px;height:183px}
+  .cardJournal .emptyFan{height:130px}
+  .cardJournal .cardInside,.cardJournal .cardPocket{left:22px;width:236px;height:132px}
+  .cardJournal .cardInside{left:29px;width:222px;height:121px}
+  .cardJournal .cardSeal{left:115px;width:50px;height:50px;bottom:24px}
+  .cardJournal .ticket{left:94px;width:92px;height:126px}
+  .cardJournal .ticket .mascot{top:35px;left:10px;width:72px;height:42px}
+  .cardJournal .ticket-left .mascot,.cardJournal .ticket-right .mascot{top:32px;height:35px}
+  .cardJournal .ticket-left .mascot{left:19px}
+  .cardJournal .ticket-right .mascot{left:1px}
+  .cardJournal .ticket-left{transform:translate(-65px,5px) rotate(-13deg)}
+  .cardJournal .ticket-right{transform:translate(65px,5px) rotate(13deg)}
+  .cardJournal .cardFan::before,.cardJournal .cardFan::after{
+    content:"";position:absolute;left:28px;bottom:9px;width:6px;height:6px;z-index:1;
+    background:#ffb90b;box-shadow:0 -6px #fffde9,0 6px #ffd,6px 0 #fffde9,-6px 0 #ffd,
+     10px 6px #539626,15px 6px #8fb928,12px 12px #417321,-5px 10px #4d841c,-11px 7px #98c823,
+     -10px -5px #476d19,-15px -9px #619d21,-21px -10px #99bd21,-19px -15px #77b723,
+     -10px -12px #53931f,-12px -18px #85b022,-17px -21px #569424,-22px -25px #79ac1f,
+     -17px -27px #92c823,-11px -25px #396e22,-15px -30px #6dad16,-14px -35px #91b414,
+     -8px -19px #82c320,-7px -24px #569424,-8px -31px #4f8421,-12px -39px #6aa024
+  }
+  .cardJournal .cardFan::after{left:auto;right:28px;transform:scaleX(-1)}
+}
 @keyframes fanPass{0%{transform:translateY(36px);opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.cardFan .ticket{animation:none}}
 .cardRules{display:flex;flex-direction:column;gap:7px;margin-top:6px}
@@ -109,7 +154,7 @@
 .planPeople{color:var(--paper-leaf);font-size:calc(15px * var(--font-scale))}
 .planCards{font-size:calc(21px * var(--font-scale));line-height:1.25}
 .planGap{font-size:calc(12px * var(--font-scale));font-weight:400;color:var(--paper-amber)}
-.cardJournal .allowanceBody .sdvBtn.replayCard{display:flex;align-items:center;justify-content:center;gap:10px;width:70%!important;min-height:49px;margin:0 auto;font-size:calc(17px * var(--font-scale));padding:4px 10px}
+.cardJournal .allowanceBody .sdvBtn.replayCard{display:flex;align-items:center;justify-content:center;gap:10px;width:70%!important;min-height:51px;margin:0 auto;font-size:calc(20px * var(--font-scale));padding:4px 10px}
 .replayMail{width:26px;height:20px}
 .cardJournal .allowanceBody>.section{margin:0 8px;background:var(--paper);padding:12px}
 @media(max-width:350px){

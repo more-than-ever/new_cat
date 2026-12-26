@@ -12,6 +12,9 @@
 /* The pre-game invitation has one action, and one way back. */
 .screen.gardenPost{padding:var(--nav-height) 0 calc(var(--safe-bottom) + 12px);color:var(--paper-ink);min-height:var(--vh,100vh)}
 .sdvNight.gardenPost{background-color:#25414b;background-blend-mode:multiply}
+.gardenPost .pinnedNav{border-bottom:0;box-shadow:none;background:linear-gradient(#119eed,#43c6f7)}
+.gardenPost.sdvNight .pinnedNav{background:linear-gradient(#253553,#374c70)}
+.gardenPost .navTitle{font-weight:700}
 .gardenScene{display:block;width:100%;height:auto;image-rendering:pixelated}
 .sdvDeepNight .gardenScene{filter:brightness(.62) saturate(.86)}
 .sdvDusk .gardenScene{filter:brightness(.86) sepia(.18)}
@@ -22,7 +25,7 @@
 .postLetter image{position:absolute;display:block;left:0;top:0;width:100%;height:auto}
 .postLetter image.postSeal{left:36%;top:31%;width:28%}
 .postOrnament::before,.postOrnament::after{content:"";width:6px;height:6px;background:#ef9b21;box-shadow:-6px 0 #ffd269,6px 0 #ffd269,0 -6px #ffd269,0 6px #ffd269,-9px 9px #72a436,9px 9px #72a436,0 12px #537b32;margin:5px 12px 0}
-.invitationCard .headline{font-size:clamp(22px,calc(7.9vw * var(--font-scale)),34px)}
+.invitationCard .headline{font-weight:700;font-size:clamp(22px,calc(8.2vw * var(--font-scale)),34px)}
 .roomState,.homeLink{color:var(--paper-leaf);font-size:calc(16px * var(--font-scale));font-weight:bold}
 .roomState::before,.roomState::after,.pawRule::before,.pawRule::after{content:"";height:2px;width:26px;background:currentColor;opacity:.65}
 .friendInk{display:flex;width:100%;align-items:center;gap:14px;text-align:left;font-size:calc(16px * var(--font-scale));padding:clamp(9px,1.9vh,18px) 0;border-top:1px dashed var(--paper-rim);border-bottom:1px dashed var(--paper-rim)}
@@ -30,7 +33,7 @@
 .fillName input{min-width:0;flex:1;height:calc(44px * var(--font-scale));font-size:calc(17px * var(--font-scale));font-weight:bold;color:var(--paper-ink)}
 .joinAdvice{color:var(--paper-muted)}
 .joinAlert{color:var(--paper-amber);font-weight:700}
-.screen .invitationCard .bridgeButton{font-size:calc(20px * var(--font-scale));min-height:clamp(50px,7.4vh,68px);width:96%!important}
+.screen .invitationCard .bridgeButton{font-size:calc(22px * var(--font-scale));min-height:clamp(50px,7.4vh,68px);width:96%!important}
 .invitationCard .homeLink{display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;margin:0;padding:7px 12px;line-height:1.4;min-height:44px}
 .pawRule{color:var(--paper-rim);width:100%}
 .pawRule::before,.pawRule::after{width:32%}
@@ -88,7 +91,7 @@
 .scoreField.duration{flex:1.29}
 .summaryRow .duration .value{letter-spacing:.2px}
 .scoreField+.scoreField{border-left:1px dashed var(--paper-line)}
-.summaryRow .value{font-size:clamp(16px,calc(19px * var(--font-scale)),22px);font-weight:bold}
+.summaryRow .value{font-size:clamp(16px,calc(21px * var(--font-scale)),23px);font-weight:bold}
 .longMatch .duration .value{font-variant-numeric:tabular-nums}
 .resultPost .joinAdvice{font-size:calc(14px * var(--font-scale))}
 @media(max-width:360px){

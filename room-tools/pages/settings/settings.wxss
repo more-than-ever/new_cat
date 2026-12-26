@@ -40,7 +40,7 @@
 
 .settingsCardHead,.rangeTop,.switchRow,.settingRuleRow{display:flex;align-items:center;gap:8px}
 .settingsCardHead{min-height:32px}
-.sectionTitle{font-size:calc(18px * var(--font-scale,1));font-weight:700;line-height:1.35}
+.sectionTitle{font-size:calc(19px * var(--font-scale,1));font-weight:700;line-height:1.35}
 .sectionTitle,.switchText,.settingTitle{flex:1;min-width:0}
 .settingTitle{display:block;font-size:calc(15px * var(--font-scale,1));line-height:1.4}
 .ruleState,.settingSub,.supplyState,.rangeEnds{font-size:calc(12px * var(--font-scale,1));line-height:1.45;color:var(--setting-dim)}
@@ -146,10 +146,10 @@
 .settingsPanel .settingsBanner,.settingsPanel .settingsErrorBox{margin:8px 0}
 .settingsScreen .settingsPanel .settingsBanner{border:0;border-image:none;box-shadow:none;padding:6px 0 14px;border-bottom:1px dashed var(--paper-line);color:var(--paper-muted);background:none}
 .settingsScreen .sectionTitle{color:var(--paper-ink)}
-.settingsScreen .rangeNumber{font-size:calc(23px * var(--font-scale))}
+.settingsScreen .rangeNumber{font-weight:700;font-size:calc(25px * var(--font-scale))}
 .settingsScreen .ruleState,.settingsScreen .supplyState{font-size:calc(13px * var(--font-scale))}
 .settingsScreen .settingTitle{font-weight:700}
-.settingsScreen .rangeTop .settingTitle{font-size:calc(16px * var(--font-scale))}
+.settingsScreen .rangeTop .settingTitle{font-size:calc(17px * var(--font-scale))}
 .narrowCanvas .textDetail,.fontLarge .textDetail{font-size:calc(12px * var(--font-scale))}
 .narrowCanvas .settingsActions{padding-left:14px;padding-right:14px}
 .narrowCanvas .switchRow{gap:4px}
@@ -166,3 +166,7 @@
 .narrowCanvas .settingsCardHead,.fontLarge .settingsCardHead{flex-wrap:wrap}
 .narrowCanvas .sectionTitle,.fontLarge .sectionTitle{font-size:calc(16px * var(--font-scale,1))}
 .fontLarge .supplyGuideLabels>view,.narrowCanvas .supplyGuideLabels>view{flex-direction:column;justify-content:flex-start}
+
+
+.settingsScreen .sdvBtn.bridgeButton{font-size:calc(21px * var(--font-scale,1))}
+.settingsScreen .rangeValue{font-weight:bold}

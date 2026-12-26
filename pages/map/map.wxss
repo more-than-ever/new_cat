@@ -15,7 +15,7 @@
 .reportHome::after,.seeFullRoute::after,.routeLink::after{border:0}
 .mapPage.documentPage .journalPaper{padding:7px clamp(10px,3.5vw,16px) 2px}
 .terminalWrap .summaryHeroCard{display:flex;flex-direction:column;gap:3px;color:var(--paper-ink)}
-.terminalWrap .resultHeroTitle{font-weight:700;font-size:calc(25px * var(--font-scale))}
+.terminalWrap .resultHeroTitle{font-weight:700;font-size:calc(27px * var(--font-scale))}
 .terminalWrap .resultMapCard{margin-top:3px;border-top:1px solid var(--paper-line);color:var(--paper-ink)}
 .terminalWrap .resultMapHeader{min-height:37px}
 .mapPage.documentPage .seeFullRoute{min-height:39px;flex:none;font-size:calc(14px * var(--font-scale))}
@@ -44,6 +44,7 @@
 .mapPage.documentPage.sdvNight .terminalScroll,.mapPage.documentPage.sdvNight .resultActions{background-color:#244044;background-blend-mode:multiply}
 .mapPage.documentPage .resultArtStage{border:0;box-shadow:none;padding:0;margin:0;background:none}
 .mapPage.documentPage .resultArtFallback{margin:0;background:var(--paper);color:var(--paper-ink)}
+.documentPage .resultSubActions .nativeAction::before{display:none}
 .mapPage.documentPage .terminalWrap .resultSubActions .nativeAction{
  border:0;border-image:none;box-shadow:none;clip-path:none;background:transparent;
  text-shadow:none;color:var(--paper-amber);font-size:calc(15px * var(--font-scale));min-height:44px;margin:0
@@ -57,7 +58,7 @@
 .mapPage .drawer .drawerContent{padding:10px var(--paper-space) calc(32px + var(--safe-bottom))}
 .terminalWrap .resultMapHeader .sdvIconTitle{font-size:calc(16px * var(--font-scale))}
 .terminalWrap .resultStats .statLabel{font-size:calc(13px * var(--font-scale))}
-.terminalWrap .resultStats .statValue{font-size:calc(22px * var(--font-scale))}
+.terminalWrap .resultStats .statValue{font-weight:700;font-size:calc(24px * var(--font-scale))}
 .terminalWrap .lastCapture{font-size:calc(14px * var(--font-scale));color:var(--paper-leaf);text-align:center;background:var(--paper-sunk);padding:3px;line-height:1.35}
 .terminalWrap .resultWhy{font-size:calc(14px * var(--font-scale));color:var(--paper-muted)}
 
@@ -323,3 +324,6 @@ background-size:96px 96px;
   .mapPage .drawer .drawerTabs pixel-glyph{display:none}
   .mapPage .drawer .drawerHeaderTitle{font-size:17px}
 }
+
+
+.documentPage .resultStats .statValue{font-weight:700;color:var(--paper-leaf)}

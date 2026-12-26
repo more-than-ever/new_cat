@@ -9,12 +9,12 @@
 .historyScreen .journalPaper{--gutter:clamp(10px,3vw,20px);padding:6px var(--gutter) 0}
 .historyStatsCard{padding:0 0 14px;display:flex;flex-direction:column;gap:8px}
 .historyStatsHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.historyStatsHead .sdvIconTitle{font-weight:700}
+.historyStatsHead .sdvIconTitle{font-weight:700;font-size:calc(19px * var(--font-scale,1))}
 .historyScreen .historyStatsHead button{padding:0 2px;width:auto!important;min-width:44px;min-height:44px;font-size:calc(14px * var(--font-scale,1))}
 .historyStatGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .historyStatBox{text-align:center}
 .historyStatBox+.historyStatBox{border-left:1px solid var(--paper-line)}
-.historyStatNum{display:block;font-weight:700;font-size:calc(31px * var(--font-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;color:var(--paper-leaf);overflow-wrap:anywhere}
+.historyStatNum{display:block;font-weight:700;text-shadow:1px 0 currentColor;font-size:calc(35px * var(--font-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;color:var(--paper-leaf);overflow-wrap:anywhere}
 .historyStatLabel,.historyMeta,.historyExpiredTip{display:block;font-size:calc(13px * var(--font-scale,1));line-height:1.45;color:var(--paper-muted)}
 .historyStatLabel,.historyMeta{margin-top:4px}
 .walletLink{

@@ -14,7 +14,7 @@
     <block wx:else>
       <block wx:if="{{cards}}">
         <view class="{{historyOnly && beta?'journalFrame':'sdvWoodCard'}}">
-          <view class="{{historyOnly && beta?'journalPaper':''}} section ticketBook">
+          <view class="{{historyOnly && beta?'journalPaper':''}} section ticketBook {{cards.uses && cards.uses.length?'withUses':''}}">
             <view wx:if="{{historyOnly && beta}}" class="journalPins" aria-hidden="true"></view>
             <view class="row cardTitle">
               <view class="heading"><map-icon kind="bag" size="20" tone="amber"/>{{historyOnly?'可用房间卡':'我的房间卡'}}</view>
@@ -28,7 +28,7 @@
               <view wx:for="{{cards.slots}}" wx:key="*this" class="ticket ticket-{{item}}">
                 <image class="ticketPaper" mode="aspectFit" src="/assets/letter/golden-pass.svg"/>
                 <text class="ticketName">房间卡</text>
-                <image class="mascot" mode="aspectFit" src="/assets/sdv-v1/demo-cat-mouse.png"/>
+                <image class="mascot" mode="aspectFit" src="{{item==='left'||item==='pairLeft'?'/assets/sdv-v1/team-cat.png':item==='right'||item==='pairRight'?'/assets/sdv-v1/team-mouse.png':'/assets/sdv-v1/demo-cat-mouse.png'}}"/>
               </view>
               <image class="cardPocket" mode="aspectFit" src="/assets/letter/pocket.svg"/>
               <image class="cardSeal" mode="aspectFit" src="/assets/letter/seal.svg"/>
