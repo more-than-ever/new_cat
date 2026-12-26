@@ -8,7 +8,11 @@ function sweepTempFiles() {
     fs.readdir({
       dirPath: base,
       success: res => {
+        require('./utils/track-cache').prune?.(res?.files);
+        let portrait;
+        try { portrait=wx.getStorageSync?.('localPortrait'); } catch {}
         for (const name of res?.files || []) {
+          if(portrait===base+'/'+name)continue;
           if (/^(?:capture-|room-invite-|catmouse-)/.test(name)) {
             try { fs.unlink({ filePath: base + '/' + name, fail: () => {} }); } catch {}
           }
@@ -19,7 +23,7 @@ function sweepTempFiles() {
   } catch {}
 }
 App({
-  onShow(){require('./utils/location-v2').setForeground(true);},
+  onShow(){require('./utils/location-v2').setForeground(true);require('./utils/track-cache').prune?.();},
   onHide(){require('./utils/location-v2').setForeground(false);},
   onLaunch() {
     if (config.mode === 'cloud' && wx.cloud) wx.cloud.init({ env: config.cloudEnv, traceUser: false });

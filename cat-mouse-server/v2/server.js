@@ -48,11 +48,12 @@ async function createServer(options = {}) {
   const roomIdle=startRoomIdle(store,service,options.now);
   service.roomIdle=roomIdle;
   app.use((err, _req, res, next) => { if (!err) return next(); const tooLarge = err.type === 'entity.too.large' || err.status === 413; res.status(tooLarge ? 413 : 400).json({ error: tooLarge ? 'PAYLOAD_TOO_LARGE' : 'INVALID_JSON' }); });
+  const wxInvites=require('./wechat-invite').createInvitationCodes(env,localTest?options.inviteFetch:undefined,service.now.bind(service));
   const buckets=new Map(),inviteQrCache=new Map(),MAX_BUCKETS=10000;
   const rateLimit=(key,limit,windowMs)=>{const now=service.now(),b=buckets.get(key);if(!b||now>=b.resetAt){if(!b&&buckets.size>=MAX_BUCKETS){for(const [k,v] of buckets)if(now>=v.resetAt)buckets.delete(k);while(buckets.size>=MAX_BUCKETS)buckets.delete(buckets.keys().next().value);}buckets.set(key,{count:1,resetAt:now+windowMs});return;}if(++b.count>limit){const e=new Error('RATE_LIMITED');e.code='RATE_LIMITED';throw e;}};
   app.get('/health', (_, res) => res.json({ ok: true }));
   app.get('/ready', async (_, res) => { try { await store.query('SELECT 1'); res.json({ ready: true }); } catch { res.status(503).json({ ready: false }); } });
-  app.get('/api/version', (_, res) => res.json({ ...release,rulesVersion:TEAM_VISION_RULE_VERSION,supportedRuleVersions:['pilot-0.2','pilot-0.3',RANGE_RULE_VERSION,TEAM_VISION_RULE_VERSION],capabilities:{roomCode:'digits4-v2',newRoomCode:service.roomCodeMode,roomBilling:service.billingMode,friendShare:"approval-delay-v1",roomDelta:1,captureFeedback:true,maxLocationAccuracyM:MAX_ACCURACY_M,locationLossPolicy:'keep-playing-v1',personalCatAlertM:require('./visibility').ALERT_M,posterMap:'poster-map-v1',organizerRoomDeletion:true,roomIdleTimeoutSeconds:IDLE_MS/1000,organizerSimulatedPlayers:'room-bots-v1',organizerMap:'room-map-v1',organizerConsole:'organizer-v1',supplyZones:require('./supply-zones').VERSION,automaticRoadSupply:true,supplyPlacement:require('./supply-zones').PLACEMENT,ownerSupplyRelocation:true,nativeMapVenues:true,mapCalibration:true,customTeams:true,lobbyTeamEdit:true,deleteRoom:true,customTarget:true,multiVenueMaps:true,polygonVenues:true,mapCatalog:true,roomInvites:true,createCommands:true,captureProtocol:'capture-v1',lateJoin:'reinforce-v2',dynamicCaptureTarget:'joined-mice-60-v1',roundReadiness:'fresh-v1',snapshotViewer:true,matchBoundLocation:true,rangeVision:TEAM_RANGE_VISION.version,trackExport:'tracks-v1',trackHighlights:'track-highlights-v1',refereeConsole:true,extendTime:true,participatingHostRulings:true,teamScopedOrganizerMap:false,pairedHostMapScope:'field',pairedHostTrackAccess:true} }));
+  app.get('/api/version', (_, res) => res.json({ ...release,rulesVersion:TEAM_VISION_RULE_VERSION,supportedRuleVersions:['pilot-0.2','pilot-0.3',RANGE_RULE_VERSION,TEAM_VISION_RULE_VERSION],capabilities:{wechatInvite:wxInvites.configured,roomCode:'digits4-v2',newRoomCode:service.roomCodeMode,roomBilling:service.billingMode,friendShare:"approval-delay-v1",roomDelta:1,captureFeedback:true,maxLocationAccuracyM:MAX_ACCURACY_M,locationLossPolicy:'keep-playing-v1',personalCatAlertM:require('./visibility').ALERT_M,posterMap:'poster-map-v1',organizerRoomDeletion:true,roomIdleTimeoutSeconds:IDLE_MS/1000,organizerSimulatedPlayers:'room-bots-v1',organizerMap:'room-map-v1',organizerConsole:'organizer-v1',supplyZones:require('./supply-zones').VERSION,automaticRoadSupply:true,supplyPlacement:require('./supply-zones').PLACEMENT,ownerSupplyRelocation:true,nativeMapVenues:true,mapCalibration:true,customTeams:true,lobbyTeamEdit:true,deleteRoom:true,customTarget:true,multiVenueMaps:true,polygonVenues:true,mapCatalog:true,roomInvites:true,createCommands:true,captureProtocol:'capture-v1',lateJoin:'reinforce-v2',dynamicCaptureTarget:'joined-mice-60-v1',roundReadiness:'fresh-v1',snapshotViewer:true,matchBoundLocation:true,rangeVision:TEAM_RANGE_VISION.version,trackExport:'tracks-v1',trackHighlights:'track-highlights-v1',refereeConsole:true,extendTime:true,participatingHostRulings:true,teamScopedOrganizerMap:false,pairedHostMapScope:'field',pairedHostTrackAccess:true} }));
   app.get('/api/v2/maps',(_,res)=>res.json(maps.list()));
   const route = fn => async (req, res) => {
     try { res.json(await fn(req, res)); }
@@ -158,17 +159,20 @@ async function createServer(options = {}) {
   }));
   app.get('/api/v2/rooms/:id/invite',route(async req=>{
     const actor=await auth(req);rateLimit('invite:'+actor,30,60000);
-    const s=await service.read(req.params.id,actor);
+    let s=await service.read(req.params.id,actor);
+    const wantsWx=req.query.format==='wxacode';
+    const image=wantsWx?await wxInvites.get(s.code,s.roomId,req.query.version||'release'):null;
+    if(wantsWx)s=await service.read(s.roomId,actor);
     const key=s.roomId+':'+s.code;
     let b64=inviteQrCache.get(key);
-    if(!b64){
+    if(!image && !b64){
       const png=await require('qrcode').toBuffer(JSON.stringify(qr.invite(s.code,s.roomId)),{type:'png',margin:3,width:360});
       b64=png.toString('base64');
       if(inviteQrCache.size>=128)inviteQrCache.delete(inviteQrCache.keys().next().value);
       inviteQrCache.set(key,b64);
     }
     const live=s.match&&!['FINISHED','CANCELLED'].includes(s.match.phase),participantCount=s.roster.filter(p=>!p.isReferee).length,lateAllowed=s.rules?.allowLateJoin!==false,availableSlots=live&&!lateAllowed?0:Math.max(0,(live?60:s.rules.total)-participantCount);
-    return {roomId:s.roomId,code:s.code,path:qr.path(s.code,s.roomId),qrPngBase64:b64,scanInsideApp:true,availableSlots,canNewPlayerJoin:availableSlots>0,lateJoin:!!live,joinPolicy:s.match?.joinPolicy||'reinforce-v2'};
+    return {roomId:s.roomId,code:s.code,path:qr.path(s.code,s.roomId),...(image||{qrPngBase64:b64}),scanInsideApp:!image,availableSlots,canNewPlayerJoin:availableSlots>0,lateJoin:!!live,joinPolicy:s.match?.joinPolicy||'reinforce-v2'};
   }));
   app.put('/api/v2/rooms/:id/calibration',route(async req=>{const actor=await auth(req);rateLimit('setup:'+actor,30,60000);return service.calibrate(req.params.id,actor,req.body);}));
   app.put('/api/v2/rooms/:id/venue',route(async req=>{const actor=await auth(req);rateLimit('setup:'+actor,30,60000);return service.setVenue(req.params.id,actor,req.body);}));
