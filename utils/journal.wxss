@@ -1,27 +1,29 @@
+/* The meadow stays behind the journal, never above a live map. */
+.screen.paperPage,.sdvScreen.journalLobby,.mapPage.documentPage,.screen.gardenPost{--sdv-grass:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDQ4IDQ4IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjxwYXRoIGZpbGw9IiM3MWI3M2EiIGQ9Ik0wIDBoNDh2NDhIMHoiLz48cGF0aCBmaWxsPSIjODljYTM2IiBkPSJNMCAzaDR2Mmg3VjNoNnY1aC00djJINnYzSDB6bTQ4IDBoLTR2M2gtM3YzaDR2NGgzek04IDMxaDR2LTRoNHYyaDExdi00aDR2NmgtNXYxaC03djNIOHptMjEgN2g5djNoNnY1SDM0di0zaC01ek0yMCAzaDVWMWg4VjBIMjF6bTAgNDV2LTRoOXYyaDR2MnoiLz48cGF0aCBmaWxsPSIjNTM5YzMyIiBkPSJNMCAxOWg2di0zaDV2M2g1djNoLTV2M0g0di0zSDB6bTQ4IDBoLTR2M2g0ek0yNiAxNmgzdjNoNHYtM2g2djVoLTR2M2gtOXpNMyA0M3YtM2g0di00aDZ2M2gzdjR6TTE2IDEwaDN2Mmg0di0yaDJ2NGgtOXoiLz48cGF0aCBmaWxsPSIjNDc4NzMzIiBkPSJNMjQgMzRoM3YyaDR2LTNoM3YzaC0ydjJoLTZ2LTJoLTJ6TTUgMTVoMnYyaDF2LTRoMXY0aDJ2LTFoMnYySDV6TTM3IDdoMnYxaDJWNmgydjNoLTZ6TTExIDQxaDJ2Mmgydi0zaDF2M2gydjFoLTd6Ii8+PHBhdGggZmlsbD0iI2I5ZGY0MiIgZD0iTTIgOGgydjJIMnpNMTEgNGgydjFoLTJ6TTIyIDIyaDN2MmgtM3pNMzUgMjloMnYxaC0yek02IDMwaDJ2Mkg2ek0yNyA1aDN2MmgtM3pNMTcgMjdoMXYzaC0xek00MCA0MGgzdjJoLTN6TTMyIDE1aDJ2MWgtMnpNNDQgMThoMnYxaC0yeiIvPjxwYXRoIGZpbGw9IiNmZmY3YzAiIGQ9Ik0yNyAzMGgzdjJoMnYyaC0ydjJoLTN2LTJoLTJ2LTJoMnpNNyAxM2gydjJIN3oiLz48cGF0aCBmaWxsPSIjZmZiYTFiIiBkPSJNMjcgMzJoM3YyaC0zek02IDEyaDJ2Mkg2em00LTJoMXYxaC0xeiIvPjwvc3ZnPg==")}
 @import "./peek-pals.wxss";
 .journalSky{position:relative;flex:none;width:100%;height:calc(var(--nav-height,64px) + clamp(43px,12.5vw,64px));z-index:2;background:linear-gradient(var(--horizon,#1baef1) 70%,transparent 88%)}
 .journalHill{display:block;position:absolute;inset:0;width:100%;height:calc(100% - 7px);image-rendering:pixelated}
-.journalTitle{display:block;white-space:nowrap;font-size:clamp(18px,5.4vw,24px);font-weight:700;color:#40240f;text-shadow:0 1px #fae9be}
+.journalTitle{display:block;white-space:nowrap;font-size:clamp(18px,5.6vw,24px);font-weight:700;color:#40240f;text-shadow:0 1px #fae9be}
 .sdvDusk .journalHill{filter:brightness(.76) sepia(.22) saturate(.92) hue-rotate(13deg)}
 .sdvDeepNight .journalHill{filter:brightness(.48) saturate(.82) hue-rotate(26deg)}
 .sdvNight .journalTitle{color:#fff3c9;text-shadow:1px 2px #241c28}
 .journalFrame{
   position:relative;z-index:1;display:flex;flex-direction:column;flex:none;
-  margin:-7px clamp(5px,1.7vw,14px) 0;padding:5px;clip-path:var(--bridge-cut);
-  border:2px solid var(--bridge-edge);background:var(--bridge-gilt);
-  box-shadow:inset 0 2px var(--bridge-glow),inset 0 -3px var(--bridge-walnut),inset 2px 0 #ffdb7a,inset -2px 0 #ac601c
+  margin:-7px clamp(5px,1.7vw,14px) 0;padding:4px;clip-path:var(--bridge-cut);
+  border:3px solid var(--bridge-edge);background:var(--bridge-gilt);
+  box-shadow:inset 0 2px var(--bridge-glow),inset 0 -2px var(--bridge-walnut),inset 2px 0 #ffdb7a,inset -2px 0 #ac601c
 }
 .journalPaper{
   position:relative;padding:11px clamp(8px,2.8vw,16px) 12px;background:var(--paper);min-width:0;
   border:2px solid var(--bridge-walnut);box-shadow:inset 0 3px var(--paper-glint),inset 0 -2px var(--paper-line);
   clip-path:var(--bridge-cut)
 }
-.journalPins{position:absolute;top:-2px;left:-2px;right:-2px;display:flex;justify-content:space-between;height:10px;pointer-events:none}
+.journalPins{position:absolute;top:1px;left:1px;right:1px;display:flex;justify-content:space-between;height:8px;pointer-events:none}
 .journalPins::before,.journalPins::after{
-  content:"";display:block;width:10px;height:10px;box-sizing:border-box;border:2px solid var(--bridge-walnut);
+  content:"";display:block;width:8px;height:8px;box-sizing:border-box;border:2px solid var(--bridge-walnut);
   background:var(--bridge-gilt);box-shadow:inset 0 2px var(--bridge-glow)
 }
-.journalPinsEnd{top:auto;bottom:-2px}
+.journalPinsEnd{top:auto;bottom:1px}
 .journalGrass{flex:1;position:relative;min-height:calc(var(--safe-bottom,0px) + 12px);overflow:hidden}
 .journalGrass image{position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;image-rendering:pixelated}
 .sdvNight .journalGrass{filter:brightness(.67)}

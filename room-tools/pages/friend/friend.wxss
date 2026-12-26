@@ -16,13 +16,13 @@
 .sdvDeepNight .gardenScene{filter:brightness(.62) saturate(.86)}
 .sdvDusk .gardenScene{filter:brightness(.86) sepia(.18)}
 .gardenPost .invitationCard{width:94%;max-width:500px;margin:-4px auto 0}
-.invitationCard .journalPaper{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.9vh,18px);padding:clamp(16px,4vh,36px) clamp(12px,5vw,32px) clamp(14px,3.5vh,32px);text-align:center}
+.invitationCard .journalPaper{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.05vh,19px);padding:clamp(16px,4vh,36px) clamp(12px,5vw,32px) clamp(14px,3.5vh,32px);text-align:center}
 .postOrnament,.roomState,.pawRule{display:flex;align-items:center;justify-content:center;gap:11px}
 .postLetter{position:relative;width:clamp(56px,19vw,80px);height:clamp(34px,11.2vw,48px);animation:unseal .52s steps(7,end) both}
 .postLetter image{position:absolute;display:block;left:0;top:0;width:100%;height:auto}
 .postLetter image.postSeal{left:36%;top:31%;width:28%}
 .postOrnament::before,.postOrnament::after{content:"";width:6px;height:6px;background:#ef9b21;box-shadow:-6px 0 #ffd269,6px 0 #ffd269,0 -6px #ffd269,0 6px #ffd269,-9px 9px #72a436,9px 9px #72a436,0 12px #537b32;margin:5px 12px 0}
-.invitationCard .headline{font-size:clamp(22px,calc(7vw * var(--font-scale)),32px)}
+.invitationCard .headline{font-size:clamp(22px,calc(7.9vw * var(--font-scale)),34px)}
 .roomState,.homeLink{color:var(--paper-leaf);font-size:calc(16px * var(--font-scale));font-weight:bold}
 .roomState::before,.roomState::after,.pawRule::before,.pawRule::after{content:"";height:2px;width:26px;background:currentColor;opacity:.65}
 .friendInk{display:flex;width:100%;align-items:center;gap:14px;text-align:left;font-size:calc(16px * var(--font-scale));padding:clamp(9px,1.9vh,18px) 0;border-top:1px dashed var(--paper-rim);border-bottom:1px dashed var(--paper-rim)}
@@ -76,12 +76,12 @@
 /* Shared reports intentionally have no map or track controls. */
 .resultPost .invitationCard .journalPaper{gap:clamp(16px,3vh,29px);padding-left:clamp(8px,3vw,24px);padding-right:clamp(8px,3vw,24px)}
 .sender,.outcome{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:bold;max-width:100%}
-.sender{color:var(--paper-leaf);font-size:calc(18px * var(--font-scale))}
+.sender{color:var(--paper-leaf);font-size:calc(20px * var(--font-scale))}
 .sender.longSender{flex-direction:column;gap:1px}
 .sender.longSender .senderName{font-size:calc(16px * var(--font-scale))}
 .senderName{min-width:0;word-break:break-all}
 .sender text+text{flex:none}
-.outcome{font-size:clamp(29px,calc(9vw * var(--font-scale)),42px);line-height:1.15;gap:23px}
+.outcome{font-size:clamp(29px,calc(10.8vw * var(--font-scale)),48px);line-height:1.15;gap:23px}
 .hasWinner::before,.hasWinner::after{content:"";width:7px;height:7px;background:#fff185;box-shadow:-5px 0 #ffba21,5px 0 #ffba21,0 -5px #ffba21,0 5px #ffba21,0 -9px #e38b12,0 9px #e38b12,-9px 0 #e38b12,9px 0 #e38b12}
 .summaryRow{display:flex;justify-content:center;width:100%;padding:clamp(15px,3vh,26px) 0;border-top:1px dashed var(--paper-rim);border-bottom:1px dashed var(--paper-rim)}
 .scoreField{display:flex;flex-direction:column;flex:1 0 0;align-items:center;justify-content:space-between;gap:8px;line-height:1.45;font-size:calc(14px * var(--font-scale))}

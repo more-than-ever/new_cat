@@ -14,7 +14,7 @@
 .historyStatGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .historyStatBox{text-align:center}
 .historyStatBox+.historyStatBox{border-left:1px solid var(--paper-line)}
-.historyStatNum{display:block;font-size:calc(28px * var(--font-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;color:var(--paper-leaf);overflow-wrap:anywhere}
+.historyStatNum{display:block;font-weight:700;font-size:calc(31px * var(--font-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;color:var(--paper-leaf);overflow-wrap:anywhere}
 .historyStatLabel,.historyMeta,.historyExpiredTip{display:block;font-size:calc(13px * var(--font-scale,1));line-height:1.45;color:var(--paper-muted)}
 .historyStatLabel,.historyMeta{margin-top:4px}
 .walletLink{
@@ -36,7 +36,7 @@
 .historyTitleCopy{min-width:0;flex:1}
 .historyRoleImg,.historyRoleRef{width:35px;height:35px;flex:none;image-rendering:pixelated}
 .historyRoleRef,.historyResult{display:flex;align-items:center;justify-content:center}
-.historyVenue{display:block;font-weight:700;font-size:calc(17px * var(--font-scale));line-height:1.3;overflow-wrap:anywhere}
+.historyVenue{display:block;font-weight:700;font-size:calc(18px * var(--font-scale));line-height:1.3;overflow-wrap:anywhere}
 .historyResult{gap:2px;white-space:nowrap;font-size:calc(15px * var(--font-scale));color:var(--paper-leaf);font-weight:700}
 .historyScreen .historyResult.resultCat{color:var(--paper-amber)}
 .historyScreen .historyResult.resultNeutral{color:var(--paper-muted)}

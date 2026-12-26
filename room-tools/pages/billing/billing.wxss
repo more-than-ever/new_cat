@@ -78,7 +78,7 @@
 .cardJournal .cardTitle .quiet{font-size:calc(15px * var(--font-scale));font-weight:bold}
 .cardAmount,.giftNote,.cardBeta,.cardRules{text-align:center}
 .allowance .cardAmount .headline{font-size:calc(36px * var(--font-scale));line-height:1.2;color:var(--paper-leaf)}
-.cardJournal .cardAmount .headline{font-size:calc(44px * var(--font-scale))}
+.cardJournal .cardAmount .headline{font-weight:700;font-size:calc(49px * var(--font-scale))}
 .cardJournal .cardAmount{margin-top:-3px}
 .cardAmount::before,.cardAmount::after{content:"";display:inline-block;width:6px;height:6px;background:#ed961e;margin:0 19px;vertical-align:.65em;transform:rotate(45deg)}
 .giftNote{color:var(--paper-ink);font-size:calc(15px * var(--font-scale))}

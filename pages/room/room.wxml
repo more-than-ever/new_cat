@@ -17,7 +17,7 @@
 <scroll-view class="roomBodyScroll" scroll-y scroll-top="{{roomScrollTop}}" bindscroll="rememberRoomScroll">
 <view class="createBody">
 <view class="stepCard peopleStep">
-<view class="fieldHeading"><map-icon kind="team" size="22" tone="leaf" /><text>人数与目标</text></view>
+<view class="fieldHeading"><map-icon kind="team" size="30" tone="leaf" /><text>人数与目标</text></view>
 <view class="totalLine">
 <text class="totalTitle">总人数</text>
 <view class="totalStepper">
@@ -82,7 +82,7 @@
 <view class="stepCard venueStepCard {{updatedCard==='venue'?'ruleUpdated':''}}" bindanimationend="clearEditorHighlight">
 <view class="stepHeader">
 <view class="fieldHeading">
-<map-icon kind="pin" size="22" tone="leaf" />
+<map-icon kind="pin" size="29" tone="leaf" />
 <text>场地</text>
 </view>
 </view>
@@ -113,7 +113,7 @@
 </view>
 <view class="stepCard hostModeCard">
 <button class="fieldHeading hostModeInfo" bindtap="toggleHostOptions" hover-class="sdvPressed" aria-label="查看房主席位说明" aria-expanded="{{hostExpanded}}">
-<map-icon kind="crown" size="22" tone="amber" /><text>房主身份</text><map-icon kind="info" size="15" tone="ink"/>
+<map-icon kind="crown" size="30" tone="amber" /><text>房主身份</text><map-icon kind="info" size="15" tone="ink"/>
 </button>
 <view class="hostModeGrid" aria-role="radiogroup">
 <view aria-role="radio" aria-checked="{{hostMode==='player'}}" class="hostModeOption {{hostMode==='player'?'hostModeActive hostModePlayerActive':''}}" hover-class="sdvPressed" data-mode="player" bindtap="selectHostMode" aria-label="房主参赛，手机按队伍视野，授权电脑可看全场">

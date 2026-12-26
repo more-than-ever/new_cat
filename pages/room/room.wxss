@@ -364,12 +364,12 @@
 .journalCreate .createBody .peopleStep{padding-top:12px}
 .journalCreate .createBody .stepCard:not(.venueStepCard){padding-bottom:13px}
 .fieldHeading,.totalLine,.totalStepper,.splitSummary,.splitCount,.splitEdit,.totalStep,.hostModeInfo{display:flex;align-items:center}
-.journalCreate .fieldHeading{gap:8px;font-size:calc(clamp(17px,5vw,21px) * var(--font-scale));font-weight:700;line-height:1.4;color:var(--paper-ink)}
+.journalCreate .fieldHeading{gap:8px;font-size:calc(clamp(18px,5.7vw,23px) * var(--font-scale));font-weight:700;line-height:1.4;color:var(--paper-ink)}
 .journalCreate .totalLine{justify-content:space-between;gap:6px}
 .totalTitle{font-size:calc(16px * var(--font-scale));font-weight:700;padding:5px 8px;background:var(--paper-sunk);color:var(--paper-ink)}
 .totalStepper{flex:auto;max-width:210px;justify-content:space-between;gap:3px}
 .journalCreate .totalStepper .totalStep{
- flex:none;justify-content:center;min-width:42px;width:42px;height:42px;padding:0 0 3px;
+ flex:none;justify-content:center;min-width:44px;width:44px;height:44px;padding:0 0 3px;
  margin:0;line-height:1;clip-path:var(--bridge-cut);color:#512915;font-weight:700;font-size:26px;
  background:#ffcf54;border:2px solid var(--bridge-edge);border-radius:0;
  box-shadow:inset 0 3px #fff5b4,inset 0 -4px #c2711a,inset 3px 0 #ffe895,inset -3px 0 #f6a329
@@ -385,7 +385,7 @@
 .journalCreate .splitSummary::after,.journalCreate .hostModeInfo::after,.journalCreate .totalStep::after{border:0}
 .splitEdit{justify-content:center;border-left:1px solid var(--paper-line);width:38px;height:27px}
 .splitCount{gap:5px}
-.splitCount image,.hostIcon{width:26px;height:26px;flex:none;image-rendering:pixelated}
+.splitCount image,.hostIcon{width:30px;height:30px;flex:none;image-rendering:pixelated}
 .journalCreate .peopleStep .teamInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .journalCreate .stepCard .venueDropInner{padding:6px 10px;border:1px solid var(--paper-line);background:var(--paper-sunk);min-height:54px;gap:9px;box-shadow:inset 0 -2px var(--paper-line),inset 0 2px var(--paper-glint)}
 .journalCreate .venueThumb{height:34px;width:55px;flex:none;clip-path:var(--bridge-cut)}
@@ -399,14 +399,14 @@
 }
 .journalCreate .hostModeGrid .hostModeActive{background:var(--paper-sunk)}
 .modeText{display:flex;gap:2px;flex-direction:column;flex:1;min-width:0}
-.journalCreate .modeText .hostModeTitle{font-size:calc(17px * var(--font-scale));font-weight:600}
+.journalCreate .modeText .hostModeTitle{font-size:calc(19px * var(--font-scale));font-weight:600}
 .modeRadio{width:21px;height:21px;flex:none;background:var(--paper);box-sizing:border-box;border:2px solid var(--paper-rim);border-radius:50%}
 .modeRadio.modeChosen{box-shadow:inset 0 0 0 3px var(--paper);background:var(--paper-leaf)}
 .journalCreate .createBody .createHeroCard{margin:auto -9px -5px;flex:none}
 .journalCreate .hostModeCard .hostModeGrid .hostModeOption{min-height:clamp(46px,6.5vh,56px)}
 .journalCreate .createBody .createHeroImg{clip-path:var(--bridge-cut)}
 .journalCreate.sdvNight .createHeroImg{filter:brightness(.8)}
-.journalCreate .createContent .roomFooterBar .nativeAction{font-size:calc(18px * var(--font-scale));min-height:50px}
+.journalCreate .createContent .roomFooterBar .nativeAction{font-size:calc(19px * var(--font-scale));min-height:50px}
 @media(max-width:355px){
  .journalCreate .splitSummary{font-size:14px}
  .journalCreate .splitCount{gap:3px}

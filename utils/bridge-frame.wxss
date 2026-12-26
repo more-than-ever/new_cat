@@ -1,9 +1,9 @@
 /* Use the home button's stepped cut, highlight and lower edge at every size. */
 .sdvScreen,.screen,.mapPage{
   --bridge-cut:polygon(0 7px,4px 7px,4px 3px,8px 3px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 3px,calc(100% - 4px) 3px,calc(100% - 4px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 4px) calc(100% - 7px),calc(100% - 4px) calc(100% - 3px),calc(100% - 8px) calc(100% - 3px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 3px),4px calc(100% - 3px),4px calc(100% - 7px),0 calc(100% - 7px));
-  --bridge-edge:#552d17;--bridge-amber:#df701b;--bridge-honey:#ffe5a7;
+  --bridge-edge:#542713;--bridge-amber:#e76b0f;--bridge-honey:#ffdfa0;
   --bridge-cream-ink:#543016;--bridge-glow:#fff8d3;--bridge-base:#d69c54;
-  --bridge-gilt:#edab48;--bridge-walnut:#743610
+  --bridge-gilt:#f3a73e;--bridge-walnut:#813d13
 }
 .sdvNight{
   --bridge-edge:#23161c;--bridge-amber:#a44e21;--bridge-honey:#634532;
@@ -13,7 +13,7 @@
 .homeScreen .startBtn,.mapPage .sdvBtn.bridgeButton,.screen .sdvBtn.bridgeButton,.sdvScreen .sdvBtn.bridgeButton,
 .screen .pixelAction.nativeAction,.sdvScreen .pixelAction.nativeAction,.mapPage .pixelAction.nativeAction{
   clip-path:var(--bridge-cut);border:3px solid var(--bridge-edge);border-radius:0;border-image:none;
-  background:var(--bridge-amber);color:#fffae6;text-shadow:0 2px #a34718;
+  background:linear-gradient(#ff8818,#e66909 82%);background-color:var(--bridge-amber);color:#fffbed;text-shadow:0 2px #a03c06;
   box-shadow:inset 0 3px #ffca68,inset 0 -5px #ac4415,inset 3px 0 #ff9d42,inset -3px 0 #d65918,0 3px #3f220e
 }
 .homeScreen .createBtn,.mapPage .sdvBtn.bridgeButton.bridgeCream,.screen .sdvBtn.bridgeButton.bridgeCream,.sdvScreen .sdvBtn.bridgeButton.bridgeCream,
@@ -21,6 +21,7 @@
   border:3px solid var(--bridge-edge);border-image:none;background:var(--bridge-honey);color:var(--bridge-cream-ink);text-shadow:0 2px var(--bridge-glow);
   box-shadow:inset 0 3px var(--bridge-glow),inset 0 -5px var(--bridge-base),inset 3px 0 #ffd48a,inset -3px 0 #efb769
 }
+.sdvNight .sdvBtn.bridgeButton:not(.bridgeCream),.sdvNight .startBtn,.sdvNight .pixelAction.tone-amber{background-image:none}
 .sdvNight .sdvBtn.bridgeButton,.sdvNight .startBtn,.sdvNight .createBtn,
 .sdvNight .nativeAction.tone-plain{ text-shadow:0 1px #23161c }
 .screen .nativeAction.tone-green,.sdvScreen .nativeAction.tone-green,.mapPage .nativeAction.tone-green{
@@ -33,3 +34,19 @@
   background:#35678d;box-shadow:inset 0 3px #87cfda,inset 0 -5px #253b62,inset 3px 0 #629ac2,inset -3px 0 #2b4f71;text-shadow:0 2px #293452
 }
 .screen .bridgeButton,.sdvScreen .bridgeButton{font-weight:700;min-height:48px;padding:6px 8px 8px}
+
+/* Preserve the edge when the corner of a real button is clipped away. */
+.screen .sdvBtn.bridgeButton,.sdvScreen .sdvBtn.bridgeButton,.mapPage .sdvBtn.bridgeButton,
+.screen .pixelAction.nativeAction,.sdvScreen .pixelAction.nativeAction,.mapPage .pixelAction.nativeAction{
+  position:relative
+}
+.screen .sdvBtn.bridgeButton::before,.sdvScreen .sdvBtn.bridgeButton::before,.mapPage .sdvBtn.bridgeButton::before,
+.screen .pixelAction.nativeAction::before,.sdvScreen .pixelAction.nativeAction::before,.mapPage .pixelAction.nativeAction::before{
+  content:"";display:block;position:absolute;pointer-events:none;inset:0;
+  background:
+    linear-gradient(currentColor,currentColor) left 0 top 0,
+    linear-gradient(currentColor,currentColor) right 0 top 0,
+    linear-gradient(currentColor,currentColor) left 0 bottom 0,
+    linear-gradient(currentColor,currentColor) right 0 bottom 0;
+  color:var(--bridge-edge);background-size:5px 4px;background-repeat:no-repeat
+}

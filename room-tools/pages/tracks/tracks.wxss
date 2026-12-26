@@ -14,12 +14,12 @@
 .tracksScreen .trackMapCard,.tracksScreen .trackSummary{min-width:0;width:100%;padding:0}
 .tracksHeader{padding:3px 3px 12px}
 .tracksTitleRow,.trackSummaryHead,.trackPlayer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px}
-.tracksTitle,.trackSummaryHead .sdvIconTitle{font-size:calc(18px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
+.tracksTitle,.trackSummaryHead .sdvIconTitle{font-size:calc(19px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
 .journalState{display:flex;gap:5px;align-items:center;margin-left:auto;color:var(--paper-leaf);font-size:calc(14px * var(--font-scale))}
 .tracksSub{display:block;font-size:calc(14px * var(--font-scale));color:var(--paper-leaf);margin-top:5px;line-height:1.42}
 .trackExportCard{padding:0 1px 12px;display:flex;flex-direction:column;gap:10px}
 .trackActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
-.trackActions .sdvBtn.bridgeButton{min-height:48px;padding:6px 4px 8px;font-size:calc(16px * var(--font-scale))}
+.trackActions .sdvBtn.bridgeButton{min-height:48px;padding:6px 4px 8px;font-size:calc(17px * var(--font-scale))}
 .trackFileBadge{display:block;overflow-wrap:anywhere;font-size:calc(13px * var(--font-scale));color:var(--paper-muted)}
 .tracksNotice,.trackError{display:block;margin-bottom:9px;overflow-wrap:anywhere}
 .routeWindow{padding:2px;clip-path:var(--bridge-cut);background:var(--bridge-edge)}
