@@ -185,3 +185,30 @@ test('Spring font stack retains every original fallback character and covers the
   }
   assert.deepEqual([...absent],[],'Run scripts/build-ui-fallback.py to include new labels');
 });
+
+// Check what ships, independent of the platform's zlib compression level.
+test('journal: grass covers the page and the nine-slice rim only paints the edges',()=>{
+  const css=read('utils/journal.wxss');
+  function pixels(name){
+    const chunk=css.split('--'+name+':url("data:image/png;base64,')[1];
+    assert.ok(chunk,'Missing inline '+name);
+    const png=Buffer.from(chunk.split('"')[0],'base64');
+    assert.equal(png.readUInt32BE(16),48);
+    assert.equal(png.readUInt32BE(20),48);
+    assert.equal(png[25],3);
+    const idat=png.indexOf('IDAT');
+    assert.ok(idat>0);
+    const alpha=png.indexOf('tRNS');
+    assert.ok(alpha>0 && png[alpha+4]===0);
+    const stream=zlib.inflateSync(png.subarray(idat+4,idat+4+png.readUInt32BE(idat-4)));
+    assert.equal(stream.length,48*49);
+    return (x,y)=>stream[1+x+y*49];
+  }
+  const grass=pixels('sdv-grass'),rim=pixels('brass-rim');
+  for(let y=0;y<48;y++)for(let x=0;x<48;x++){
+    assert.ok(grass(x,y)>0);
+    if(Math.min(x,y,47-x,47-y)>=19)assert.equal(rim(x,y),0);
+    if(x>=21 && x<27 && (y<9||y>=39))assert.ok(rim(x,y)>0);
+    if(y>=21 && y<27 && (x<9||x>=39))assert.ok(rim(x,y)>0);
+  }
+});

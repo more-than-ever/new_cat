@@ -13,8 +13,8 @@
 .homeScreen .startBtn,.mapPage .sdvBtn.bridgeButton,.screen .sdvBtn.bridgeButton,.sdvScreen .sdvBtn.bridgeButton,
 .screen .pixelAction.nativeAction,.sdvScreen .pixelAction.nativeAction,.mapPage .pixelAction.nativeAction{
   clip-path:var(--bridge-cut);border:3px solid var(--bridge-edge);border-radius:0;border-image:none;
-  background:linear-gradient(#ff8818,#e66909 82%);background-color:var(--bridge-amber);color:#fffbed;text-shadow:0 2px #a03c06;
-  box-shadow:inset 0 3px #ffca68,inset 0 -5px #ac4415,inset 3px 0 #ff9d42,inset -3px 0 #d65918,0 3px #3f220e
+  background:linear-gradient(#ff931d,#ef720c 55%,#d85a0c);background-color:var(--bridge-amber);color:#fffbed;text-shadow:0 2px #a03c06;
+  box-shadow:inset 0 3px #ffe07d,inset 0 -5px #923516,inset 0 -7px #ff9e20,inset 3px 0 #ffb541,inset -3px 0 #f69a1a,inset 0 0 0 5px #c65210
 }
 .homeScreen .createBtn,.mapPage .sdvBtn.bridgeButton.bridgeCream,.screen .sdvBtn.bridgeButton.bridgeCream,.sdvScreen .sdvBtn.bridgeButton.bridgeCream,
 .screen .nativeAction.tone-plain,.sdvScreen .nativeAction.tone-plain,.mapPage .nativeAction.tone-plain{

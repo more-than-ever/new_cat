@@ -5,7 +5,7 @@
 // square (including rings and marker anchors) as one movable view.
 const fs = require('node:fs');
 const path = require('node:path');
-const {crc32, deflateSync} = require('node:zlib');
+const {squareTile} = require('./pixel-tile.cjs');
 const samples = require('../room-tools/pages/supply-preview/samples');
 const files = ['xuanwu-v4', 'seu-sipailou-v1', 'seu-jiulonghu-v1'];
 const width = 600;
@@ -18,24 +18,6 @@ const palette = [
   'cbcb83','71cb81','ddede0','a67550','e89b34','ffcc53','fdfbe4','8c6137',
   '0768a5','109adc','55d6ff','95d75e','bd7734','fda844','fff595','edfff9',
 ];
-function chunk(type, data) {
-  const head = Buffer.alloc(8), footer = Buffer.alloc(4);
-  head.writeUInt32BE(data.length); head.write(type, 4);
-  footer.writeUInt32BE(crc32(data, crc32(head.subarray(4))));
-  return Buffer.concat([head,data,footer]);
-}
-function png(pixels) {
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width); header.writeUInt32BE(width,4);
-  header[8] = 8; header[9] = 3;
-  const scanlines = Buffer.alloc(width * (width+1));
-  for (let y=0;y<width;y++) pixels.copy(scanlines, y*(width+1)+1, y*width, (y+1)*width);
-  return Buffer.concat([
-    Buffer.from([137,80,78,71,13,10,26,10]),
-    chunk('IHDR',header), chunk('PLTE',Buffer.from(palette.join(''),'hex')),
-    chunk('tRNS',Buffer.from([0])), chunk('IDAT',deflateSync(scanlines,{level:9})),chunk('IEND',Buffer.alloc(0))
-  ]);
-}
 function render(venue, index) {
   const map = require('../cat-mouse-server/v2/organizer/web/venues/'+files[index]+'.json');
   if (map.crs !== 'gcj02' || venue.venueRadius !== 270) throw new Error('Unexpected rehearsal coordinates');
@@ -132,12 +114,12 @@ function render(venue, index) {
     const lines=ofKind(kind).flatMap(f=>f.rings);
     stroke(lines,r+1,14);stroke(lines,r,30);stroke(lines,r-1,31);
   }
-  const base=png(pixels);
+  const base=squareTile(width, palette, pixels);
   pixels=Buffer.alloc(width*width);
   const main=venue.mainRoads.map(l=>l.map(project)), walk=venue.roads.map(l=>l.map(project));
   stroke(main,7,38);stroke(main,5,39);stroke(main,4,44);stroke(main,2,45);
   stroke(walk,5,38);stroke(walk,4,40);stroke(walk,2,41);stroke(walk,1,42);
-  return [base,png(pixels)];
+  return [base,squareTile(width, palette, pixels)];
 }
 function build(check) {
   if (files.length!==samples.length) throw new Error('Missing supply geometry');
