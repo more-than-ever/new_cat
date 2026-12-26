@@ -1,26 +1,28 @@
-<sdv-modal style="--modal-body-clip:inset(0);--guide-cut:var(--bridge-cut);--guide-border:var(--bridge-walnut);--guide-frame:var(--bridge-gilt)" visible="{{true}}" title="怎么玩" showCancel="{{false}}" confirmTone="amber" confirmText="知道了" fontScale="{{fontScale}}" bindconfirm="closeGuide" bindclose="closeGuide">
+<sdv-modal style="--modal-body-clip:inset(0);--guide-cut:var(--bridge-cut);--guide-border:var(--bridge-walnut);--guide-frame:var(--bridge-gilt)" guideArt="{{true}}" visible="{{true}}" title="怎么玩" showCancel="{{false}}" confirmTone="amber" confirmText="知道了" fontScale="{{fontScale}}" bindconfirm="closeGuide" bindclose="closeGuide">
   <view class="guide {{night?'night':''}}" style="--guide-scale:{{fontScale}}">
     <view class="chapters">
-      <button id="guideStart" class="chapter {{!section?'selected':''}}" data-section="start" bindtap="toggleSection" aria-pressed="{{!section}}">开始</button>
-      <button id="guideVision" class="chapter {{section==='vision'?'selected':''}}" data-section="vision" bindtap="toggleSection" aria-pressed="{{section==='vision'}}">视野</button>
-      <button id="guideItems" class="chapter {{section==='supply'?'selected':''}}" data-section="supply" bindtap="toggleSection" aria-pressed="{{section==='supply'}}">道具</button>
-      <button id="guideSafety" class="chapter {{section==='safety'?'selected':''}}" data-section="safety" bindtap="toggleSection" aria-pressed="{{section==='safety'}}" aria-label="户外安全与用户隐私须知">安全</button>
+      <button id="guideStart" class="chapter {{!section?'selected':''}}" data-section="start" bindtap="toggleSection" aria-pressed="{{!section}}"><map-icon kind="flag" size="19" tone="ink" /><text>开始</text></button>
+      <button id="guideVision" class="chapter {{section==='vision'?'selected':''}}" data-section="vision" bindtap="toggleSection" aria-pressed="{{section==='vision'}}"><map-icon kind="eye" size="19" tone="ink" /><text>视野</text></button>
+      <button id="guideItems" class="chapter {{section==='supply'?'selected':''}}" data-section="supply" bindtap="toggleSection" aria-pressed="{{section==='supply'}}"><map-icon kind="bag" size="19" tone="ink" /><text>道具</text></button>
+      <button id="guideSafety" class="chapter {{section==='safety'?'selected':''}}" data-section="safety" bindtap="toggleSection" aria-pressed="{{section==='safety'}}" aria-label="户外安全与用户隐私须知"><map-icon kind="warning" size="19" tone="ink" /><text>安全</text></button>
     </view>
     <scroll-view wx:if="{{!section}}" class="chapterPage" scroll-y>
-      <text class="lead">{{inRoom?'本场':'默认'}} · 到旗帜处集合，定位准备</text>
       <view class="step">
-        <view class="waypoint"><map-icon kind="flag" size="26" tone="amber" /></view>
-        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>猫留在集合点，鼠在边界内分散。</text></view>
+        <view class="waypoint"><trail-icon kind="flag" size="48" /></view>
+        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>到集合点定位准备。猫留在原地，鼠在边界内先出发。</text></view>
       </view>
       <view class="step">
-        <view class="waypoint"><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" /></view>
+        <view class="waypoint pair" aria-hidden="true">
+          <image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" />
+          <image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" />
+        </view>
         <view class="words"><text class="title">追逐 · {{chaseMinutes}} 分钟</text><text>猫看地图找鼠，鼠躲开附近的猫。</text></view>
       </view>
       <view class="step finish">
-        <view class="waypoint"><map-icon kind="scan" size="25" tone="leaf" /></view>
-        <view class="words"><text class="title">遇见对方 · 先停稳</text><text>鼠亮出动态码，猫扫码。核验成功才计数，被抓的鼠本轮出局。</text></view>
+        <view class="waypoint"><map-icon kind="scan" size="36" tone="leaf" /></view>
+        <view class="words"><text class="title">碰面 · 先停稳</text><text>鼠亮码，猫扫码。核验成功才计数，鼠本轮出局。</text></view>
       </view>
-      <text class="verdict">猫队{{target>0?'抓到 '+target+' 只':'抓满目标'}}就赢。时间到还没抓够，鼠队赢。</text>
+      <view class="verdict"><map-icon kind="check" tone="leaf" size="20" /><text>猫队{{target>0?'抓到 '+target+' 只':'抓满目标'}}就赢。时间到还没抓够，鼠队赢。</text></view>
     </scroll-view>
     <scroll-view wx:if="{{section==='vision'}}" class="chapterPage" scroll-y>
       <view class="legendLine">

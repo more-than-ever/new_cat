@@ -2,6 +2,7 @@ Component({
   options: { styleIsolation: 'apply-shared' },
   properties: {
     visible: { type: Boolean, value: false },
+    guideArt: { type: Boolean, value: false },
     mode: { type: String, value: 'dialog' },
     title: { type: String, value: '' },
     content: { type: String, value: '' },

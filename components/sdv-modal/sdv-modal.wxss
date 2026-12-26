@@ -1,3 +1,4 @@
+@import "../../utils/peek-pals.wxss";
 .sdvModalWrap{
   position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
   padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;
@@ -64,3 +65,20 @@
 .sdvModalBtnTone-plain{background:var(--paper-sunk,#fff1cf)}
 .sdvModalFooter.sdvLongActions{flex-direction:column;gap:6px}
 .sdvLongActions .sdvModalBtn{flex:auto;width:100%!important}
+/* Pocket guide only. Keep the mask and the close/confirm buttons out of the scrollable chapter. */
+.sdvModalWrap.fieldGuide{flex-direction:column;padding-inline:clamp(9px,3.5vw,18px)}
+.fieldGuide .journalPals{position:relative;right:auto;bottom:auto;flex:none;margin:0 0 clamp(-21px,-4.8vw,-10px);
+  width:clamp(116px,49vw,220px);height:clamp(58px,24.5vw,110px)}
+.fieldGuide .sdvModalPanel{max-height:min(78vh,calc(100% - 72px));border-width:3px}
+.fieldGuide .sdvModalHeader{padding:6px 7px 0 18px}
+.fieldGuide .sdvModalTitle{font-size:calc(23px * var(--font-scale,1))}
+.fieldGuide .sdvModalBody{padding:0 16px 6px}
+.fieldGuide .sdvModalFooter{border:0;padding:12px 16px 20px}
+.fieldGuide .sdvModalBtn{font-size:calc(18px * var(--font-scale,1));min-height:54px;
+  background:#dc6716;box-shadow:inset 0 3px #ffc567,inset 0 -4px #a4400e,inset 3px 0 #ef943e}
+@media(max-width:355px),(max-height:680px){
+  .fieldGuide .journalPals{width:116px;height:58px;margin-bottom:-12px}
+  .fieldGuide .sdvModalBody{padding:0 11px 4px}
+  .fieldGuide .sdvModalFooter{padding:5px 11px 11px}
+  .fieldGuide .sdvModalBtn{min-height:44px}
+}

@@ -1,31 +1,41 @@
 .guide{
-  --ink:#3c281a;--soft:#694831;--line:#dcc18e;--accent:#346533;--wash:#ecf3d8;
+  --ink:#442817;--soft:#68452b;--line:#d0ac78;--accent:#2a602b;--wash:#e8f3d3;
   color:var(--ink);font:calc(15px * var(--guide-scale,1))/1.5 CatMouseFusionUI,ParkReplicaUI,SpringChars,sans-serif
 }
 .guide.night{--ink:#fff0d3;--soft:#eedbb9;--line:#866649;--accent:#d0f0ab;--wash:#35442d}
-.chapters,.step,.itemLine,.legendLine,.waypoint{display:flex;align-items:center}
+.chapters,.chapter,.step,.itemLine,.legendLine,.waypoint,.verdict{display:flex;align-items:center}
 .chapters{border-bottom:1px solid var(--line)}
 .chapter{
-  flex:1;margin:0;min-width:0;min-height:44px;padding:8px 0 6px;box-sizing:border-box;
-  font:inherit;line-height:1.2;text-align:center;background:transparent;color:var(--soft);
-  border:0;border-radius:0;border-bottom:3px solid transparent
+  flex:1;justify-content:center;gap:5px;margin:0;min-width:0;min-height:44px;padding:8px 0 6px;box-sizing:border-box;
+  font:inherit;font-size:calc(16px * var(--guide-scale,1));line-height:1.2;text-align:center;background:transparent;color:var(--soft);
+  border:0;border-radius:0;border-bottom:4px solid transparent
 }
 .chapter::after{border:0}
-.chapter.selected{font-weight:bold;color:var(--accent);border-color:var(--accent);background:var(--wash)}
-.chapterPage{display:block;max-height:max(90px, min(calc(56vh - 69px), calc(74vh - 171px)));padding:12px 0 2px;box-sizing:border-box;animation:reveal .14s ease-out}
-.lead,.title,.verdict,.words text,.chapterPage>text{display:block}
-.lead{color:var(--soft);margin-bottom:9px}
-.title{font-weight:bold;font-size:calc(16px * var(--guide-scale,1));line-height:1.4;color:var(--accent);margin-bottom:3px}
+.chapter.selected{font-weight:bold;color:var(--accent);border-color:var(--accent)}
+.chapterPage{display:block;max-height:max(90px, min(calc(56vh - 57px), calc(75vh - 174px)));padding:8px 0 2px;box-sizing:border-box;animation:reveal .14s ease-out}
+.title,.words text,.chapterPage>text{display:block}
+.title{font-weight:bold;font-size:calc(17px * var(--guide-scale,1));line-height:1.4;color:var(--accent);margin-bottom:4px}
 .chapterPage>text.title:not(:first-child){margin-top:14px}
-.step{gap:11px;position:relative;align-items:flex-start;padding:5px 0 10px}
-.step:not(.finish)::before{content:"";position:absolute;left:18px;top:46px;bottom:-1px;border-left:2px dashed var(--line)}
-.waypoint{flex:none;width:36px;height:38px;justify-content:center}
-.waypoint image{width:34px;height:34px;image-rendering:pixelated}
-.words,.itemLine text{flex:1;min-width:0}
-.verdict{border-top:1px dashed var(--line);padding:10px 0 2px;color:var(--accent);font-weight:bold}
+.step{gap:8px;position:relative;padding:15px 0 15px 15px}
+.step+.step{border-top:1px dashed var(--line)}
+.step::before{content:"";width:8px;height:8px;position:absolute;top:calc(50% - 5px);left:0;border:2px solid var(--soft);border-radius:50%;background:#b7e582}
+.step:not(.finish)::after,.step:not(:first-child) .waypoint::after{content:"";position:absolute;left:5px;top:calc(50% + 9px);bottom:0;border-left:2px dashed var(--line)}
+.step:not(:first-child) .waypoint::after{top:0;bottom:calc(50% + 7px)}
+.waypoint{flex:none;width:clamp(49px,15vw,67px);height:45px;justify-content:center}
+.waypoint.pair image{width:54%;height:36px;image-rendering:pixelated}
+.waypoint.pair image+image{width:48%;margin:8px 0 0 -3px}
+.words,.itemLine text,.verdict text{flex:1;min-width:0}
+.step .title{color:var(--ink);font-size:calc(18px * var(--guide-scale,1))}
+.verdict{gap:7px;margin-top:5px;padding:9px 10px;color:var(--accent);font-weight:bold;font-size:.97em;background:var(--wash);border:1px solid var(--line);clip-path:var(--bridge-cut,none)}
 .itemLine{gap:10px;padding-top:14px}
 .legendLine{gap:4px;justify-content:space-evenly;flex-wrap:wrap;font-size:.93em}
 .legendLine image{width:30px;height:30px;image-rendering:pixelated}
 .legendLine image:first-child{width:44px;height:44px}
+@media(max-width:355px),(max-height:680px){
+  .chapter{font-size:calc(14px * var(--guide-scale,1));gap:2px}
+  .chapterPage{padding-top:3px}
+  .step{gap:5px;padding:10px 0 10px 13px}
+  .waypoint{width:42px}
+}
 @keyframes reveal{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.chapterPage{animation:none}}
