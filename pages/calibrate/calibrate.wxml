@@ -1,95 +1,94 @@
-<view class="screen calibrateScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="地图位置标定" back="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}" />
+<view class="screen calibrateScreen paperPage journalPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky">
+    <image class="journalHill" src="/assets/sdv-v1/journal-day.jpg" mode="aspectFill" aria-hidden="true" />
+    <nav-bar custom="{{true}}" title="地图位置标定" back="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}">
+      <text class="journalTitle">地图位置标定</text>
+    </nav-bar>
+  </view>
+  <view class="journalFrame">
+    <view class="journalPaper calWrap">
+      <view class="journalPins"></view>
+      <view class="calHead">
+        <text class="calTitle">{{venueName}}</text>
+        <text class="sdvBadge sdvBadgeGreen">GCJ-02 标定</text>
+      </view>
 
-  <view class="calWrap">
-    <view class="sdvPlank calHead">
-      <text class="calTitle">{{venueName}}</text>
-      <text class="sdvBadge sdvBadgeGreen">GCJ-02 标定</text>
-    </view>
+      <view class="sdvPillGroup calStepTabs">
+        <button class="sdvPill {{calStep==='pick'?'sdvPillActive':''}}" hover-class="sdvPressed" data-step="pick" bindtap="chooseStep">1. 选图点</button>
+        <button class="sdvPill {{calStep==='bind'?'sdvPillActive':''}}" hover-class="sdvPressed" data-step="bind" bindtap="chooseStep">2. 对地图</button>
+        <button class="sdvPill {{calStep==='list'?'sdvPillActive':''}}" hover-class="sdvPressed" data-step="list" bindtap="chooseStep">3. 已标 {{points.length}}</button>
+      </view>
 
-    <view class="sdvPillGroup calStepTabs">
-      <button class="sdvPill {{calStep==='pick'?'sdvPillActive':''}}" hover-class="sdvPressed" data-step="pick" bindtap="chooseStep">1. 选图点</button>
-      <button class="sdvPill {{calStep==='bind'?'sdvPillActive':''}}" hover-class="sdvPressed" data-step="bind" bindtap="chooseStep">2. 对地图</button>
-      <button class="sdvPill {{calStep==='list'?'sdvPillActive':''}}" hover-class="sdvPressed" data-step="list" bindtap="chooseStep">3. 已标定({{points.length}})</button>
-    </view>
+      <view wx:if="{{calStep==='pick'}}" class="calCard">
+        <view class="calArt">
+          <venue-art class="venueArt" image-id="{{mapId}}" src="{{venueSource}}" scroll-top="{{scrollTop}}" auto-tour="{{false}}" calibration-mode="{{true}}" pins="{{pins}}" bindpoint="picked" />
+        </view>
+        <view class="calPickBar">
+          <text class="calStatusText">{{pending?'已选：'+pendingLabel:'轻点图片选地标'}}</text>
+          <button wx:if="{{pending}}" class="sdvBtn sdvBtnGreen sdvBtnSm sdvBtnInline" hover-class="sdvPressed" data-step="bind" bindtap="chooseStep"><text>去绑定坐标</text><map-icon kind="chevronRight" size="14" tone="light" /></button>
+        </view>
+      </view>
 
-    <view wx:if="{{calStep==='pick'}}" class="sdvWoodCard calCard">
-      <view class="sdvIconTitle">
-        <map-icon kind="pin" size="16" tone="leaf" />
-        <text>1. 图片地标</text>
-      </view>
-      <view class="calArt">
-        <venue-art class="venueArt" image-id="{{mapId}}" src="{{venueSource}}" scroll-top="{{scrollTop}}" auto-tour="{{false}}" calibration-mode="{{true}}" pins="{{pins}}" bindpoint="picked" />
-      </view>
-      <view class="calPickBar">
-        <text class="calStatusText">{{pending?'已选：'+pendingLabel:'轻点图片选地标'}}</text>
-        <button wx:if="{{pending}}" class="sdvBtn sdvBtnGreen sdvBtnSm sdvBtnInline" hover-class="sdvPressed" data-step="bind" bindtap="chooseStep"><text>去绑定坐标</text><map-icon kind="chevronRight" size="14" tone="light" /></button>
-      </view>
-    </view>
-
-    <view wx:if="{{calStep==='bind'}}" class="sdvWoodCard calCard">
-      <view class="sdvIconTitle">
-        <map-icon kind="locate" size="16" tone="leaf" />
-        <text>2. 真实坐标</text>
-      </view>
-      <view class="calPickBar">
-        <text class="calStatusText">{{pending?'已选图点：'+pendingLabel:'请先在「1. 选图点」轻点图片地标'}}</text>
-        <button wx:if="{{!pending}}" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline" hover-class="sdvPressed" data-step="pick" bindtap="chooseStep">去选图点</button>
-      </view>
-      <view class="sdvPillGroup calKinds">
-        <button class="sdvPill {{kind==='control'?'sdvPillActive':''}}" hover-class="sdvPressed" disabled="{{busy}}" data-kind="control" bindtap="chooseKind">控制点</button>
-        <button class="sdvPill {{kind==='check'?'sdvPillActive':''}}" hover-class="sdvPressed" disabled="{{busy}}" data-kind="check" bindtap="chooseKind">核验点</button>
-      </view>
-      <view class="controlMapFrame">
-        <map id="controlMap" class="controlMap" latitude="{{centerLat}}" longitude="{{centerLng}}" scale="17" enable-rotate="{{false}}" show-location="{{false}}" />
-        <view class="mapCross" aria-hidden="true"><map-icon kind="target" size="22" tone="ink" /></view>
-      </view>
-      <view class="calActions">
-        <button class="sdvBtn sdvBtnGreen sdvBtnSm" hover-class="sdvPressed" bindtap="addMap" disabled="{{!pending || busy || devPreview || !owner}}">
-          <map-icon kind="locate" size="15" tone="light" />
-          <text>十字绑定</text>
-        </button>
-        <button class="sdvBtn sdvBtnWood sdvBtnSm" hover-class="sdvPressed" bindtap="addGps" disabled="{{!pending || busy || devPreview || !owner}}">
-          <map-icon kind="pin" size="15" tone="ink" />
-          <text>GPS采集</text>
-        </button>
-      </view>
-    </view>
-
-    <view wx:if="{{calStep==='list'}}" class="sdvPaperCard calCard">
-      <view class="sdvIconTitle">
-        <map-icon kind="check" size="16" tone="leaf" />
-        <text>3. 已标定点</text>
-      </view>
-      <view class="sdvPlank calSummaryBar">
-        <text class="calSummaryText">{{summary}}</text>
-      </view>
-      <view wx:if="{{displayPoints.length}}" class="calPointList">
-        <view wx:for="{{displayPoints}}" wx:key="index" class="calRow">
-          <text class="sdvBadge {{item.kind==='control'?'sdvBadgeGreen':'sdvBadgeBlue'}}">{{item.kind==='control'?'控制':'核验'}}</text>
-          <text class="calCoord">{{item.index+1}} · {{item.latText}}, {{item.lngText}}</text>
-          <button class="sdvIconBtn sdvIconBtnSm sdvBtnPaper calRemoveBtn" hover-class="sdvPressed" data-index="{{item.index}}" bindtap="remove" disabled="{{busy}}" aria-label="移除">
-            <map-icon kind="trash" size="15" tone="danger" />
+      <view wx:if="{{calStep==='bind'}}" class="calCard">
+        <view class="calPickBar">
+          <text class="calStatusText">{{pending?'已选图点：'+pendingLabel:'请先在图中选点'}}</text>
+          <button wx:if="{{!pending}}" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline" hover-class="sdvPressed" data-step="pick" bindtap="chooseStep">去选图点</button>
+        </view>
+        <view class="sdvPillGroup calKinds">
+          <button class="sdvPill {{kind==='control'?'sdvPillActive':''}}" hover-class="sdvPressed" disabled="{{busy}}" data-kind="control" bindtap="chooseKind">控制点</button>
+          <button class="sdvPill {{kind==='check'?'sdvPillActive':''}}" hover-class="sdvPressed" disabled="{{busy}}" data-kind="check" bindtap="chooseKind">核验点</button>
+        </view>
+        <view class="controlMapFrame">
+          <map id="controlMap" class="controlMap" latitude="{{centerLat}}" longitude="{{centerLng}}" scale="17" enable-rotate="{{false}}" show-location="{{false}}" />
+          <view class="mapCross" aria-hidden="true"><map-icon kind="target" size="22" tone="ink" /></view>
+        </view>
+        <view class="calActions">
+          <button class="sdvBtn sdvBtnGreen sdvBtnSm" hover-class="sdvPressed" bindtap="addMap" disabled="{{!pending || busy || devPreview || !owner}}">
+            <map-icon kind="locate" size="15" tone="light" />
+            <text>十字绑定</text>
+          </button>
+          <button class="sdvBtn sdvBtnWood sdvBtnSm" hover-class="sdvPressed" bindtap="addGps" disabled="{{!pending || busy || devPreview || !owner}}">
+            <map-icon kind="pin" size="15" tone="ink" />
+            <text>GPS 采集</text>
           </button>
         </view>
       </view>
-      <text class="calHintNote">≥3控制点 · ≥2核验点 · 误差≤10m</text>
-      <text wx:if="{{validationError}}" class="sdvNotice calMsg" role="status">{{validationError}}</text>
+
+      <view wx:if="{{calStep==='list'}}" class="calCard">
+        <view class="calSummaryBar">
+          <text class="calSummaryText">{{summary}}</text>
+        </view>
+        <view wx:if="{{displayPoints.length}}" class="calPointList">
+          <view wx:for="{{displayPoints}}" wx:key="index" class="calRow">
+            <text class="sdvBadge {{item.kind==='control'?'sdvBadgeGreen':'sdvBadgeBlue'}}">{{item.kind==='control'?'控制':'核验'}}</text>
+            <text class="calCoord">{{item.index+1}} · {{item.latText}}, {{item.lngText}}</text>
+            <button class="sdvIconBtn sdvIconBtnSm sdvBtnPaper calRemoveBtn" hover-class="sdvPressed" data-index="{{item.index}}" bindtap="remove" disabled="{{busy}}" aria-label="移除">
+              <map-icon kind="trash" size="15" tone="danger" />
+            </button>
+          </view>
+        </view>
+        <text class="calHintNote">至少 3 个控制点和 2 个核验点，误差 ≤ 10 米</text>
+        <text wx:if="{{validationError}}" class="sdvNotice calMsg" role="status">{{validationError}}</text>
+      </view>
+      <view wx:if="{{notice}}" class="sdvGuideTip calMsg" role="status">
+        <view class="sdvGuideDot"></view>
+        <text>{{notice}}</text>
+      </view>
+      <text wx:if="{{error}}" class="sdvError calMsg" role="alert">{{error}}</text>
+      <view class="journalPins journalPinsEnd"></view>
     </view>
-    <view wx:if="{{notice}}" class="sdvGuideTip calMsg" role="status">
-      <view class="sdvGuideDot"></view>
-      <text>{{notice}}</text>
-    </view>
-    <text wx:if="{{error}}" class="sdvError calMsg" role="alert">{{error}}</text>
+  </view>
+  <view class="journalGrass">
+    <image src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
   </view>
 
   <view class="sdvStickyBar calSticky">
     <view class="calStickyRow">
-      <button class="sdvBtn sdvBtnGreen" hover-class="sdvPressed" bindtap="save" disabled="{{!canSave || busy}}" loading="{{busy}}">
+      <button class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="save" disabled="{{!canSave || busy}}" loading="{{busy}}">
         <map-icon kind="check" size="16" tone="light" />
         <text>保存</text>
       </button>
-      <button class="sdvBtn sdvBtnWood" hover-class="sdvPressed" bindtap="back">返回</button>
+      <button class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="back">返回</button>
     </view>
   </view>
 </view>
