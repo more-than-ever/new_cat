@@ -1,0 +1,30 @@
+/* Shared by standalone entry points and development tools. Each page keeps natural scroll. */
+.screen.paperPage.journalPage,.sdvScreen.paperPage.journalPage{
+  display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
+  width:100%;min-height:var(--vh,100vh);height:auto;margin:0;padding:0;color:var(--paper-ink);
+  background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px;
+  font-size:calc(15px * var(--font-scale,1));line-height:1.45
+}
+.journalPage.paperPage.sdvNight{background-color:#415342;background-blend-mode:multiply}
+.journalPage.paperPage.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
+.journalPage .journalGrass{min-height:calc(var(--safe-bottom,0px) + 52px);pointer-events:none}
+.journalPage .journalFrame{align-self:center;box-sizing:border-box;width:calc(100% - 16px);max-width:586px;margin-inline:0}
+.journalPage .journalPaper{box-sizing:border-box}
+.journalPage .sdvBtn{overflow-wrap:anywhere;white-space:normal}
+.journalPage .qrPaper{display:flex;flex-direction:column;gap:12px;padding:13px clamp(11px,4vw,24px) 15px}
+.journalPage .qrPanel{max-width:438px}
+.journalPage .paperHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;border-bottom:1px dashed var(--paper-line);padding:0 0 10px}
+.journalPage .paperHeading .sdvIconTitle{display:flex;align-items:center;gap:6px;min-width:0;font-size:calc(18px * var(--font-scale,1));color:var(--paper-ink)}
+.journalPage .qrPad{
+  --code-size:min(calc(var(--vw,100vw) - 66px),320px, max(214px, calc(var(--vh,100vh) - var(--nav-height,64px) - 349px)));
+  box-sizing:border-box;align-self:center;width:var(--code-size);height:var(--code-size);
+  flex:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:13px;
+  background:#fff;color:#472714;overflow:hidden
+}
+.journalPage .codeProgress{color:var(--paper-leaf);font-size:calc(14px * var(--font-scale,1));font-variant-numeric:tabular-nums}
+@media(max-height:660px){
+  .journalPage .journalSky{height:calc(var(--nav-height,64px) + 34px)}
+  .journalPage .qrPaper{padding:10px;gap:8px}
+  .journalPage .paperHeading{padding-bottom:7px}
+  .journalPage .journalGrass{min-height:calc(var(--safe-bottom,0px) + 19px)}
+}

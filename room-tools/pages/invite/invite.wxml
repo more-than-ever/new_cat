@@ -1,50 +1,38 @@
-<view class="screen inviteScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="邀请成员" back="{{true}}" appearance="{{themeMode}}" />
-
-  <view class="inviteWrap">
-    <view class="inviteCenter">
-      <view class="sdvWoodCard invitation">
-        <view class="sdvPlank inviteBanner">
-          <view class="sdvIconTitle">
-            <map-icon kind="code" size="18" tone="leaf" />
-            <text class="inviteTitle">{{mini?'微信小程序码':'房间邀请码'}}</text>
-          </view>
-          <text class="sdvBadge {{code?'sdvBadgeGreen':'sdvBadgeGray'}}">{{code?'可加入':'读取中'}}</text>
-        </view>
-
-        <view class="inviteBody">
-          <text class="inviteNote">{{joinHint || '扫码或输码加入'}}</text>
-
-          <view class="qrBox">
-            <image wx:if="{{image}}" class="roomQr" src="{{image}}" bindtap="sendInviteCode" show-menu-by-longpress="{{mini}}" mode="aspectFit" aria-label="房间邀请二维码" />
-            <view wx:else class="roomQr emptyQr">
-              <text>{{loading?'生成邀请码中…':'邀请码尚未就绪'}}</text>
-            </view>
-          </view>
-
-          <view class="codePlate">
-            <text class="inviteCode {{code.length===4?'spokenNumber':''}}" selectable bindtap="copy">{{code || '—'}}</text>
-            <button class="sdvIconBtn sdvIconBtnSm {{copied?'sdvBtnGreen':'sdvBtnPaper'}}" hover-class="sdvPressed" bindtap="copy" disabled="{{!code}}" aria-label="复制房间码">
-              <map-icon kind="{{copied?'check':'copy'}}" size="17" tone="{{copied?'light':'ink'}}" />
-            </button>
-          </view>
-
-          <button wx:if="{{mini && image}}" class="sdvBtn bridgeButton" bindtap="sendInviteCode">发送小程序码</button>
-          <view class="inviteActions">
-            <button class="sdvBtn sdvBtnGreen" hover-class="sdvPressed" open-type="share" disabled="{{!code || loading}}">
-              <map-icon kind="share" size="18" tone="light" />
-              <text>微信转发</text>
-            </button>
-            <button class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" wx:if="{{error}}" bindtap="load">重新加载</button>
-          </view>
+<view class="screen inviteScreen paperPage journalPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky">
+    <include src="/utils/journal-pals.wxml" />
+    <nav-bar custom="{{true}}" title="邀请成员" back="{{true}}" appearance="{{themeMode}}">
+      <text class="journalTitle">邀请成员</text>
+    </nav-bar>
+  </view>
+  <view class="journalFrame qrPanel">
+    <view class="journalPaper qrPaper">
+      <view class="journalPins"></view>
+      <view class="paperHeading inviteBanner">
+        <view class="sdvIconTitle"><map-icon kind="code" size="19" tone="leaf"/><text>房间号</text></view>
+        <view class="numberRow">
+          <text class="inviteCode {{code.length===4?'spokenNumber':''}}" selectable bindtap="copy">{{code || '—'}}</text>
+          <button class="copyNumber" hover-class="sdvPressed" bindtap="copy" disabled="{{!code}}" aria-label="{{copied?'已复制':'复制房间码'}}">
+            <map-icon kind="{{copied?'check':'copy'}}" size="19" tone="leaf"/>
+          </button>
         </view>
       </view>
-
+      <text wx:if="{{image}}" class="inviteNote">{{joinHint || '扫码或输码加入'}}</text>
+      <view class="qrPad">
+        <image wx:if="{{image}}" class="roomQr" src="{{image}}" bindtap="sendInviteCode" show-menu-by-longpress="{{mini}}" mode="aspectFit" aria-label="房间邀请二维码" />
+        <text wx:else>{{loading?'正在生成邀请码…':'邀请码尚未就绪'}}</text>
+      </view>
       <text wx:if="{{error}}" class="sdvError inviteError" role="alert">{{error}}</text>
+      <button wx:if="{{error}}" class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="load" disabled="{{loading}}">重新加载</button>
+      <button wx:if="{{mini && image}}" class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="sendInviteCode">发送小程序码</button>
+      <button class="sdvBtn bridgeButton {{mini && image || error?'bridgeCream':''}}" hover-class="sdvPressed" open-type="share" disabled="{{!code || loading}}">
+        <map-icon kind="share" size="18" tone="{{mini && image || error?'ink':'light'}}" />
+        <text>转发邀请卡片</text>
+      </button>
+      <view class="journalPins journalPinsEnd"></view>
     </view>
-    <view class="meadowFooterStage meadowBleed14">
-      <image class="fenceMascot" src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
-      <image class="sdvMeadowFooter" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
-    </view>
+  </view>
+  <view class="journalGrass">
+    <image src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
   </view>
 </view>

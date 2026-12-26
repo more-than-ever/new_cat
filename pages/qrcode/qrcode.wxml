@@ -1,54 +1,57 @@
-<view class="sdvScreen codeScreen paperPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
-  <nav-bar pinned="{{true}}" title="现场核验码" back="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}" />
-  <view class="navSpace" style="height:{{navHeight}}px"></view>
-
-  <view class="codeBody">
-    <view class="codeCenter">
-      <view class="sdvWoodCard codeCard">
-        <view class="codePlank">
-          <view class="sdvIconTitle">
-            <map-icon kind="code" size="18" tone="muted" />
-            <text class="codePlankTitle">动态核验</text>
-          </view>
-          <text class="sdvBadge sdvBadgeAmber">{{confirmed?'已核验':devPreview?'15s 示例':seconds>0?seconds+'s':error?'不可用':'更新中'}}</text>
+<view class="sdvScreen codeScreen paperPage journalPage {{themeMode==='night'?'sdvNight sdvDeepNight':themeMode==='dusk'?'sdvNight sdvDusk':nightMode?'sdvNight sdvDeepNight':''}} {{fontScale>1.15?'fontLarge':''}} {{viewportWidth<350?'narrowCanvas':''}}" style="--nav-height:{{navHeight}}px;--font-scale:{{fontScale}};--vw:{{viewportWidth}}px;--vh:{{viewportHeight}}px;--safe-bottom:{{safeBottom}}px">
+  <view class="journalSky">
+    <include src="/utils/journal-pals.wxml" />
+    <nav-bar custom="{{true}}" title="现场核验码" back="{{true}}" preview="{{devPreview}}" appearance="{{themeMode}}">
+      <text class="journalTitle">现场核验码</text>
+    </nav-bar>
+  </view>
+  <view class="codeOutside" catchtap="back" aria-label="点周围返回地图" role="button"></view>
+  <view class="journalFrame qrPanel">
+    <view class="journalPaper qrPaper">
+      <view class="journalPins"></view>
+      <view class="paperHeading">
+        <view class="sdvIconTitle">
+          <map-icon kind="code" size="19" tone="leaf" />
+          <text>动态核验</text>
         </view>
-
-        <view class="qrCard {{devPreview?'demoCard':''}}">
-          <view wx:if="{{devPreview}}" class="qrDemo">
-            <view class="demoArtFrame">
-              <image class="demoArt" src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true" />
-            </view>
-            <text class="demoTitle">演示码</text>
-            <text class="demoCaption">不可扫描</text>
+        <text class="codeProgress {{error && !confirmed?'codeUnavailable':''}}">{{confirmed?'已核验':devPreview?'预览':seconds>0?seconds+' 秒后刷新':error?'不可用':'更新中'}}</text>
+      </view>
+      <view class="qrCard qrPad {{devPreview?'demoCard':''}}">
+        <view wx:if="{{devPreview}}" class="qrDemo">
+          <view class="demoArtFrame">
+            <image class="demoArt" src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true" />
           </view>
-          <view wx:elif="{{image && !seconds}}" class="qrState"><text class="qrLoading">正在更新核验码…</text></view>
-          <image wx:elif="{{image}}" src="{{image}}" mode="aspectFit" class="qr" aria-label="本场现场动态核验码" />
-          <view wx:elif="{{confirmed}}" class="qrState"><text class="qrLoading">已完成核验，请返回地图</text></view>
-          <view wx:elif="{{error}}" class="qrState">
-            <view class="qrStateMark"><map-icon kind="warning" size="22" tone="ink" /></view>
-            <text class="qrLoading">无法展示核验码</text>
-          </view>
-          <view wx:else class="qrState">
-            <view class="loadingPixels" aria-hidden="true"><view></view><view></view><view></view></view>
-            <text class="qrLoading">正在生成…</text>
-          </view>
+          <text class="demoTitle">演示码</text>
+          <text class="demoCaption">不可扫描</text>
         </view>
-
-        <text wx:if="{{error && !confirmed}}" class="sdvError codeError">{{error}}</text>
-
-        <view wx:if="{{!confirmed}}" class="safetyNote">
-          <image wx:if="{{image && seconds>0}}" class="codeBuddy" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true"/>
-          <view wx:else class="safetyMark" aria-hidden="true"><view><map-icon kind="warning" size="22" tone="ink" /></view></view>
-          <text class="safetyCopy">{{image && seconds>0?'双方停稳，让猫扫码':'停下当面扫码 · GPS辅助'}}</text>
+        <view wx:elif="{{image && !seconds}}" class="qrState"><text class="qrLoading">正在更新核验码…</text></view>
+        <image wx:elif="{{image}}" src="{{image}}" mode="aspectFit" class="qr" aria-label="本场现场动态核验码" />
+        <view wx:elif="{{confirmed}}" class="qrState"><text class="qrLoading">已完成核验，请返回地图</text></view>
+        <view wx:elif="{{error}}" class="qrState">
+          <view class="qrStateMark"><map-icon kind="warning" size="22" tone="ink" /></view>
+          <text class="qrLoading">无法展示核验码</text>
         </view>
-
-        <view class="backAction">
-          <pixel-action class="pixelControl" skin="/assets/pixel-v1/button-code-back.png" label="返回地图" tone="plain" font-scale="{{fontScale}}" bindaction="back" />
+        <view wx:else class="qrState">
+          <view class="loadingPixels" aria-hidden="true"><view></view><view></view><view></view></view>
+          <text class="qrLoading">正在生成…</text>
         </view>
       </view>
-    </view>
 
-    <image class="sdvMeadowFooter meadowBleed14" src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
+      <text wx:if="{{error && !confirmed}}" class="sdvError codeError">{{error}}</text>
+
+      <view wx:if="{{!confirmed && !error}}" class="safetyNote">
+        <image wx:if="{{image && seconds>0}}" class="codeBuddy" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true"/>
+        <map-icon wx:else kind="warning" size="20" tone="amber" />
+        <text class="safetyCopy">双方停稳，让猫扫码</text>
+      </view>
+      <view class="backAction">
+        <pixel-action class="pixelControl" skin="/assets/pixel-v1/button-code-back.png" label="返回地图" tone="plain" font-scale="{{fontScale}}" bindaction="back" />
+      </view>
+      <view class="journalPins journalPinsEnd"></view>
+    </view>
+  </view>
+  <view class="journalGrass">
+    <image src="/assets/sdv-v1/meadow-strip.png" mode="widthFix" aria-hidden="true" />
   </view>
   <capture-moment wx:for="{{captureMoments}}" wx:key="key" scene="{{item}}" night="{{nightMode}}" font-scale="{{fontScale}}" />
 </view>
