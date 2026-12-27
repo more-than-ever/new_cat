@@ -144,10 +144,9 @@
 .playerNameRow{display:flex;align-items:center;gap:4rpx;min-width:0;}
 .playerName{display:block;min-width:0;font-size:calc(16px * var(--font-scale,1));line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .playerLocStatus{display:block;font-size:calc(13px * var(--font-scale,1));line-height:1.35;overflow-wrap:anywhere}
-.playerLocStatus.locReady{color:#2c6122}
 .playerLocStatus.locWait{color:#8c6334}
-.playerLocStatus.locOffline{color:#8c2c1b}
-.playerLocStatus.locReferee{color:#a64d0b}
+.playerLocStatus.locOffline{color:var(--paper-danger)}
+.playerLocStatus.locReferee{color:var(--paper-amber)}
 .memberSimTag{font-size:calc(11px * var(--font-scale,1));line-height:1.35}
 .teamRoleBadge{flex:none;display:flex;align-items:center;gap:2px;font-size:calc(12px * var(--font-scale,1));line-height:1.3}
 .roleBadgeIcon{width:16px;height:16px;flex:none;image-rendering:pixelated}
@@ -156,16 +155,13 @@
 .roleBadgeRef{color:#643417}
 .readyMark{flex:none;width:16px;height:20px;display:flex;align-items:center;justify-content:center}
 .hostMark{flex:none;width:14px;height:14px;display:flex;align-items:center;justify-content:center}
-.readyDot{color:#6b4d2b;font-size:16px;line-height:1;}
 .playerCard.isOffline{opacity:.9}
 .roomBodyScroll .playerCard:active{background:var(--sheet-halo)}
-.isOffline .readyDot{font-size:20rpx;color:#8a4326}
 .roomScreen .rosterGrid .playerCard{border:0;border-top:1px dashed var(--sheet-rule);border-image:none;background:none;color:var(--sheet-ink)}
 .roomScreen .rosterGrid .hostMark,.roomScreen .rosterGrid .readyMark{background:none;border:0}
 .roomScreen.sdvNight .rosterGrid .playerName{color:var(--sheet-ink)}
 .roomScreen.sdvNight .rosterGrid .roleBadgeCat,.roomScreen.sdvNight .rosterGrid .roleBadgeRef{color:var(--sheet-nut)}
 .roomScreen.sdvNight .rosterGrid .roleBadgeMouse{color:var(--sheet-ready)}
-.roomScreen .rosterGrid .playerLocStatus.locReady{color:var(--sheet-ready)}
 .roomScreen .rosterGrid .playerLocStatus.locWait,.roomScreen .rosterGrid .memberSimTag{color:var(--sheet-hint)}
 .roomDangerBar{display:flex;align-items:center;justify-content:center;gap:16px}
 .roomDangerBtn{flex:0 1 auto;min-width:0;min-height:42px;padding:4px 8px;font-size:calc(13px * var(--font-scale,1))}
@@ -175,15 +171,15 @@
 .roomScreen .readyBody .roomDangerBtn+.roomDangerBtn{color:#732913}
 .roomScreen.sdvNight .readyBody .roomDangerBtn{color:#e8dfcb}
 .roomScreen.sdvNight .readyBody .roomDangerBtn+.roomDangerBtn{color:#ffb798}
-.emptyRoster{padding:20rpx 14rpx;text-align:center;font-size:calc(24rpx * var(--font-scale,1));color:#5e4c3c;}
 .inviteQrBody{display:flex;flex-direction:column;align-items:center;gap:8px;}
-.inviteQrBox{width:184px;height:184px;padding:8px;background:#fffdf6;border:2px solid #7b3c14;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
+.inviteQrBox{width:184px;height:184px;padding:8px;background:white;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
 .inviteQrImg{width:100%;height:100%;display:block;}
 .inviteQrLoading,.inviteQrHint{font-size:calc(22rpx * var(--font-scale,1));line-height:1.35;color:#5e4c3c;text-align:center;}
 .inviteQrCodeRow{padding:2px 0;}
 .inviteQrCode{font-size:calc(23px * var(--font-scale,1));color:var(--paper-amber);letter-spacing:2px;font-variant-numeric:tabular-nums;}
 .inviteQrActions{width:100%;display:flex;gap:8px;}
 .inviteQrActions button{min-height:44px;flex:1 1 0;min-width:0;gap:5px;}
+.roomScreen .inviteQrActions .sdvBtnPaper{background:none;border:0;box-shadow:none;color:var(--paper-ink)}
 .stickyHint{display:block;text-align:center;font-size:calc(13px * var(--font-scale,1));line-height:1.4;color:#2c6122;margin-bottom:5px}
 .roomActions{display:flex;flex-direction:row;align-items:stretch;gap:18rpx;}
 .roomActions .pixelControl{flex:1 1 0;min-width:0;}
@@ -199,7 +195,6 @@
 .sdvNight .readyMapPlaceholder{background:#3c2d1f;color:#d8c29e;}
 .sdvNight .readyMapName,.sdvNight .hostModeTitle{color:#faecd0;}
 .sdvNight .readyMapSummary,.sdvNight .hostModeDesc{color:#d8c29e;}
-.sdvNight .playerLocStatus.locReady{color:#9be889}
 .sdvNight .playerLocStatus.locWait{color:#d8c29e}
 .sdvNight .playerLocStatus.locOffline{color:#f5a393}
 .sdvNight .playerLocStatus.locReferee{color:#ffd269}
@@ -219,7 +214,6 @@
 .sdvNight.sdvDeepNight .sdvBadgeAction{background:#261d12;border-color:#594020;box-shadow:none;color:#c29c64;}
 .sdvNight.sdvDeepNight .venueInfoName,.sdvNight.sdvDeepNight .ruleMetricNum,.sdvNight.sdvDeepNight .ruleMetricVal,.sdvNight.sdvDeepNight .teamSuggestRange,.sdvNight.sdvDeepNight .teamFieldTitle,.sdvNight.sdvDeepNight .teamInputBox .teamValue,.sdvNight.sdvDeepNight .teamInputBox input.editing,.sdvNight.sdvDeepNight .targetControlLabel,.sdvNight.sdvDeepNight .readyMapName,.sdvNight.sdvDeepNight .hostModeTitle{color:#cfc3af;}
 .sdvNight.sdvDeepNight .ruleMetricLabel,.sdvNight.sdvDeepNight .teamSuggestLabel,.sdvNight.sdvDeepNight .teamFieldSub,.sdvNight.sdvDeepNight .rosterFlexCopy,.sdvNight.sdvDeepNight .teamModalHint,.sdvNight.sdvDeepNight .venueInfoMeta,.sdvNight.sdvDeepNight .venueInfoArrow,.sdvNight.sdvDeepNight .kickTip,.sdvNight.sdvDeepNight .teamInputBox .teamPlaceholder,.sdvNight.sdvDeepNight .targetControlHint,.sdvNight.sdvDeepNight .readyMapSummary,.sdvNight.sdvDeepNight .hostModeDesc,.sdvNight.sdvDeepNight .ruleMetricSep{color:var(--paper-muted);}
-.sdvNight.sdvDeepNight .ruleMetricVal.metricHighlight,.sdvNight.sdvDeepNight .playerLocStatus.locReady{color:#7fb574;}
 .sdvNight.sdvDeepNight .playerLocStatus.locWait{color:#8f8474}
 .sdvNight.sdvDeepNight .playerLocStatus.locOffline{color:#c97363}
 .sdvNight.sdvDeepNight .playerLocStatus.locReferee{color:#c29c64}
@@ -256,9 +250,9 @@
 .fontLarge .readyMapMetaWrap{flex:1;justify-content:space-between}
 .fontLarge .rosterGrid{grid-template-columns:1fr}
 .fontLarge .teamInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.fontLarge .teamField:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fontLarge .teamInputs:not(.createTeams) .teamField:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fontLarge .teamField:last-child .teamFieldHead{margin-bottom:0}
-.fontLarge .teamReadOnlyBox{width:36%;flex:none}
+.fontLarge .teamInputs:not(.createTeams) .teamReadOnlyBox{width:36%;flex:none}
 .fontLarge .ruleMetricBody{gap:4px}.fontLarge .ruleMetricsGrid.ruleMetricsTwo{grid-template-columns:1fr}.fontLarge .ruleSummaryCard .ruleMetricTile{flex-direction:row;justify-content:space-between;gap:6px}.roomScreen.fontLarge .ruleSummaryCard .ruleMetricTile+.ruleMetricTile{border-left:0;border-top:1px dashed var(--sheet-rule)}
 .fontLarge .hostModeGrid{grid-template-columns:1fr}
 .fontLarge .roomActions{flex-direction:column;gap:6px}
@@ -322,12 +316,12 @@
 .sdvScreen.roomScreen.journalLobby .journalPaper{
  flex:1;display:flex;flex-direction:column;min-height:0;
  padding:4px clamp(8px,2.6vw,15px) 5px;border:2px solid var(--bridge-walnut);
- box-shadow:inset 0 3px var(--paper-glint),inset 0 -2px var(--paper-line)
+ box-shadow:none
 }
-.journalLobby .readyBody .inviteCard{padding:1px 0 9px;gap:0;border-bottom:1px solid var(--paper-line)}
+.journalLobby .readyBody .inviteCard{padding:1px 0 12px;gap:0;border-bottom:1px dashed var(--paper-line)}
 .journalLobby .inviteTopRow .sdvIconTitle,.journalLobby .rosterHeading .sdvIconTitle,.journalLobby .readyMapName{font-weight:700}
 .journalLobby .inviteBadgeGroup{display:flex;align-items:center;gap:4px}
-.journalLobby .rosterJump{color:var(--paper-leaf);font-size:calc(13px * var(--font-scale));min-height:32px;padding:0 0 0 5px}
+.journalLobby .rosterJump{color:var(--paper-leaf);font-size:calc(14px * var(--font-scale));min-height:40px;padding:0 0 0 5px}
 .journalLobby .inviteCard .roomCode.shortCode{color:var(--paper-amber);font-weight:700;font-size:clamp(35px,11vw,48px);letter-spacing:3px;line-height:1.1}
 .journalLobby .codeIconGroup{gap:2px;margin-left:auto}
 .journalLobby .readyBody .codeIconGroup .sdvIconBtnSm{box-shadow:inset 1px 0 var(--paper-line);border-radius:0}
@@ -337,12 +331,13 @@
 .journalLobby .readyMapAction{color:var(--paper-leaf);font-weight:700}
 .journalLobby .readyMapFrame{margin-bottom:3px;clip-path:var(--bridge-cut)}
 .journalLobby .readyBody .ruleSummaryCard{padding:0 0 7px;border-top:0}
-.journalLobby .readyBody .ruleSummaryCard #roomRules{justify-content:flex-start;padding:0;min-height:37px;font-size:calc(16px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
-.journalLobby .ruleMetricsGrid{border-top:1px solid var(--paper-line);padding-top:6px}
+.journalLobby .readyBody .ruleSummaryCard #roomRules{justify-content:flex-start;padding:0;min-height:44px;font-size:calc(16px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
+.journalLobby .ruleMetricsGrid{padding:0 0 5px}
 .journalLobby .lobbySheet .rosterCard{border-top:1px solid var(--paper-line);padding-top:6px}
 .journalLobby .readyTally{margin-left:6px;font-size:calc(13px * var(--font-scale));color:var(--paper-leaf)}
 .journalLobby .rosterHeading{padding-bottom:6px}
-.journalLobby .rosterGrid .playerCard,.journalLobby .rolesToggle{border-top:1px solid var(--paper-line)}
+.journalLobby .rosterGrid .playerCard{border-top:0;min-height:50px}
+.journalLobby .rolesToggle{border-block:1px dashed var(--paper-line)}
 .journalLobby .roomDangerBar{border-top:1px solid var(--paper-line);margin:2px 0 0;background:var(--paper)}
 .journalLobby .roomFooterBar.sdvStickyBar{padding:7px 12px calc(7px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));border:none;background:transparent}
 .journalLobby .roomFooterBar .stickyHint{padding:4px 10px;margin-bottom:6px;background:var(--paper);color:var(--paper-ink);clip-path:var(--bridge-cut)}
@@ -366,13 +361,18 @@
 .fieldHeading,.totalLine,.totalStepper,.splitSummary,.splitCount,.splitEdit,.totalStep,.hostModeInfo{display:flex;align-items:center}
 .journalCreate .fieldHeading{gap:8px;font-size:calc(clamp(18px,5.7vw,23px) * var(--font-scale));font-weight:700;line-height:1.4;color:var(--paper-ink)}
 .journalCreate .totalLine{justify-content:space-between;gap:6px}
-.totalTitle{font-size:calc(16px * var(--font-scale));font-weight:700;padding:5px 8px;background:var(--paper-sunk);color:var(--paper-ink)}
-.totalStepper{flex:auto;max-width:210px;justify-content:space-between;gap:3px}
+.teamRatio{width:56%}.teamEnds{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.splitBar{height:5px;display:flex;gap:2px;margin-top:5px}
+.splitBar view{background:#c55918}
+.splitBar view+view{background:#518045}
+.sdvNight .splitBar view{background:#ffa854}
+.sdvNight .splitBar view+view{background:#abd66c}
+.totalStepper{min-width:0;flex:1 1 0;max-width:210px;justify-content:space-between;gap:3px}
 .journalCreate .totalStepper .totalStep{
  flex:none;justify-content:center;min-width:44px;width:44px;height:44px;padding:0 0 3px;
  margin:0;line-height:1;clip-path:var(--bridge-cut);color:#512915;font-weight:700;font-size:26px;
  background:#ffcf54;border:2px solid var(--bridge-edge);border-radius:0;
- box-shadow:inset 0 3px #fff5b4,inset 0 -4px #c2711a,inset 3px 0 #ffe895,inset -3px 0 #f6a329
+ box-shadow:inset 0 -3px #c2711a
 }
 .totalStep[disabled]{opacity:.5}
 .journalCreate .totalEntry,.journalCreate .totalEntry input{min-width:0;flex:1;height:48px}
@@ -387,7 +387,8 @@
 .splitCount{gap:5px}
 .splitCount image,.hostIcon{width:30px;height:30px;flex:none;image-rendering:pixelated}
 .journalCreate .peopleStep .teamInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.journalCreate .stepCard .venueDropInner{padding:6px 10px;border:1px solid var(--paper-line);background:var(--paper-sunk);min-height:54px;gap:9px;box-shadow:inset 0 -2px var(--paper-line),inset 0 2px var(--paper-glint)}
+.journalCreate .peopleStep .teamFieldHead{min-height:25px}
+.journalCreate .stepCard .venueDropInner{padding:6px 10px;border:1px solid var(--paper-line);background:var(--paper-sunk);min-height:54px;gap:9px;box-shadow:none}
 .journalCreate .venueThumb{height:34px;width:55px;flex:none;clip-path:var(--bridge-cut)}
 .journalCreate .stepCard .venueDropValue{font-size:calc(17px * var(--font-scale));font-weight:600;white-space:normal;overflow-wrap:anywhere}
 .journalCreate .stepCard .venueDropArrow{color:var(--paper-ink)}
@@ -412,7 +413,7 @@
  .journalCreate .splitCount{gap:3px}
  .journalCreate .splitCount image{width:22px;height:22px}
  .journalCreate .splitEdit{width:28px}
- .journalCreate .totalTitle{padding:4px;font-size:15px}
+ .journalCreate .totalLine .fieldHeading{gap:4px;font-size:18px;white-space:nowrap}
  .journalCreate .peopleUnit{font-size:18px;margin-left:2px}
  .journalCreate .venueThumb{width:38px}
 }

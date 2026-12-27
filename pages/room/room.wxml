@@ -17,9 +17,8 @@
 <scroll-view class="roomBodyScroll" scroll-y scroll-top="{{roomScrollTop}}" bindscroll="rememberRoomScroll">
 <view class="createBody">
 <view class="stepCard peopleStep">
-<view class="fieldHeading"><map-icon kind="team" size="30" tone="leaf" /><text>人数与目标</text></view>
 <view class="totalLine">
-<text class="totalTitle">总人数</text>
+<view class="fieldHeading"><map-icon kind="team" size="25" tone="leaf"/><text>人数</text></view>
 <view class="totalStepper">
 <button class="totalStep" data-delta="-1" disabled="{{loading || total<=2}}" hover-class="sdvPressed" bindtap="stepTotal" aria-label="减少总人数">−</button>
 <view class="teamInputBox totalEntry">
@@ -30,13 +29,19 @@
 </view>
 </view>
 <button class="splitSummary" bindtap="toggleCreateTeams" hover-class="sdvPressed" aria-expanded="{{teamExpanded}}" aria-label="编辑猫鼠人数与捕鼠目标" disabled="{{loading || teamExpanded && !!teamError}}">
+<view class="teamRatio"><view class="teamEnds">
 <view class="splitCount"><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit"/><text>{{catsCount || '–'}} 猫</text></view>
 <view class="splitCount"><image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit"/><text>{{miceCount || '–'}} 鼠</text></view>
-<view class="splitCount"><map-icon kind="scan" size="18" tone="amber" /><text>抓 {{targetCount || '–'}} 只</text></view>
+</view>
+<view class="splitBar" aria-hidden="true" wx:if="{{catsCount>0 && miceCount>0 && !teamError}}">
+<view style="flex:{{catsCount}}"></view><view style="flex:{{miceCount}}"></view>
+</view>
+</view>
+<view class="splitCount"><text>抓 {{targetCount || '–'}} 只</text></view>
 <view class="splitEdit"><map-icon kind="{{teamExpanded?'chevronUp':'edit'}}" size="17" tone="amber" /></view>
 </button>
 <block wx:if="{{teamExpanded}}">
-<view class="teamInputs">
+<view class="teamInputs createTeams">
 <view class="teamField">
 <view class="teamFieldHead">
 <image class="teamFieldIcon" src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
@@ -119,7 +124,7 @@
 <view aria-role="radio" aria-checked="{{hostMode==='player'}}" class="hostModeOption {{hostMode==='player'?'hostModeActive hostModePlayerActive':''}}" hover-class="sdvPressed" data-mode="player" bindtap="selectHostMode" aria-label="房主参赛，手机按队伍视野，授权电脑可看全场">
 <image class="hostIcon" mode="aspectFit" src="/assets/sdv-v1/team-cat.png" aria-hidden="true" />
 <view class="modeText">
-<text class="hostModeTitle">房主参赛</text>
+<text class="hostModeTitle">一起参赛</text>
 <text wx:if="{{hostExpanded}}" class="hostModeDesc">手机按队伍视野 · 占 1 个名额</text>
 </view>
 <view class="modeRadio {{hostMode==='player'?'modeChosen':''}}" aria-hidden="true"></view>
@@ -127,7 +132,7 @@
 <view aria-role="radio" aria-checked="{{hostMode==='referee'}}" class="hostModeOption {{hostMode==='referee'?'hostModeActive hostModeRefActive':''}}" hover-class="sdvPressed" data-mode="referee" bindtap="selectHostMode" aria-label="纯裁判模式，全场视野，不占名额">
 <image class="hostIcon" mode="aspectFit" src="/assets/sdv-v1/field-whistle.svg" aria-hidden="true" />
 <view class="modeText">
-<text class="hostModeTitle">纯裁判模式</text>
+<text class="hostModeTitle">只当裁判</text>
 <text wx:if="{{hostExpanded}}" class="hostModeDesc">全场视野 · 不占名额</text>
 </view>
 <view class="modeRadio {{hostMode==='referee'?'modeChosen':''}}" aria-hidden="true"></view>
@@ -168,8 +173,8 @@
 </view>
 <view class="inviteBadgeGroup">
 <text wx:if="{{hostMode==='referee'}}" class="sdvBadge sdvBadgeAmber">{{isReferee?'主持裁判':'裁判局'}}</text>
-<text class="sdvBadge {{connection==='实时连接'?'sdvBadgeGreen':'sdvBadgeBlue'}}">{{devPreview?'预览':connection==='实时连接'?'在线':connection || '同步中'}}</text>
-<button wx:if="{{roster.length}}" class="rosterJump" bindtap="showRoster" hover-class="sdvPressed">看成员 ↓</button>
+<text wx:if="{{devPreview || connection && connection!=='实时连接' && connection!=='轮询同步'}}" class="sdvBadge sdvBadgeAmber">{{devPreview?'预览':connection}}</text>
+<button wx:if="{{roster.length}}" class="rosterJump" bindtap="showRoster" hover-class="sdvPressed">成员 {{roster.length}} ↓</button>
 </view>
 </view>
 <view class="codeRow">
@@ -181,7 +186,7 @@
 <button class="sdvIconBtn sdvIconBtnSm sdvBtnPaper" hover-class="sdvPressed" bindtap="invite" disabled="{{!code}}" aria-label="分享微信小程序码">
 <map-icon kind="code" size="20" tone="ink" />
 </button>
-<button class="sdvBtn sdvBtnSm bridgeButton codeShareBtn" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}" aria-label="微信转发邀请">
+<button class="sdvBtn sdvBtnSm bridgeButton codeShareBtn {{canStart?'bridgeCream':''}}" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}" aria-label="微信转发邀请">
 <text>邀请</text>
 </button>
 </view>
@@ -202,7 +207,7 @@
 <map wx:if="{{venue && mapPreviewLat}}" id="readyVenueMap" class="readyVenueMap" latitude="{{mapPreviewLat}}" longitude="{{mapPreviewLng}}" scale="{{mapPreviewScale}}" polygons="{{mapPreviewPolygons}}" circles="{{mapPreviewCircles}}" markers="{{mapPreviewMarkers}}" enable-scroll="{{false}}" enable-zoom="{{false}}" enable-rotate="{{false}}" show-location="{{!devPreview && !isReferee && !foregroundDenied && !needSetting}}" />
 <view wx:else class="readyMapPlaceholder">
 <map-icon kind="pin" size="18" tone="ink" />
-<text>点此查看场地范围与集合点</text>
+<text>查看范围与集合点</text>
 </view>
 </view>
 </view>
@@ -269,9 +274,9 @@
 <map-icon kind="crown" size="10" tone="amber" />
 </view>
 </view>
-<text wx:if="{{item.simulated}}" class="memberSimTag">演练 · 模拟成员</text>
+<text wx:if="{{item.simulated}}" class="memberSimTag">模拟成员</text>
 <text wx:if="{{item.isReferee}}" class="playerLocStatus locReferee">主持裁判 · 不占名额</text>
-<text wx:else class="playerLocStatus {{item.ready && item.startReady!==false?'locReady':item.presence==='reconnecting'?'locOffline':'locWait'}}">{{item.ready && item.startReady===false?'待刷新定位':item.ready?'已定位就绪':item.presence==='reconnecting'?'已离线':'待定位准备'}}</text>
+<text wx:elif="{{item.presence==='reconnecting' || !item.ready || item.startReady===false}}" class="playerLocStatus {{item.presence==='reconnecting'?'locOffline':'locWait'}}">{{item.presence==='reconnecting'?'正在重连':item.ready?'待刷新定位':'待定位准备'}}</text>
 </view>
 <view wx:if="{{item.isReferee}}" class="teamRoleBadge roleBadgeRef" aria-label="裁判">
 <text>裁判</text>
@@ -280,13 +285,12 @@
 <image class="roleBadgeIcon" src="{{lobbyRoles[item.id]==='cat'?'/assets/sdv-v1/team-cat.png':'/assets/sdv-v1/team-mouse.png'}}" mode="aspectFit" aria-hidden="true" />
 <text>{{lobbyRoles[item.id]==='cat'?'猫':'鼠'}}</text>
 </view>
-<view wx:if="{{!item.isReferee}}" class="readyMark {{item.ready && item.startReady!==false?'isReady':'isWaiting'}}" aria-hidden="true">
-<map-icon wx:if="{{item.ready && item.startReady!==false}}" kind="check" size="13" tone="leaf" />
-<text wx:else class="readyDot">{{item.presence==='reconnecting'?'离':'·'}}</text>
+<view wx:if="{{!item.isReferee && item.ready && item.startReady!==false && item.presence!=='reconnecting'}}" class="readyMark" aria-label="已定位就绪">
+<map-icon kind="check" size="18" tone="leaf" />
 </view>
 </view>
 </view>
-<view wx:if="{{!roster.length}}" class="emptyRoster">点上方按钮邀请成员</view>
+
 </scroll-view>
 </view>
 </view>
@@ -363,8 +367,8 @@ bindclose="closeInviteModal"
 <map-icon kind="{{copyTip==='已复制'?'check':'copy'}}" size="15" tone="ink" />
 <text>{{copyTip==='已复制'?'已复制':350>viewportWidth || fontScale>1.15?'复制':'复制房间码'}}</text>
 </button>
-<button class="sdvBtn sdvBtnSm sdvBtnGreen" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}">
-<map-icon kind="share" size="15" tone="light" />
+<button class="sdvBtn sdvBtnSm {{inviteMini?'sdvBtnPaper':'bridgeButton'}}" hover-class="sdvPressed" open-type="share" disabled="{{!code || devPreview}}">
+<map-icon kind="share" size="15" tone="{{inviteMini?'ink':'light'}}" />
 <text>{{350>viewportWidth || fontScale>1.15?'转发':'微信转发'}}</text>
 </button>
 </view>
@@ -385,7 +389,7 @@ bindcancel="closeTeamModal"
 bindclose="closeTeamModal"
 >
 <view class="teamModalBody">
-<text class="teamModalHint">至少2人开局 · 不少于当前成员（{{participantCount}}人）；修改后保留已准备状态</text>
+<text class="teamModalHint">已有 {{participantCount}} 人参赛，至少 2 人开局。修改后保留准备状态。</text>
 <view class="teamInputs">
 <view class="teamField">
 <view class="teamFieldHead">
