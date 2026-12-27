@@ -20,21 +20,21 @@
 .sdvDusk .gardenScene{filter:brightness(.86) sepia(.18)}
 .gardenPost .invitationCard{width:94%;max-width:500px;margin:-4px auto 0}
 .invitationCard .journalPaper{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.05vh,19px);padding:clamp(16px,4vh,36px) clamp(12px,5vw,32px) clamp(14px,3.5vh,32px);text-align:center}
-.postOrnament,.roomState,.pawRule{display:flex;align-items:center;justify-content:center;gap:11px}
+.postOrnament,.pawRule{display:flex;align-items:center;justify-content:center;gap:11px}
 .postLetter{position:relative;width:clamp(56px,19vw,80px);height:clamp(34px,11.2vw,48px);animation:unseal .52s steps(7,end) both}
 .postLetter image{position:absolute;display:block;left:0;top:0;width:100%;height:auto}
 .postLetter image.postSeal{left:36%;top:31%;width:28%}
 .postOrnament::before,.postOrnament::after{content:"";width:6px;height:6px;background:#ef9b21;box-shadow:-6px 0 #ffd269,6px 0 #ffd269,0 -6px #ffd269,0 6px #ffd269,-9px 9px #72a436,9px 9px #72a436,0 12px #537b32;margin:5px 12px 0}
 .invitationCard .headline{font-weight:700;font-size:clamp(22px,calc(8.2vw * var(--font-scale)),34px)}
-.roomState,.homeLink{color:var(--paper-leaf);font-size:calc(16px * var(--font-scale));font-weight:bold}
-.roomState::before,.roomState::after,.pawRule::before,.pawRule::after{content:"";height:2px;width:26px;background:currentColor;opacity:.65}
+.homeLink{color:var(--paper-leaf);font-size:calc(16px * var(--font-scale));font-weight:bold}
+.pawRule::before,.pawRule::after{content:"";height:2px;width:26px;background:currentColor;opacity:.65}
 .friendInk{display:flex;width:100%;align-items:center;gap:14px;text-align:left;font-size:calc(16px * var(--font-scale));padding:clamp(9px,1.9vh,18px) 0;border-top:1px dashed var(--paper-rim);border-bottom:1px dashed var(--paper-rim)}
 .fillName{display:flex;align-items:center;gap:5px;border-bottom:2px solid var(--paper-amber);flex:1;min-width:0}
 .fillName input{min-width:0;flex:1;height:calc(44px * var(--font-scale));font-size:calc(17px * var(--font-scale));font-weight:bold;color:var(--paper-ink)}
 .joinAdvice{color:var(--paper-muted)}
 .joinAlert{color:var(--paper-amber);font-weight:700}
 .screen .invitationCard .bridgeButton{font-size:calc(22px * var(--font-scale));min-height:clamp(50px,7.4vh,68px);width:96%!important}
-.invitationCard .homeLink{display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;margin:0;padding:7px 12px;line-height:1.4;min-height:44px}
+.friendPage .homeLink,.friendPage .watchActions .watchBack{display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;margin:0;padding:7px 12px;line-height:1.4;min-height:44px}
 .pawRule{color:var(--paper-rim);width:100%}
 .pawRule::before,.pawRule::after{width:32%}
 .pawRule image{display:block;width:23px;height:23px}
@@ -67,7 +67,9 @@
 .answer{font-weight:bold;color:var(--paper-leaf)}
 .watchActions{gap:9px}
 .screen .watchActions .bridgeButton{min-width:0;flex:1.55;width:auto!important;min-height:55px;font-size:calc(18px * var(--font-scale))}
-.screen .watchActions .bridgeCream{flex:1;font-size:calc(16px * var(--font-scale))}
+.screen .watchActions .watchBack{flex:1;min-width:0;min-height:50px;padding:6px 2px;color:var(--paper-muted);font-size:calc(16px * var(--font-scale))}
+.screen .watchActions .watchBack:only-child{color:var(--paper-leaf)}
+.watchBack::after,.friendPage .homeLink::after{border:0}
 @media(max-width:360px){
  .screen .watchActions .bridgeButton{font-size:calc(15px * var(--font-scale));padding-left:3px;padding-right:3px}
  .watchPanel .journalPaper{padding:10px 8px;gap:8px}
@@ -95,7 +97,7 @@
 .longMatch .duration .value{font-variant-numeric:tabular-nums}
 .resultPost .joinAdvice{font-size:calc(14px * var(--font-scale))}
 @media(max-width:360px){
- .scoreField{font-size:calc(12px * var(--font-scale))}
+ .scoreField{font-size:clamp(12px,calc(12px * var(--font-scale)),14px)}
  .summaryRow .value{font-size:clamp(15px,calc(15px * var(--font-scale)),18px)}
  .resultPost .invitationCard .journalPaper{gap:15px}
 }

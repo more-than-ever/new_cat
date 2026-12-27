@@ -15,7 +15,7 @@ const errors = {
   NOT_FOUND:'当前服务还未开放好友分享'
 };
 
-const emptyView = {frame:null,markers:[],lat:null,lng:null,team:'',phase:'',watch:'',age:30};
+const emptyView = {frame:null,markers:[],lat:null,lng:null,team:'',phase:'',watch:'',age:null};
 function validMarker(player) {
   return player && (player.role==='mouse' || player.role==='cat') &&
     Number.isFinite(player.lat) && Math.abs(player.lat)<=90 &&
@@ -45,10 +45,10 @@ function project(data) {
   const {status,watch,frame,ageSeconds} = data;
   const state = {...emptyView,kind:'room',status,watch,report:null,
     invitational:status==='member'||status==='lobby',
-    hint:watch==='noSource'?'房间码仅用于申请参赛，观战请使用场上好友的分享卡片':
-      watch==='locked'?'本场已锁定另一方视角，请返回原邀请':
-      watch==='buffering'?'正在缓冲 · 约 '+data.waitSeconds+' 秒':
-      '等待好友参赛并更新位置，暂停或出局时不显示画面'};
+    hint:watch==='noSource'?'想观战？请从场上好友分享的卡片进入。':
+      watch==='locked'?'已锁定本场观战队伍，请打开原来的邀请。':
+      watch==='buffering'?(Number.isFinite(data.waitSeconds)&&data.waitSeconds>0?'约 '+Math.ceil(data.waitSeconds)+' 秒后可看':'正在等待观战画面…'):
+      '等待好友更新位置。暂停或出局时，画面会暂时关闭。'};
   if (state.invitational || watch!=='watching' || !Array.isArray(frame?.players) || !Number.isFinite(ageSeconds) || ageSeconds < 30) return state;
   const players = frame.players.filter(validMarker);
   const origin = players.find(x => x.self === true);

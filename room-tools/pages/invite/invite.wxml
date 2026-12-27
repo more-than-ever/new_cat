@@ -8,25 +8,25 @@
   <view class="journalFrame qrPanel">
     <view class="journalPaper qrPaper">
       <view class="journalPins"></view>
-      <view class="paperHeading inviteBanner">
+      <view wx:if="{{code}}" class="paperHeading inviteBanner">
         <view class="sdvIconTitle"><map-icon kind="code" size="19" tone="leaf"/><text>房间号</text></view>
         <view class="numberRow">
-          <text class="inviteCode {{code.length===4?'spokenNumber':''}}" selectable bindtap="copy">{{code || '—'}}</text>
-          <button class="copyNumber" hover-class="sdvPressed" bindtap="copy" disabled="{{!code}}" aria-label="{{copied?'已复制':'复制房间码'}}">
+          <text class="inviteCode {{code.length===4?'spokenNumber':''}}" selectable bindtap="copy">{{code}}</text>
+          <button class="copyNumber" hover-class="sdvPressed" bindtap="copy" aria-label="{{copied?'已复制':'复制房间码'}}">
             <map-icon kind="{{copied?'check':'copy'}}" size="19" tone="leaf"/>
           </button>
         </view>
       </view>
       <text wx:if="{{image}}" class="inviteNote">{{joinHint || '扫码或输码加入'}}</text>
-      <view class="qrPad">
+      <view wx:if="{{image || !error}}" class="qrPad">
         <image wx:if="{{image}}" class="roomQr" src="{{image}}" bindtap="sendInviteCode" show-menu-by-longpress="{{mini}}" mode="aspectFit" aria-label="房间邀请二维码" />
         <text wx:else>{{loading?'正在生成邀请码…':'邀请码尚未就绪'}}</text>
       </view>
       <text wx:if="{{error}}" class="sdvError inviteError" role="alert">{{error}}</text>
-      <button wx:if="{{error}}" class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="load" disabled="{{loading}}">重新加载</button>
+      <button wx:if="{{error && roomId}}" class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="load" disabled="{{loading}}">重新加载</button>
       <button wx:if="{{mini && image}}" class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="sendInviteCode">发送小程序码</button>
-      <button class="sdvBtn bridgeButton {{mini && image || error?'bridgeCream':''}}" hover-class="sdvPressed" open-type="share" disabled="{{!code || loading}}">
-        <map-icon kind="share" size="18" tone="{{mini && image || error?'ink':'light'}}" />
+      <button wx:if="{{code}}" class="sdvBtn bridgeButton {{mini && image?'bridgeCream':''}}" hover-class="sdvPressed" open-type="share" disabled="{{loading}}">
+        <map-icon kind="share" size="18" tone="{{mini && image?'ink':'light'}}" />
         <text>转发邀请卡片</text>
       </button>
       <view class="journalPins journalPinsEnd"></view>

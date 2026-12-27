@@ -27,9 +27,8 @@
         </view>
       </view>
       <view class="headline">{{status==='member'?'你已在房间中':'好友邀请你一起玩'}}</view>
-      <view wx:if="{{status==='lobby'}}" class="roomState">房间准备中</view>
       <view class="entryRow" wx:if="{{status==='lobby'}}"><template is="entrant" data="{{nickname:nickname}}" /></view>
-      <view wx:if="{{status==='lobby'}}" class="joinAdvice">现在可直接加入，开局后需房主同意。</view>
+      <view wx:if="{{status==='lobby'}}" class="joinAdvice">开局后，参赛需房主同意。</view>
       <view wx:if="{{notice}}" class="joinAlert">{{notice}}</view>
       <button class="sdvBtn bridgeButton" bindtap="act" disabled="{{busy}}">{{busy?'正在确认…':status==='member'?'进入房间':'直接加入房间'}}</button>
       <button class="homeLink" bindtap="home">回到首页 <map-icon kind="chevronRight" size="16" tone="green"/></button>
@@ -41,7 +40,7 @@
     <view class="watchBar">
       <view wx:if="{{watch==='noSource'}}">本场已开始 · 参赛需审批</view>
       <block wx:else>
-        <view class="delay"><map-icon kind="eye" tone="paper" size="19"/>只读观战 · 延迟 {{age}} 秒</view>
+        <view class="delay"><map-icon kind="eye" tone="paper" size="19"/>只读观战 · {{frame?'延迟 '+age+' 秒':'至少延迟 30 秒'}}</view>
         <text wx:if="{{frame}}">{{team}}视角</text>
       </block>
     </view>
@@ -55,18 +54,18 @@
         <view wx:if="{{frame}}" class="score"><text>{{phase}}</text><text>已抓 {{frame.captured}} / {{frame.target}}</text></view>
         <block wx:if="{{status==='open' && applyOpen}}">
           <template is="entrant" data="{{nickname:nickname}}" />
-          <view class="watchInfo">提交后等待房主同意，申请保留 5 分钟</view>
+          <view class="watchInfo">由房主审批，申请最多保留 5 分钟</view>
         </block>
         <view wx:elif="{{status==='open' && watch!=='noSource'}}" class="watchInfo">观战不上报你的位置，参赛需房主同意。</view>
-        <view wx:elif="{{status==='approved'}}" class="answer">房主已同意，请进入房间</view>
-        <view wx:elif="{{status==='closed'}}" class="watchInfo">本场不允许中途加入{{watch==='noSource'?'':'，可以继续观战'}}</view>
-        <view wx:elif="{{status==='pending'}}" class="answer">已申请 · 等待房主同意，申请保留 5 分钟</view>
-        <view wx:elif="{{status==='rejected'}}" class="watchInfo">房主未同意本次申请{{watch==='noSource'?'':'，可以继续观战'}}</view>
+        <view wx:elif="{{status==='approved'}}" class="answer">房主已同意你的申请</view>
+        <view wx:elif="{{status==='closed'}}" class="watchInfo">本场不允许中途加入{{frame?'，可以继续观战':''}}</view>
+        <view wx:elif="{{status==='pending'}}" class="answer">等待房主审批 · 申请最多保留 5 分钟</view>
+        <view wx:elif="{{status==='rejected'}}" class="watchInfo">房主未同意本次申请{{frame?'，可以继续观战':''}}</view>
         <view wx:if="{{notice}}" class="joinAlert">{{notice}}</view>
         <view class="watchActions">
-          <button wx:if="{{applyOpen}}" class="sdvBtn bridgeButton bridgeCream" bindtap="cancelEntry" disabled="{{busy}}">取消</button>
-          <button wx:else class="sdvBtn bridgeButton bridgeCream" bindtap="home">回到首页</button>
-          <button wx:if="{{status==='open' && !applyOpen}}" class="sdvBtn bridgeButton" bindtap="beginEntry">申请参赛 〉</button>
+          <button wx:if="{{applyOpen}}" class="watchBack" bindtap="cancelEntry" disabled="{{busy}}">取消</button>
+          <button wx:else class="watchBack" bindtap="home">回到首页</button>
+          <button wx:if="{{status==='open' && !applyOpen}}" class="sdvBtn bridgeButton" bindtap="beginEntry">申请参赛</button>
           <button wx:elif="{{status==='open'}}" class="sdvBtn bridgeButton" bindtap="submitEntry" disabled="{{busy}}">{{busy?'正在提交…':'提交申请'}}</button>
           <button wx:elif="{{status==='approved'}}" class="sdvBtn bridgeButton" bindtap="act" disabled="{{busy}}">{{busy?'正在确认…':'进入房间'}}</button>
         </view>
@@ -95,11 +94,11 @@
   <view wx:else class="sdvWoodCard shareSheet">
     <view wx:if="{{error}}" class="standby">
       <text>{{error}}</text>
-      <button wx:if="{{!expired}}" class="sdvBtn sdvBtnPaper" bindtap="load">重新加载</button>
+      <button wx:if="{{!expired}}" class="sdvBtn bridgeButton" bindtap="load">重新加载</button>
     </view>
     <view wx:else class="standby">{{consentOpen?'请阅读并确认须知':'正在打开好友分享…'}}</view>
   </view>
-  <button wx:if="{{error || !kind}}" class="sdvBtn sdvBtnPaper" bindtap="home">回到首页</button>
+  <button wx:if="{{error || !kind}}" class="homeLink" bindtap="home">回到首页</button>
   <sdv-modal visible="{{consentOpen}}" mode="dialog" title="户外安全与用户隐私须知" showCancel="{{true}}" cancelText="暂不" confirmText="同意并继续" confirmTone="green" confirmOpenType="{{needWxPrivacy?'agreePrivacyAuthorization':''}}" confirmId="agree-btn" fontScale="{{fontScale}}" bindconfirm="confirmConsent" bindcancel="closeConsent" bindclose="closeConsent">
     <safety-copy night="{{nightMode}}" contract-name="{{privacyContractName}}" />
   </sdv-modal>
