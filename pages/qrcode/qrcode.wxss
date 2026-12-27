@@ -13,7 +13,8 @@
 .demoArtFrame{width:72%;max-width:175px;display:flex;align-items:center}
 .demoArt{display:block;width:100%;height:auto;image-rendering:pixelated}
 .demoTitle{font-size:calc(17px * var(--font-scale,1));font-weight:700}
-.demoCaption{color:var(--paper-muted)}
+.codeScreen .codeProgress{text-align:center;font-weight:700}
+.codeScreen .qrPaper{padding-top:18px}
 .qrState{max-width:100%;font-size:calc(15px * var(--font-scale,1));overflow-wrap:anywhere}
 .loadingPixels{display:flex;gap:8px}
 .loadingPixels view{width:10px;height:10px;background:#4a943b;border:1px solid #296029;animation:waiting .84s ease-in-out infinite}
@@ -24,7 +25,7 @@
 .codeScreen .codeError{margin:0;overflow-wrap:anywhere}
 .codeScreen .safetyNote{display:flex;justify-content:center;align-items:center;gap:7px;text-align:center;color:var(--paper-muted)}
 .codeScreen .backAction{--action-plain-bi:none;--action-plain-bg:var(--paper-sunk);--action-plain-color:var(--paper-ink)}
-.codeScreen .codeUnavailable{color:var(--paper-danger,#aa411e)}
+.codeScreen .qrLoading{text-align:center}
 .codeScreen.sdvNight .codeUnavailable{color:#ffb397}
 .codeScreen .codeBuddy{flex:none;margin:0}
 @media(max-height:660px){.demoArtFrame{max-width:128px}}
