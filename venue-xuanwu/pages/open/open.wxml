@@ -1,1 +1,4 @@
-<view class="loading">正在打开场地地图…</view>
+<view class="mapOpening" role="status">
+  <image src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true"/>
+  <text>正在打开玄武湖地图…</text>
+</view>

@@ -10,15 +10,16 @@
       <view class="journalPins"></view>
       <view class="devIntro">
         <text class="devNote">演示数据 · 不连接真实对局</text>
-        <button class="sdvBtn bridgeButton venuePreviewEntry" bindtap="openSupplyPreview">补给点位模拟</button>
-        <button class="sdvBtn bridgeButton bridgeCream venuePreviewEntry" bindtap="openVenue">场地地图导览</button>
+        <view class="previewGrid">
+          <button class="previewItem toolEntry" bindtap="openSupplyPreview">补给点位模拟</button>
+          <button class="previewItem toolEntry" bindtap="openVenue">场地地图导览</button>
+        </view>
       </view>
 
       <view wx:for="{{groups}}" wx:key="title" class="previewGroup">
         <text class="sdvSectionTitle groupTitle">{{item.title}}</text>
         <view class="previewGrid">
           <button wx:for="{{item.items}}" wx:for-item="entry" wx:key="id" class="previewItem" hover-class="sdvPressed" data-id="{{entry.id}}" bindtap="open">
-            <text class="entryNumber">{{index+1}}</text>
             <text class="entryTitle">{{entry.label}}</text>
             <view class="entryArrow"><map-icon kind="chevronRight" size="14" tone="ink" /></view>
           </button>
@@ -26,14 +27,14 @@
       </view>
 
       <view class="devToolsCard">
-        <text class="sdvSectionTitle groupTitle">地图位置标定 · 开发预览</text>
+        <text class="sdvSectionTitle groupTitle">地图与定位</text>
         <view class="devActionList">
           <button class="previewItem toolEntry" hover-class="sdvPressed" data-map="seu-jiulonghu-v1" bindtap="openCampus">九龙湖 · 定位演示</button>
           <button class="previewItem toolEntry" hover-class="sdvPressed" data-map="seu-sipailou-v1" bindtap="openCampus">四牌楼 · 定位演示</button>
           <button class="previewItem toolEntry" hover-class="sdvPressed" bindtap="simulateJiulonghu">九龙湖 · 电脑模拟本人定位</button>
           <button class="previewItem toolEntry" hover-class="sdvPressed" bindtap="simulateJiulonghuBoundary">九龙湖 · 东北校界模拟</button>
-          <button class="previewItem toolEntry" hover-class="sdvPressed" bindtap="openCalibration">地图位置标定 · 开发预览</button>
-          <button class="previewItem toolEntry" hover-class="sdvPressed" bindtap="openVenueEditor">集合点与多边形 · 开发预览</button>
+          <button class="previewItem toolEntry" hover-class="sdvPressed" bindtap="openCalibration">地图位置标定</button>
+          <button class="previewItem toolEntry" hover-class="sdvPressed" bindtap="openVenueEditor">集合点与多边形</button>
         </view>
       </view>
 

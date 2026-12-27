@@ -10,7 +10,7 @@
       <view class="journalPins"></view>
       <view class="calHead">
         <text class="calTitle">{{venueName}}</text>
-        <text class="sdvBadge sdvBadgeGreen">GCJ-02 标定</text>
+        <text class="calBase">GCJ-02</text>
       </view>
 
       <view class="sdvPillGroup calStepTabs">
@@ -42,7 +42,7 @@
           <map id="controlMap" class="controlMap" latitude="{{centerLat}}" longitude="{{centerLng}}" scale="17" enable-rotate="{{false}}" show-location="{{false}}" />
           <view class="mapCross" aria-hidden="true"><map-icon kind="target" size="22" tone="ink" /></view>
         </view>
-        <view class="calActions">
+        <view wx:if="{{!devPreview && owner && pending}}" class="calActions">
           <button class="sdvBtn sdvBtnGreen sdvBtnSm" hover-class="sdvPressed" bindtap="addMap" disabled="{{!pending || busy || devPreview || !owner}}">
             <map-icon kind="locate" size="15" tone="light" />
             <text>十字绑定</text>
@@ -62,12 +62,12 @@
           <view wx:for="{{displayPoints}}" wx:key="index" class="calRow">
             <text class="sdvBadge {{item.kind==='control'?'sdvBadgeGreen':'sdvBadgeBlue'}}">{{item.kind==='control'?'控制':'核验'}}</text>
             <text class="calCoord">{{item.index+1}} · {{item.latText}}, {{item.lngText}}</text>
-            <button class="sdvIconBtn sdvIconBtnSm sdvBtnPaper calRemoveBtn" hover-class="sdvPressed" data-index="{{item.index}}" bindtap="remove" disabled="{{busy}}" aria-label="移除">
+            <button wx:if="{{owner && !devPreview}}" class="sdvIconBtn sdvIconBtnSm sdvBtnPaper calRemoveBtn" hover-class="sdvPressed" data-index="{{item.index}}" bindtap="remove" disabled="{{busy}}" aria-label="移除">
               <map-icon kind="trash" size="15" tone="danger" />
             </button>
           </view>
         </view>
-        <text class="calHintNote">至少 3 个控制点和 2 个核验点，误差 ≤ 10 米</text>
+        <text class="calHintNote">至少 3 个控制点、2 个独立核验点，误差 ≤ 10 米</text>
         <text wx:if="{{validationError}}" class="sdvNotice calMsg" role="status">{{validationError}}</text>
       </view>
       <view wx:if="{{notice}}" class="sdvGuideTip calMsg" role="status">
@@ -83,8 +83,9 @@
   </view>
 
   <view class="sdvStickyBar calSticky">
-    <view class="calStickyRow">
-      <button class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="save" disabled="{{!canSave || busy}}" loading="{{busy}}">
+    <view wx:if="{{devPreview}}" class="calPreview">演示模式 · 不读 GPS，不提交标定</view>
+    <view class="calStickyRow {{devPreview || !owner?'calBackOnly':''}}">
+      <button wx:if="{{owner && !devPreview}}" class="sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="save" disabled="{{!canSave || busy}}" loading="{{busy}}">
         <map-icon kind="check" size="16" tone="light" />
         <text>保存</text>
       </button>

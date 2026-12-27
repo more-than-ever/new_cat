@@ -1,1 +1,4 @@
-<view>正在准备校园模型…</view>
+<view class="mapOpening" role="status">
+  <image src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true"/>
+  <text>正在打开九龙湖 3D 模型…</text>
+</view>
