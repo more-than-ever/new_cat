@@ -1,3 +1,4 @@
-<view class="sprite sprite-{{kind}}" style="width:{{size}}px;height:{{size}}px" aria-hidden="true">
-  <image class="trailArt" mode="aspectFit" src="/assets/sdv-v1/trail-icons.png" />
+<view class="sprite sprite-{{kind}}" style="--unit:{{size}}px" aria-hidden="true">
+  <image class="trailArt" src="/assets/sdv-v1/trail-icons.png" />
+  <image wx:if="{{kind==='pals'}}" class="trailArt mouse" src="/assets/sdv-v1/trail-icons.png" />
 </view>

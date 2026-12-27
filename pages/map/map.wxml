@@ -279,36 +279,37 @@
 <view class="sheetGrip" bindtouchstart="sheetTouchStart" bindtouchend="sheetTouchEnd"><view class="drawerHandle"></view></view>
 <view class="drawerHeader">
 <block wx:if="{{hostPanel && drawerTab==='control'}}">
-<pixel-glyph wx:if="{{isReferee}}" kind="crown" size="24" tone="amber" />
-<image wx:else class="drawerLogo" src="{{match.myRole==='mouse'?'/assets/sdv-v1/team-mouse.png':'/assets/sdv-v1/team-cat.png'}}" mode="aspectFit" aria-hidden="true" />
+<trail-icon wx:if="{{isReferee}}" kind="crown" size="24" />
+<image wx:elif="{{match.myRole==='mouse'}}" class="drawerLogo" src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true" />
+<trail-icon wx:else kind="controlCat" size="29" />
 </block>
 <image wx:else class="drawerLogo" src="/assets/sdv-v1/drawer-title.png" mode="aspectFit" />
 <text class="drawerHeaderTitle"><block wx:if="{{hostPanel && drawerTab==='control'}}"><text class="controlBrand">猫鼠行迹 · </text>{{isReferee?'裁判控场台':'房主控场台'}}</block><block wx:else>{{terminal?'本场复盘':'活动战况'}}</block></text>
 <button wx:if="{{hostPanel && drawerTab!=='control'}}" class="sheetCloseButton hostMenuButton" hover-class="sdvPressed" bindtap="openEmergencyControl" aria-label="房主控场台"><pixel-glyph kind="crown" size="16" tone="amber"/></button>
 <button class="sheetCloseButton drawerNightBtn" hover-class="sdvPressed" bindtap="toggleNightMode" aria-label="{{themeMode==='night'?'切换白天模式':themeMode==='dusk'?'切换夜晚模式':'切换傍晚模式'}}"><pixel-glyph kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="15" tone="{{themeMode==='night'?'sky':themeMode==='dusk'?'amber':'muted'}}" /></button>
 <view class="drawerClose">
-<button class="sheetCloseButton" bindtap="closeDrawer" aria-label="关闭战况"><pixel-glyph kind="close" size="16" tone="ink" /></button>
+<button class="sheetCloseButton" bindtap="closeDrawer" aria-label="关闭战况"><trail-icon kind="x" size="19" /></button>
 </view>
 </view>
 <view class="drawerTabs">
 <button wx:if="{{hostPanel}}" data-tab="control" class="{{drawerTab==='control'?'selected':''}}" bindtap="selectDrawerTab">
-<pixel-glyph kind="crown" size="14" tone="amber" />
+<trail-icon kind="crown" size="19" />
 <text>控场</text>
 </button>
 <button data-tab="team" class="{{drawerTab==='team'?'selected':''}}" bindtap="selectDrawerTab">
-<pixel-glyph kind="team" size="14" tone="ink" />
+<trail-icon kind="team" size="19" />
 <text>成员</text>
 </button>
 <button data-tab="events" class="{{drawerTab==='events'?'selected':''}}" bindtap="selectDrawerTab">
-<pixel-glyph kind="clock" size="14" tone="ink" />
+<trail-icon kind="clock" size="19" />
 <text>动态</text>
 </button>
 <button wx:if="{{supply && !isReferee}}" data-tab="supply" class="{{drawerTab==='supply'?'selected':''}}" bindtap="selectDrawerTab">
-<pixel-glyph kind="bag" size="16" tone="teal" />
+<trail-icon kind="supply" size="19" />
 <text>道具</text>
 </button>
 <button data-tab="rules" class="{{drawerTab==='rules'?'selected':''}}" bindtap="selectDrawerTab">
-<pixel-glyph kind="settings" size="14" tone="ink" />
+<trail-icon kind="settings" size="19" />
 <text>{{isReferee?'场次':'设置'}}</text>
 </button>
 </view>

@@ -10,12 +10,12 @@
       <view class="journalPins"></view>
       <view class="choices" aria-label="选择道具">
         <button wx:for="{{choices}}" wx:key="kind" class="choice {{item.kind===kind?'selected':''}}" hover-class="sdvPressed" data-kind="{{item.kind}}" bindtap="choose" aria-label="{{item.name}}" aria-pressed="{{item.kind===kind}}">
-          <trail-icon kind="{{item.kind}}" size="48" />
+          <image src="/room-tools/assets/journal/{{item.kind}}.png" mode="aspectFit" aria-hidden="true" />
           <text>{{item.name}}</text>
         </button>
       </view>
       <view class="itemIntro">
-        <view class="runner" aria-hidden="true"><trail-icon kind="{{team==='猫'?'cat':'mouse'}}" size="72" /></view>
+        <view class="runner" aria-hidden="true"><image src="/room-tools/assets/journal/{{team==='猫'?'cat':'mouse'}}.png" mode="aspectFit" /></view>
         <view class="info">
           <view class="titleRow">
             <text class="itemName">{{name}}</text>
@@ -36,7 +36,7 @@
       </view>
       <view class="mapCredit"><map-icon kind="pin" size="14" tone="amber" /><text>九龙湖 · 演示位置</text><text class="attribution">© OpenStreetMap contributors</text></view>
       <view class="timer" aria-live="off">
-        <trail-icon kind="time" size="26" /><text class="timerBadge">{{status || '准备演示'}}</text>
+        <image class="timerArt" src="/room-tools/assets/journal/timer.png" mode="aspectFit" aria-hidden="true" /><text class="timerBadge">{{status || '准备演示'}}</text>
         <view class="timeRail" aria-hidden="true"><view class="remaining" style="width:{{remainingPct}}%"></view></view>
       </view>
       <view class="levelRow">
@@ -48,7 +48,7 @@
       </view>
       <view class="actionsRow">
         <button class="sdvBtn bridgeButton runDemo" hover-class="sdvPressed" bindtap="restart">
-          <map-icon kind="undo" size="16" tone="light" />重新演示
+          <image class="replayArt" src="/room-tools/assets/journal/replay.png" mode="aspectFit" aria-hidden="true" />重新演示
         </button>
         <button wx:if="{{kind==='cloak'}}" class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="changeView">
           <map-icon kind="eye" size="15" tone="ink" />{{opponent?'切到本人视角':'切到猫方视角'}}

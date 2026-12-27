@@ -321,7 +321,7 @@ background-size:96px 96px;
 .mapPage .controlBoard .hostControlCard .refereeLink{margin-bottom:10px}
 @media(max-width:350px){
   .mapPage .drawer .drawerContent{padding-left:10px;padding-right:10px}
-  .mapPage .drawer .drawerTabs pixel-glyph{display:none}
+  .mapPage .drawer .drawerTabs trail-icon{display:none}
   .mapPage .drawer .drawerHeaderTitle{font-size:17px}
 }
 

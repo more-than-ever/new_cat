@@ -1,9 +1,11 @@
 <view class="notice {{night?'night':''}} {{journal?'folding':''}} {{extended?'extended':''}}">
   <view wx:for="{{journal?topics:inlineTopics}}" wx:key="id" class="topic {{journal && expanded[item.id]?'expanded':''}}">
     <button wx:if="{{journal}}" class="heading" data-id="{{item.id}}" bindtap="toggleTopic" aria-expanded="{{!!expanded[item.id]}}">
-      <map-icon kind="{{item.icon}}" size="24" tone="ink" />
+      <image wx:if="{{artwork && artwork[item.id]}}" class="topicArt" src="{{artwork[item.id]}}" mode="aspectFit" aria-hidden="true" />
+      <map-icon wx:else kind="{{item.icon}}" size="24" tone="ink" />
       <text>{{item.title}}</text>
-      <map-icon kind="{{expanded[item.id]?'chevronUp':'chevronDown'}}" size="17" tone="ink" />
+      <image wx:if="{{artwork && artwork.down}}" class="topicArrow {{expanded[item.id]?'up':''}}" src="{{artwork.down}}" mode="aspectFit" aria-hidden="true" />
+      <map-icon wx:else kind="{{expanded[item.id]?'chevronUp':'chevronDown'}}" size="17" tone="ink" />
     </button>
     <view wx:else class="heading">{{item.title}}</view>
     <view class="topicText">

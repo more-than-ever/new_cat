@@ -22,6 +22,10 @@
   font-size:calc(14px * var(--font-scale,1));border-bottom:4px solid transparent;
   padding:3px 0 5px;line-height:1.28;text-wrap:balance
 }
+.choice image{width:clamp(37px,12vw,48px);height:48px}
+.runner image{width:clamp(60px,19.7vw,86px);height:64px}
+.timerArt,.replayArt{width:25px;height:25px}
+.replayArt{filter:drop-shadow(0 1px 1px #234616);margin-right:5px}
 .book.fontLarge .choice text{display:flex;align-items:center;min-height:2.6em}
 .choice::after,.levelBtn::after{border:0}
 .bookContent .choice.selected{

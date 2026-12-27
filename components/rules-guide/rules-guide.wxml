@@ -1,28 +1,25 @@
 <sdv-modal style="--modal-body-clip:inset(0);--guide-cut:var(--bridge-cut);--guide-border:var(--bridge-walnut);--guide-frame:var(--bridge-gilt)" guideArt="{{true}}" visible="{{true}}" title="怎么玩" showCancel="{{false}}" confirmTone="amber" confirmText="知道了" fontScale="{{fontScale}}" bindconfirm="closeGuide" bindclose="closeGuide">
-  <view class="guide {{night?'night':''}}" style="--guide-scale:{{fontScale}}">
+  <view class="guide {{night?'night':''}} {{fontScale>1.15?'largeGuide':''}}" style="--guide-scale:{{fontScale}}">
     <view class="chapters">
-      <button id="guideStart" class="chapter {{!section?'selected':''}}" data-section="start" bindtap="toggleSection" aria-pressed="{{!section}}"><map-icon kind="flag" size="19" tone="ink" /><text>开始</text></button>
-      <button id="guideVision" class="chapter {{section==='vision'?'selected':''}}" data-section="vision" bindtap="toggleSection" aria-pressed="{{section==='vision'}}"><map-icon kind="eye" size="19" tone="ink" /><text>视野</text></button>
-      <button id="guideItems" class="chapter {{section==='supply'?'selected':''}}" data-section="supply" bindtap="toggleSection" aria-pressed="{{section==='supply'}}"><map-icon kind="bag" size="19" tone="ink" /><text>道具</text></button>
-      <button id="guideSafety" class="chapter {{section==='safety'?'selected':''}}" data-section="safety" bindtap="toggleSection" aria-pressed="{{section==='safety'}}" aria-label="户外安全与用户隐私须知"><map-icon kind="warning" size="19" tone="ink" /><text>安全</text></button>
+      <button id="guideStart" class="chapter {{!section?'selected':''}}" data-section="start" bindtap="toggleSection" aria-pressed="{{!section}}"><trail-icon kind="start" size="24" /><text>开始</text></button>
+      <button id="guideVision" class="chapter {{section==='vision'?'selected':''}}" data-section="vision" bindtap="toggleSection" aria-pressed="{{section==='vision'}}"><trail-icon kind="vision" size="24" /><text>视野</text></button>
+      <button id="guideItems" class="chapter {{section==='supply'?'selected':''}}" data-section="supply" bindtap="toggleSection" aria-pressed="{{section==='supply'}}"><trail-icon kind="supply" size="24" /><text>道具</text></button>
+      <button id="guideSafety" class="chapter {{section==='safety'?'selected':''}}" data-section="safety" bindtap="toggleSection" aria-pressed="{{section==='safety'}}" aria-label="户外安全与用户隐私须知"><trail-icon kind="safety" size="24" /><text>安全</text></button>
     </view>
     <scroll-view wx:if="{{!section}}" class="chapterPage" scroll-y>
       <view class="step">
-        <view class="waypoint"><trail-icon kind="flag" size="54" /></view>
-        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>猫留在集合点，鼠队先出发。</text></view>
+        <view class="waypoint"><trail-icon kind="hide" size="55" /></view>
+        <view class="words"><text class="title">躲藏 · {{hidingSeconds}} 秒</text><text>猫留在集合点，鼠先出发。</text></view>
       </view>
       <view class="step">
-        <view class="waypoint pair" aria-hidden="true">
-          <trail-icon kind="cat" size="51" />
-          <trail-icon kind="mouse" size="37" />
-        </view>
-        <view class="words"><text class="title">追逐 · {{chaseMinutes}} 分钟</text><text>猫看地图找鼠，鼠躲开附近的猫。</text></view>
+        <view class="waypoint pair"><trail-icon kind="chase" size="51" /></view>
+        <view class="words"><text class="title">追逐 · {{chaseMinutes}} 分钟</text><text>猫看地图找鼠，鼠留在边界内。</text></view>
       </view>
       <view class="step finish">
-        <view class="waypoint"><map-icon kind="code" size="43" tone="leaf" /></view>
+        <view class="waypoint"><trail-icon kind="scan" size="59" /></view>
         <view class="words"><text class="title">碰面 · 先停稳</text><text>鼠亮码，猫扫码，核验成功计数。</text></view>
       </view>
-      <view class="verdict"><map-icon kind="check" tone="leaf" size="20" /><text>{{target>0?'抓到 '+target+' 只':'抓满目标'}}猫队赢，超时则鼠队赢。</text></view>
+      <view class="verdict"><trail-icon kind="win" size="22" /><view><text>{{target>0?'抓到 '+target+' 只':'抓满目标'}}猫队赢，</text><text>超时则鼠队赢。</text></view></view>
     </scroll-view>
     <scroll-view wx:if="{{section==='vision'}}" class="chapterPage" scroll-y>
       <view class="legendLine">

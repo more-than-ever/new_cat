@@ -7,44 +7,39 @@
 .screen.paperPage.safetyPage.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
 .noticeSky{position:relative;background:#6dc3ed;height:var(--nav-height,64px)}
 .sdvNight .noticeSky{background:#2e3557}
-.noticeLandscape{display:block;width:100%;height:clamp(90px,27.5vw,175px);image-rendering:pixelated}
+.noticeLandscape{display:block;width:100%;height:clamp(94px,29vw,184px)}
 .sdvNight .noticeLandscape{filter:brightness(.65) saturate(.85)}
-.safetyPage .safetyPaper{box-sizing:border-box;max-width:660px;margin:-10px auto 0;width:96.4%}
-.safetyPaper .journalPaper{padding:7px clamp(10px,3.4vw,24px) 7px}
-.noticeTitle,.seekHelp,.sign{display:flex;align-items:center;justify-content:center}
-.noticeTitle{gap:7px;margin-bottom:7px;font-size:calc(clamp(21px,6.65vw,30px) * var(--font-scale,1));
-  line-height:1.33;font-weight:bold;color:var(--paper-ink);text-wrap:balance}
-.noticeTitle text{box-shadow:inset 0 -5px var(--bridge-gilt);padding-bottom:4px}
-.roadSigns{
-  --tip:polygon(0 25%,9px 25%,9px 13%,18px 13%,18px 0,calc(100% - 25px) 0,calc(100% - 25px) 9%,
-    calc(100% - 19px) 9%,calc(100% - 19px) 18%,calc(100% - 13px) 18%,calc(100% - 13px) 28%,
-    calc(100% - 7px) 28%,calc(100% - 7px) 38%,100% 38%,100% 62%,calc(100% - 7px) 62%,
-    calc(100% - 7px) 72%,calc(100% - 13px) 72%,calc(100% - 13px) 82%,calc(100% - 19px) 82%,
-    calc(100% - 19px) 91%,calc(100% - 25px) 91%,calc(100% - 25px) 100%,18px 100%,18px 79%,9px 79%,9px 70%,0 70%)
-}
-.way{position:relative;margin:0 2px 8px;padding:3px}
-.way::before{content:"";position:absolute;inset:0;background:#4e8826;clip-path:var(--tip);box-shadow:inset 0 -3px #285a21}
-.way::after{content:"";position:absolute;top:-3px;bottom:0;left:14px;width:8px;border:2px solid #61350d;
-  background:#d28d3b;box-shadow:inset 2px 2px #ffe292,inset -2px 0 #a35a1d}
-.sign{position:relative;background:linear-gradient(90deg,#e2f5ac,#fffce4 55%,#fff4d0);color:#285820;clip-path:var(--tip);
-  justify-content:flex-start;gap:12px;min-height:50px;padding:1px 21px 2px 30px;line-height:1.28;
-  font-weight:700;font-size:calc(clamp(18px,5.72vw,25px) * var(--font-scale,1));text-wrap:balance}
-.sign trail-icon{display:flex;align-items:center;height:47px;flex:none}
-.sdvNight .sign{background:linear-gradient(90deg,#435036,#35442b);color:#f4facd}
-.seekHelp{gap:8px;border-bottom:2px dashed var(--paper-line);padding:1px 6px 9px;margin-bottom:10px;
-  font-size:calc(15px * var(--font-scale,1));line-height:1.48;font-weight:bold}
-.seekHelp image{width:38px;height:38px;flex:none;image-rendering:pixelated}
+.safetyLeaf{position:relative;max-width:660px;margin:-15px auto 0}
+.safetyPage .safetyPaper{box-sizing:border-box;margin:0 auto;width:99.4%}
+.safetyPaper .journalPaper{padding:8px clamp(10px,3.4vw,24px) 7px}
+.noticeTitle,.seekHelp,.way{display:flex;align-items:center;justify-content:center}
+.noticeTitle{gap:5px;margin-bottom:5px;font-size:min(7.6vw,calc(clamp(21px,7.2vw,34px) * var(--font-scale,1)));
+  line-height:1.25;font-weight:bold;color:var(--paper-ink);text-wrap:balance}
+.noticeTitle>image{flex:none;width:clamp(46px,17vw,76px);height:clamp(40px,14vw,61px)}
+.noticeTitle view{position:relative;padding:0 3px 5px}
+.noticeTitle .brush{position:absolute;bottom:0;left:0;width:100%;height:9px;pointer-events:none}
+/* The grass and wooden posts are part of the artwork. Keep the lettering live. */
+.way{position:relative;box-sizing:border-box;min-height:clamp(50px,16vw,103px);margin:0 1px 3px;
+  padding:7px 7.5% 5px 43%;justify-content:flex-start;color:#244f15;font-size:min(6vw,calc(clamp(16px,5.87vw,33px) * var(--font-scale,1)));
+  line-height:1.18;font-weight:bold}
+.way image{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.way text{position:relative;z-index:1;text-wrap:balance}
+.sdvNight .way image{filter:brightness(.86) saturate(.86)}
+.sdvNight .way{color:#163a10}
+.seekHelp{gap:9px;border-bottom:2px dashed var(--paper-line);padding:4px 4px 8px;margin-bottom:10px;
+  font-size:calc(17px * var(--font-scale,1));line-height:1.4;font-weight:bold}
+.seekHelp text{display:inline-block;white-space:nowrap}
+.seekHelp text+text{margin-left:6px}
+.seekHelp image{width:61px;height:37px;flex:none}
 @media(max-width:355px){
- .sign{padding-left:24px;gap:3px;font-size:calc(15px * var(--font-scale,1))}
- .sign trail-icon{width:59px;justify-content:center}
- .noticeTitle{font-size:calc(19px * var(--font-scale,1))}
+  .way{padding-left:42%;padding-right:6%;font-size:min(5.9vw,calc(17px * var(--font-scale,1)))}
+  .noticeTitle{font-size:calc(20px * var(--font-scale,1))}
+  .seekHelp{font-size:calc(15px * var(--font-scale,1))}
 }
 
-/* Two pairs of notebook rings sit in the margin, outside the topic buttons. */
-.safetyPage .safetyPaper::before,.safetyPage .safetyPaper::after{
-  content:"";position:absolute;z-index:1;top:-3px;pointer-events:none;
-  width:6px;height:13px;border:2px solid #59371c;background:linear-gradient(90deg,#ffe798,#fffde7 55%,#d28a44);
-  box-shadow:14px 0 0 -2px #ffedb8,14px 0 #59371c,0 2px 0 #80431d70,14px 2px 0 #80431d70
-}
-.safetyPage .safetyPaper::before{left:7%}
-.safetyPage .safetyPaper::after{right:11%}
+.binding,.garden{position:absolute;z-index:3;pointer-events:none}
+.binding{width:8%;height:clamp(20px,6.4vw,36px);top:-6px}
+.binding.left{left:7.5%}
+.binding.right{right:7.5%}
+.garden{bottom:-3px;left:0;display:block;width:100%}
+.sdvNight .garden{filter:brightness(.66)}

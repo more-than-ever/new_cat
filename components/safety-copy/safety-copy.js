@@ -60,7 +60,7 @@ const topics = [
 
 const inlineTopics=[...topics.filter(t=>t.id==='outdoor'),...topics.filter(t=>t.id!=='outdoor')];
 Component({
-  properties: {night:Boolean, journal:Boolean, contractName:{type:String,value:'微信隐私保护指引'}},
+  properties: {night:Boolean, journal:Boolean, artwork:Object, contractName:{type:String,value:'微信隐私保护指引'}},
   data: {topics, inlineTopics, expanded:{location:true}, extended:false},
   methods: {
     toggleTopic(event) {

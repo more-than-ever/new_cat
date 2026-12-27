@@ -5,21 +5,38 @@
     </nav-bar>
   </view>
   <image class="noticeLandscape" mode="aspectFill" src="/room-tools/assets/spring-sign.jpg" aria-hidden="true"/>
-  <view class="journalFrame safetyPaper">
-    <view class="journalPaper">
-      <view class="journalPins"></view>
-      <view class="noticeTitle"><trail-icon kind="whistle" size="54" /><text>先停稳，再看手机</text></view>
-      <view class="roadSigns">
-        <view class="way"><view class="sign"><trail-icon kind="field" size="69" /><text>留在边界内</text></view></view>
-        <view class="way"><view class="sign"><trail-icon kind="road" size="69" /><text>避开车道和水边</text></view></view>
-        <view class="way"><view class="sign"><trail-icon kind="stop" size="69" /><text>遇险先到安全处</text></view></view>
+  <view class="safetyLeaf">
+    <image class="binding left" src="/room-tools/assets/journal/rings.png" mode="aspectFit" aria-hidden="true" />
+    <image class="binding right" src="/room-tools/assets/journal/rings.png" mode="aspectFit" aria-hidden="true" />
+    <view class="journalFrame safetyPaper">
+      <view class="journalPaper">
+        <view class="journalPins"></view>
+        <view class="noticeTitle">
+          <image src="/room-tools/assets/journal/whistle.png" mode="aspectFit" aria-hidden="true" />
+          <view><text>先停稳，再看手机</text><image class="brush" src="/room-tools/assets/journal/underline.png" aria-hidden="true" /></view>
+        </view>
+        <view class="roadSigns">
+          <view class="way">
+            <image src="/room-tools/assets/journal/boundary.png" aria-hidden="true" />
+            <text>留在边界内</text>
+          </view>
+          <view class="way">
+            <image src="/room-tools/assets/journal/road.png" aria-hidden="true" />
+            <text>避开车道和水边</text>
+          </view>
+          <view class="way">
+            <image src="/room-tools/assets/journal/stop.png" aria-hidden="true" />
+            <text>遇险先到安全处</text>
+          </view>
+        </view>
+        <view class="seekHelp">
+          <image src="/room-tools/assets/journal/help.png" mode="aspectFit" aria-hidden="true" />
+          <view><text>战况 → 设置</text><text> → SOS 求助</text></view>
+        </view>
+        <safety-copy night="{{nightMode}}" journal="{{true}}" artwork="{{artwork}}" />
+        <view class="journalPins journalPinsEnd"></view>
       </view>
-      <view class="seekHelp">
-        <image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true" />
-        <text>「战况 → 设置」里点 SOS 求助。</text>
-      </view>
-      <safety-copy night="{{nightMode}}" journal="{{true}}" />
-      <view class="journalPins journalPinsEnd"></view>
     </view>
+    <image class="garden" src="/room-tools/assets/journal/garden.png" mode="widthFix" aria-hidden="true" />
   </view>
 </view>

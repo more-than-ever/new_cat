@@ -1,11 +1,31 @@
 :host{display:inline-flex;align-items:center;justify-content:center;flex:none;pointer-events:none;vertical-align:middle;line-height:0}
-.sprite{display:block;position:relative;overflow:hidden;flex:none}
-.trailArt{position:absolute;display:block;width:400%;height:400%;left:0;top:0;max-width:none;image-rendering:pixelated}
-/* Each row and column spans exactly one icon. The same sheet is used in all four menus. */
-.sprite-cloak .trailArt,.sprite-cat .trailArt,.sprite-gather .trailArt,.sprite-road .trailArt{left:-100%}
-.sprite-eagle .trailArt,.sprite-mouse .trailArt,.sprite-time .trailArt,.sprite-stop .trailArt{left:-200%}
-.sprite-listen .trailArt,.sprite-whistle .trailArt,.sprite-sand .trailArt,.sprite-pause .trailArt{left:-300%}
-.sprite-gold .trailArt,.sprite-cat .trailArt,.sprite-mouse .trailArt,.sprite-whistle .trailArt{top:-100%}
-.sprite-flag .trailArt,.sprite-gather .trailArt,.sprite-time .trailArt,.sprite-sand .trailArt{top:-200%}
-.sprite-field .trailArt,.sprite-road .trailArt,.sprite-stop .trailArt,.sprite-pause .trailArt{top:-300%}
-.sprite-quiet .trailArt,.sprite-cloak .trailArt,.sprite-eagle .trailArt,.sprite-listen .trailArt{transform:translateY(-1.2%)}
+.sprite{position:relative;overflow:hidden;flex:none;width:var(--unit);height:var(--unit)}
+.trailArt{position:absolute;display:block;max-width:none;width:var(--grid,400%);height:var(--grid,400%);left:var(--x,0);top:var(--y,0)}
+/* 4 x 4 atlas. The small tabs occupy half cells. */
+.sprite-gather{--x:-100%}
+.sprite-time{--x:-200%}
+.sprite-sand{--x:-300%}
+.sprite-pause{--y:-100%}
+.sprite-whistle{--x:-100%;--y:-100%}
+.sprite-hide{--x:-200%;--y:-100%}
+.sprite-scan{--x:-300%;--y:-100%}
+.sprite-chase{width:calc(2 * var(--unit));--y:-200%}
+.sprite-chase .trailArt{width:200%}
+.sprite-start{--grid:800%;--x:-400%;--y:-400%}
+.sprite-vision{--grid:800%;--x:-500%;--y:-400%}
+.sprite-supply{--grid:800%;--x:-400%;--y:-500%}
+.sprite-safety{--grid:800%;--x:-500%;--y:-500%}
+.sprite-win{--grid:800%;--x:-600%;--y:-400%}
+.sprite-close{--grid:800%;--x:-700%;--y:-400%}
+.sprite-controlCat{--grid:800%;--x:-600%;--y:-500%}
+.sprite-x{--grid:800%;--x:-700%;--y:-500%}
+.sprite-crown{--grid:800%;--x:-600%;--y:-600%}
+.sprite-team{--grid:800%;--x:-700%;--y:-600%}
+.sprite-clock{--grid:800%;--x:-600%;--y:-700%}
+.sprite-settings{--grid:800%;--x:-700%;--y:-700%}
+.sprite-pals{width:calc(3 * var(--unit))}
+.sprite-pals .trailArt{width:133.33333%;top:-300%;clip-path:inset(0 55% 0 0);animation:peek 6s steps(3,end) infinite}
+.sprite-pals .mouse{clip-path:inset(0 0 0 45%);animation-delay:1.4s}
+@keyframes peek{0%,22%,100%{transform:none}10%{transform:translateY(-3px)}}
+@media(max-width:355px),(max-height:680px){.sprite-pals{width:156px;height:52px}.sprite-chase{width:60px;height:30px}}
+@media(prefers-reduced-motion:reduce){.sprite-pals .trailArt{animation:none}}
