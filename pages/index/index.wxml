@@ -14,9 +14,7 @@
       </view>
       <view class="springShade"></view>
       <view class="springMast" style="visibility:{{guideOpen?'hidden':'visible'}}" aria-label="猫鼠行迹">
-        <view class="springGlimmer"></view>
         <view class="springName"><text class="springGold">猫鼠</text>行迹</view>
-        <view class="springGlimmer after"></view>
       </view>
       <view class="startStack">
         <view wx:if="{{!homePanel && error}}" class="entryNotice" role="alert">{{error}}</view>
@@ -44,17 +42,20 @@
     <view class="homeSheet {{keyboardHeight?'typing':''}}" role="dialog" aria-label="{{homePanel==='me'?'我的':homePanel==='join'?'加入活动':homePanel==='official'?'场外裁判报到':'头像与昵称'}}">
       <view class="panelHead" bindtouchstart="startSheetDrag" catchtouchmove="holdMask" bindtouchend="endSheetDrag">
         <button wx:if="{{homePanel==='profile'||homePanel==='official'}}" bindtap="backPanel" disabled="{{loading}}" aria-label="返回"><map-icon kind="chevronLeft" size="22"/></button>
-        <text>{{homePanel==='me'?'我的':homePanel==='join'?'加入活动':homePanel==='official'?'场外裁判报到':'头像与昵称'}}</text>
+        <button wx:if="{{homePanel==='me'}}" class="profileLink" data-panel="profile" bindtap="openPanel" aria-label="编辑头像与昵称">
+          <image class="homePortrait" src="{{avatarPath||'/assets/sdv-v1/team-cat.png'}}" mode="aspectFit" binderror="clearPortrait"/>
+          <text>{{nickname||'我的'}}</text><map-icon kind="edit" size="18"/>{{nameWarning?'请修改昵称':'编辑'}}
+        </button>
+        <text wx:else>{{homePanel==='join'?'加入活动':homePanel==='official'?'场外裁判报到':'头像与昵称'}}</text>
         <button class="exitPanel" bindtap="closePanel" disabled="{{loading}}" aria-label="关闭"><map-icon kind="close" size="21"/></button>
       </view>
       <scroll-view class="panelScroll" scroll-y="{{true}}" show-scrollbar="{{false}}">
         <view wx:if="{{homePanel==='me'}}" class="myList">
-          <button class="myRow" data-panel="profile" bindtap="openPanel"><map-icon kind="edit" size="21"/>头像与昵称<text class="rowData">{{nameWarning?'请修改':nickname||'设置'}}</text><view class="rowArrow"></view></button>
           <navigator wx:if="{{!devPreview && pointsEnabled && consentAccepted && !needWxPrivacy}}" class="myRow" hover-class="springTap" url="/room-tools/pages/billing/billing"><map-icon kind="bag" size="21"/>{{roomCards!=null?'房间卡':'我的行迹点'}}<text class="rowData">{{roomCards!=null?roomCards+' 张':''}}</text><view class="rowArrow"></view></navigator>
           <button class="myRow" bindtap="openHistory"><map-icon kind="team" size="21"/>我的战绩<view class="rowArrow"></view></button>
           <button class="myRow" bindtap="openVenue"><map-icon kind="map" size="21"/>场地地图<view class="rowArrow"></view></button>
           <button wx:if="{{!devPreview}}" class="myRow" data-panel="official" bindtap="openPanel"><map-icon kind="flag" size="21"/>场外裁判报到<view class="rowArrow"></view></button>
-          <button class="myRow" bindtap="toggleNightMode" aria-label="切换白天、傍晚、夜晚外观"><map-icon kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="21"/>外观<text class="rowData">{{themeMode==='night'?'夜晚':themeMode==='dusk'?'傍晚':'白天'}}</text><view class="rowArrow"></view></button>
+          <button class="myRow appearanceRow" bindtap="toggleNightMode" aria-label="切换白天、傍晚、夜晚外观"><map-icon kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="21"/>外观<text class="rowData">{{themeMode==='night'?'夜晚':themeMode==='dusk'?'傍晚':'白天'}}</text><view class="rowArrow"></view></button>
           <button wx:if="{{devAvailable}}" class="myRow" bindtap="openDev"><map-icon kind="settings" size="21"/>界面调试台<view class="rowArrow"></view></button>
           <navigator id="homeSafety" class="homeSafetyLink" hover-class="springTap" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>
           <text class="guideSourceCredit">v2.2.4</text>
@@ -76,15 +77,15 @@
         </view>
         <view wx:else class="panelBody {{codePulse?'codeFilled':''}}">
           <view class="entryRow">
-            <map-icon kind="code" size="22"/>
-            <input class="entryInput codeInput" type="text" confirm-type="done" value="{{code}}" disabled="{{loading}}" adjust-position="{{false}}" bindkeyboardheightchange="panelKeyboard" focus="{{codeFocus}}" bindblur="codeBlur" maxlength="32" placeholder="输入 4 位房间号" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号，也可使用旧版 10 位码" />
+            <text class="codeLabel">房间号</text>
+            <input class="entryInput codeInput" type="text" confirm-type="done" value="{{code}}" disabled="{{loading}}" adjust-position="{{false}}" bindkeyboardheightchange="panelKeyboard" focus="{{codeFocus}}" bindblur="codeBlur" maxlength="32" placeholder="4 位数字" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号，也可使用旧版 10 位码" />
             <button wx:if="{{code}}" class="entryTool" bindtap="clearCode" disabled="{{loading}}" aria-label="清空房间号"><map-icon kind="close" size="21"/></button>
             <button wx:else class="entryTool" bindtap="readClipboardCode" disabled="{{loading}}" aria-label="粘贴房间号"><map-icon kind="paste" size="24"/></button>
           </view>
           <text wx:if="{{error}}" class="panelMessage invalid" role="alert">{{error}}</text>
           <text wx:elif="{{inviteHint}}" class="panelMessage">{{inviteHint}}</text>
           <button wx:if="{{homePanel==='official'}}" class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || !codeValid}}" bindtap="officialCheckIn">裁判报到</button>
-          <button wx:else class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || (!!code && !codeValid)}}" bindtap="joinOrScan"><map-icon wx:if="{{!code && !devPreview}}" kind="scan" size="25"/>{{devPreview && !code?'进入演练':joinLabel}}</button>
+          <button wx:else class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || (!!code && !codeValid)}}" bindtap="joinOrScan"><map-icon wx:if="{{!code && !devPreview}}" kind="scan" size="25" tone="light"/>{{devPreview && !code?'进入演练':joinLabel}}</button>
         </view>
       </scroll-view>
     </view>

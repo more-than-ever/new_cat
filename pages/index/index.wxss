@@ -30,24 +30,21 @@ page{height:100%;overflow:hidden}
 .meHome text{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .homePortrait{width:32px;height:32px;display:block;flex:none;image-rendering:pixelated}
 .meCaret{width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 3px 0 1px}
-.springMast{position:absolute;top:max(calc(var(--nav-height) + 10px),16%);width:100%;display:flex;justify-content:center;align-items:center;pointer-events:none;gap:10px;animation:mastArrive .46s cubic-bezier(.2,.84,.22,1.1) both}
+.springMast{position:absolute;top:max(calc(var(--nav-height) + 10px),16%);width:100%;display:flex;justify-content:center;align-items:center;pointer-events:none;animation:mastArrive .46s cubic-bezier(.2,.84,.22,1.1) both}
 .springName{display:flex;font-size:min(109rpx,66px);letter-spacing:.08em;color:#fff7d2;line-height:1.18;transform:rotate(-3deg);-webkit-text-stroke:.018em;
-  filter:drop-shadow(0 4px #613316) drop-shadow(0 3px #ffed9d);
+  filter:drop-shadow(0 3px #ffed9d);
   text-shadow:3px 0 #502912,-3px 0 #502912,0 -3px #502912,0 3px #502912,-2px -2px #502912,2px -2px #502912,2px 2px #502912,-2px 2px #502912}
 .springGold{color:#ffce4b}
-.springGlimmer{height:15px;width:3px;background:#fff0a1;position:relative;animation:skySpark 2.9s ease-in-out infinite alternate}
-.springGlimmer:before{content:"";position:absolute;width:11px;height:3px;left:-4px;top:6px;background:#fff0a1}
-.springGlimmer.after{top:-23px;animation-delay:-1.2s}
 .startStack{position:absolute;bottom:16.2%;width:72%;left:14%;display:flex;flex-direction:column;gap:clamp(10px,1.8vh,18px);animation:stackArrive .31s .04s ease-out both}
 .homeScreen .startBtn{
   position:relative;width:100%;height:clamp(54px,7.55vh,68px);font-size:calc(23px * var(--font-scale));
   font-weight:700;letter-spacing:1px;gap:12px
 }
-.homeScreen .createBtn{height:clamp(50px,6.9vh,62px);font-size:calc(20px * var(--font-scale))}
+.homeScreen .createBtn{width:72%;align-self:center;height:clamp(46px,5.9vh,54px);font-size:calc(18px * var(--font-scale));gap:8px}
 .startBtn[disabled]{opacity:.76}
 .homeScreen .springTap{transform:translateY(2px);filter:brightness(.94)}
 .playTri{width:15px;height:18px;background:#fff6d3;clip-path:polygon(0 0,22% 0,22% 13%,45% 13%,45% 26%,68% 26%,68% 39%,88% 39%,88% 44%,100% 44%,100% 56%,88% 56%,88% 61%,68% 61%,68% 74%,45% 74%,45% 87%,22% 87%,22% 100%,0 100%)}
-.plusSign{width:15px;height:15px;background:linear-gradient(#543016,#543016) center/100% 4px no-repeat,linear-gradient(#543016,#543016) center/4px 100% no-repeat}
+.plusSign{width:14px;height:14px;background:currentColor;clip-path:polygon(0 35%,35% 35%,35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%)}
 .homeTools{display:flex;justify-content:center;align-items:center;position:absolute;left:0;right:0;bottom:max(var(--safe-bottom),6.1%);color:#fff6d7;text-shadow:0 2px #12372b}
 .homeTools button{font-size:calc(17px * var(--font-scale));gap:8px;padding:0 13px;position:relative}
 .homeTools button+button:before{content:"";height:15px;border-left:1px solid #fffae187;position:absolute;left:0}
@@ -69,6 +66,9 @@ page{height:100%;overflow:hidden}
 .panelHead:before{content:"";position:absolute;left:45%;width:10%;height:3px;background:var(--sheet-line);top:0}
 .panelHead text{flex:1;min-width:0;font-weight:bold;font-size:calc(21px * var(--font-scale))}
 .panelHead button{width:44px;flex:none;margin-left:-10px}
+.panelHead .profileLink{flex:1;min-width:0;gap:6px;margin:8px 0 4px;font-size:calc(14px * var(--font-scale));color:var(--sheet-green)}
+.profileLink .homePortrait{width:42px;height:42px;margin-right:5px}
+.profileLink text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;color:var(--sheet-ink)}
 .panelHead .exitPanel{margin-right:-9px;margin-left:auto}
 .panelScroll{min-height:0;max-height:calc(var(--vh) - var(--nav-height) - var(--key-height) - var(--safe-bottom) - 96px)}
 .typing{padding-bottom:9px}
@@ -86,7 +86,9 @@ page{height:100%;overflow:hidden}
  .typing .panelBody .portraitPick{display:none}
 }
 .panelBody,.myList{padding:6px 5.5% 10px;animation:arrivalFade .15s ease-out}
-.homeSheet .myRow{display:flex;width:100%;gap:11px;align-items:center;justify-content:flex-start;min-height:clamp(50px,6.6vh,60px);border-bottom:1px dashed var(--sheet-line);font-size:calc(17px * var(--font-scale))}
+.homeSheet .myRow{display:flex;width:100%;gap:11px;align-items:center;justify-content:flex-start;min-height:clamp(50px,6.6vh,60px);font-size:calc(17px * var(--font-scale))}
+.myList .myRow:first-child,.myList .appearanceRow{border-top:1px solid var(--sheet-line);padding-top:6px}
+.myList .appearanceRow{margin-top:7px}
 .rowData{margin-left:auto;max-width:43%;font-size:calc(15px * var(--font-scale));color:var(--sheet-green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowArrow{margin:0 4px 0 auto;width:8px;height:8px;border:solid var(--sheet-soft);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .rowData+.rowArrow{margin-left:0}
@@ -94,11 +96,12 @@ page{height:100%;overflow:hidden}
 .myList .guideSourceCredit{padding:0;font-size:13px}
 .portraitPick{gap:12px;font-size:calc(16px * var(--font-scale))}
 .portraitPick .homePortrait{height:46px;width:46px}
-.entryRow{display:flex;align-items:center;min-height:53px;border:2px solid var(--sheet-line);background:var(--sheet-cream);padding:0 4px 0 12px;gap:9px;box-shadow:inset 0 2px #8f6e3224}
+.entryRow{display:flex;align-items:center;min-height:53px;border:2px solid var(--sheet-line);background:var(--sheet-cream);padding:0 4px 0 12px;gap:9px}
 .portraitPick+.entryRow,.panelBody .startBtn{margin-top:15px}
 .entryInput{flex:1;min-width:0;height:44px;line-height:1.25;font-size:calc(17px * var(--font-scale));color:var(--sheet-ink);padding:0}
-.codeInput{letter-spacing:1px}
-.fieldPlaceholder{color:var(--sheet-soft);letter-spacing:0}
+.codeLabel{font-size:calc(14px * var(--font-scale));color:var(--sheet-soft)}
+.codeInput{letter-spacing:1.5px;font-size:calc(20px * var(--font-scale))}
+.fieldPlaceholder{font-size:calc(16px * var(--font-scale));color:var(--sheet-soft);letter-spacing:0}
 .homeSheet .entryTool{flex:0 0 44px;width:44px;position:relative}
 .entryTool:before{content:"";position:absolute;width:1px;height:24px;left:0;background:var(--sheet-line)}
 .panelMessage,.nameCheck{display:block;font-size:calc(15px * var(--font-scale));line-height:1.5;margin-top:9px;color:var(--sheet-green);overflow-wrap:anywhere}
@@ -108,12 +111,11 @@ page{height:100%;overflow:hidden}
 .codeFilled .entryRow{animation:codeFilled .28s ease-out}
 @keyframes mastArrive{from{opacity:0;transform:translateY(-14px)}75%{transform:translateY(2px)}to{opacity:1;transform:none}}
 @keyframes stackArrive{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes skySpark{0%,25%{opacity:.36;transform:scale(.7)}75%,100%{opacity:1;transform:scale(1)}}
 @keyframes arrivalFade{from{opacity:.3}to{opacity:1}}
 @keyframes dockRise{from{transform:translateY(55px)}to{transform:none}}
 @keyframes codeFilled{0%{box-shadow:inset 0 0 0 3px #df892e}100%{box-shadow:inset 0 0 0 0 transparent}}
-.narrowCanvas .entryRow{gap:6px;padding-left:8px}.narrowCanvas .entryInput{font-size:calc(15px * var(--font-scale))}.narrowCanvas .homeTools button{padding:0 7px}
+.narrowCanvas .entryRow{gap:6px;padding-left:8px}.narrowCanvas .entryInput{font-size:calc(15px * var(--font-scale))}.narrowCanvas .codeInput{letter-spacing:0}.narrowCanvas .homeTools button{padding:0 7px}
 @media(prefers-reduced-motion:reduce){
-  .springMast,.startStack,.springGlimmer,.panelBody,.myList,.homeScrim,.homeSheet,.codeFilled .entryRow{animation:none}
+  .springMast,.startStack,.panelBody,.myList,.homeScrim,.homeSheet,.codeFilled .entryRow{animation:none}
   .homeOverlay{transition:none}
 }

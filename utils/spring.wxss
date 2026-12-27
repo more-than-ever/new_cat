@@ -17,7 +17,7 @@
   --paper-line:#5d6271;--paper-rim:#b48a5c;--paper-tint:#284440;--paper-glint:#674d38
 }
 .screen .sdvStickyBar,.sdvScreen .sdvStickyBar,.sdvNight.sdvDeepNight .sdvStickyBar{
-  background:var(--paper);border-top:1px solid var(--paper-line);box-shadow:0 -2px 0 #37200812
+  background:var(--paper);border-top:1px solid var(--paper-line);box-shadow:none
 }
 .screen .sdvStickyBar .stickyHint,.sdvScreen .sdvStickyBar .stickyHint{color:var(--paper-leaf)}
 /* Page sheets have one backing. Controls, warnings and embedded maps keep distinct hit regions. */
