@@ -12,7 +12,11 @@
 .fieldPanel{box-sizing:border-box;flex:0 1 auto;min-height:0;max-height:210px;background:var(--paper);border-top:1px solid var(--paper-line)}
 .fieldPanelContent{padding:0 10px 3px;display:flex;flex-direction:column;gap:0}
 .fieldMsg,.fieldError,.demoNote{margin:4px 0;line-height:1.35}
-.fieldError .errorText{overflow-wrap:anywhere}
+.fieldError .errorText,.fieldMsg{overflow-wrap:anywhere}
+.fieldMsg,.vertexBar{font-size:calc(14px * var(--font-scale));color:var(--paper-muted)}
+.vertexBar{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px dashed var(--paper-line)}
+.fieldScreen .removeVertex{flex:none;color:var(--paper-danger)}
+.fieldScreen .fieldWarning{color:var(--paper-danger)}
 .modeTabs,.editorTools{display:flex;align-items:stretch}
 .modeTabs{border-bottom:1px solid var(--paper-line)}
 .fieldMode,.editorTool{
@@ -23,7 +27,7 @@
 .fieldMode{font-weight:bold}
 .fieldMode::after,.editorTool::after{border:0}
 .fieldMode.chosen{color:var(--paper-leaf);box-shadow:inset 0 -3px var(--paper-leaf)}
-.fieldMode+.fieldMode::before,.editorTool+.editorTool::before{content:"";position:absolute;left:0;top:10px;bottom:10px;border-left:1px dashed var(--paper-line)}
+.editorTool+.editorTool::before{content:"";position:absolute;left:0;top:10px;bottom:10px;border-left:1px dashed var(--paper-line)}
 .editorTool[disabled]{opacity:.56;color:var(--paper-muted);background:transparent}
 .editorTool{font-size:calc(14px * var(--font-scale))}
 .fieldFooter{flex:none;padding:11px 12px calc(9px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)))}

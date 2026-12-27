@@ -2,16 +2,20 @@
 @import "../../utils/map-journal.wxss";
 .mapJournal.venueScreen{padding-bottom:max(6px,var(--safe-bottom,0px),env(safe-area-inset-bottom))}
 .gpsInfo{flex:none;padding:5px 11px 7px;display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed var(--paper-line);line-height:1.35;font-size:calc(13px * var(--font-scale))}
-.gpsTopRow{gap:2px 10px;flex-wrap:wrap}
+.gpsTopRow{display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap}
+.gpsMain{flex:1;min-width:0;font-weight:700}
+.gpsTopRow .coordLink{display:flex;align-items:center;gap:3px;flex:none;padding:0;min-height:44px;width:auto;margin:0;color:var(--paper-leaf);background:none;font-size:inherit}
+.coordLink::after{border:none}
 .venueReference{color:var(--paper-leaf)}
-.gpsCoordinates{font-family:monospace;font-size:11px;color:var(--paper-muted)}
+.gpsCoordinates{font-family:monospace;font-size:12px;color:var(--paper-muted)}
 .gpsMessage{color:var(--paper-amber);overflow-wrap:anywhere}
 .mapJournal .sdvBtn.venuePermBtn{align-self:flex-start;margin:3px 0 0;min-height:44px;padding:4px 13px;font-size:calc(14px * var(--font-scale))}
 .venueFrame{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--paper-sunk)}
 .venueFrame venue-art,.venueFrame campus-model,.guideNativeMap{display:block;width:100%;height:100%;min-height:0}
 .guideTools{position:absolute;right:9px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
-.guideTools.nativeTools{bottom:40px}
-.mapJournal .guideTools .sdvBtn.guideIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;width:49px!important;min-width:49px;min-height:50px;margin:0!important;padding:2px 0 4px!important;filter:drop-shadow(0 2px 0 #35271669)}
+.guideTools.nativeTools{bottom:44px}
+.mapJournal .guideTools .guideIcon+.guideIcon:nth-last-child(2){margin-top:7px!important}
+.mapJournal .guideTools .sdvBtn.guideIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;width:49px!important;min-width:49px;min-height:50px;margin:0!important;padding:2px 0 4px!important}
 .mapJournal .guideTools .sdvBtn.guideIcon.active{background:var(--paper-tint);color:var(--paper-leaf)}
 .guideIcon[disabled]{opacity:.5}
 .guideLabel{display:block;font-size:calc(11px * var(--font-scale));line-height:1.15;color:inherit;white-space:nowrap}

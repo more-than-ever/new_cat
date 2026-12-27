@@ -34,7 +34,7 @@
 .sdvNight .settingsBack map-icon{filter:brightness(2)}
 
 .settingsCard{display:flex;flex-direction:column;min-width:0;color:var(--setting-ink)}
-.settingsDivider{display:flex;align-items:center;height:14px;margin:4px 0 3px}
+.settingsDivider{display:flex;align-items:center;height:14px;margin:8px 0}
 .dividerLine{height:1px;flex:1;background:var(--setting-line)}
 .dividerArt{display:block;width:86px;height:15px}
 
@@ -45,14 +45,14 @@
 .settingTitle{display:block;font-size:calc(15px * var(--font-scale,1));line-height:1.4}
 .ruleState,.settingSub,.supplyState,.rangeEnds{font-size:calc(12px * var(--font-scale,1));line-height:1.45;color:var(--setting-dim)}
 .ruleState,.supplyState{color:var(--setting-accent)}
-.ruleState.pending{color:var(--setting-warm)}
+.ruleState{font-weight:700;text-align:right}
 .settingSub{display:block;margin-top:3px}
 .settingRuleRow{padding-top:12px;align-items:flex-start}
 .settingRuleRow .settingSub{margin:0;flex:1}
 
 /* Numeric rules use one native slider and two unboxed, full-size fine controls. */
-.ruleRange{padding:0}
-.ruleRange+.ruleRange{padding-top:1px}
+.ruleRange{position:relative;padding:3px 0 7px}
+.ruleRange+.ruleRange{padding-top:2px}
 .rangeIcon{flex:none;width:22px;height:22px;image-rendering:pixelated}
 .rangeValue{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--setting-accent);font-size:calc(13px * var(--font-scale,1));line-height:1.25}
 .rangeNumber{
@@ -91,7 +91,7 @@
 .sdvNight .rangeTrack{--edge:#301906;--gold:#ffbf54}
 .sdvNight .pixelRail{background:#775940;box-shadow:inset 0 2px #5c422c,0 0 0 1px #ae8856,0 2px #372817}
 .sdvNight .pixelFill{background:#7eb052;box-shadow:inset 0 2px #b2d47f}
-.rangeEnds{display:flex;justify-content:space-between;margin:-4px 36px 0;pointer-events:none}
+.rangeEnds{position:absolute;left:36px;right:36px;bottom:-7px;display:flex;justify-content:space-between;pointer-events:none}
 .settingsPanel .nudge,.settingsPanel .ruleSwitch{
   display:flex;align-items:center;justify-content:center;flex:none;margin:0;padding:0;
   min-width:44px;height:44px;min-height:44px;line-height:1;background:transparent;
@@ -147,7 +147,8 @@
 .settingsScreen .settingsPanel .settingsBanner{border:0;border-image:none;box-shadow:none;padding:6px 0 14px;border-bottom:1px dashed var(--paper-line);color:var(--paper-muted);background:none}
 .settingsScreen .sectionTitle{color:var(--paper-ink)}
 .settingsScreen .rangeNumber{font-weight:700;font-size:calc(25px * var(--font-scale))}
-.settingsScreen .ruleState,.settingsScreen .supplyState{font-size:calc(13px * var(--font-scale))}
+.settingsScreen .supplyState{font-size:calc(13px * var(--font-scale))}
+.settingsScreen .ruleState{font-size:calc(15px * var(--font-scale))}
 .settingsScreen .settingTitle{font-weight:700}
 .settingsScreen .rangeTop .settingTitle{font-size:calc(17px * var(--font-scale))}
 .narrowCanvas .textDetail,.fontLarge .textDetail{font-size:calc(12px * var(--font-scale))}
@@ -158,8 +159,15 @@
 .settingsError{margin:0}
 
 .ruleSummary>view{display:flex;align-items:center;gap:8px;padding:10px 2px;font-size:calc(15px * var(--font-scale,1));line-height:1.4}
-.ruleSummary>view+view{border-top:1px dashed var(--setting-line)}
-.ruleSummary text{flex:1;min-width:0}
+.ruleSummary .summaryTime{font-size:calc(18px * var(--font-scale));font-weight:700;color:var(--paper-leaf)}
+.ruleSummary .phaseOrder{padding-top:0;padding-bottom:17px}
+.ruleSummary .phaseOrder>text:last-child{text-align:right}
+.ruleSummary .phaseValue{display:block;color:var(--paper-ink);white-space:nowrap;font-weight:700}
+.ruleSummary .phaseOrder,.ruleSummary .sightPair{color:var(--paper-muted);font-size:calc(14px * var(--font-scale))}
+.ruleSummary .sightPair{gap:5px}
+.ruleSummary .sightPair,.ruleSummary .sightPair+view+view{border-top:1px solid var(--setting-line);margin-top:7px;padding-top:17px}
+.sightPair image{width:28px;height:28px;flex:none;image-rendering:pixelated}
+.ruleSummary>view>text{flex:1;min-width:0}
 .narrowCanvas .settingsPanel{padding-left:8px;padding-right:8px}
 .narrowCanvas .rangeTop,.fontLarge .rangeTop{gap:5px}
 .narrowCanvas .rangeNumber,.fontLarge .rangeNumber{font-size:calc(18px * var(--font-scale,1))}

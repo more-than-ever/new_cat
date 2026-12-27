@@ -16,22 +16,23 @@
         <button wx:if="{{locationOn}}" class="guideStop" bindtap="stopGps" hover-class="sdvPressed" aria-label="停止本人定位">
           <map-icon kind="close" size="15" tone="danger"/><text>停止定位</text>
         </button>
-        <view wx:else class="guideStatus" role="status" aria-label="场地导览 · 定位未开启">
-          <map-icon kind="locate" size="16" tone="muted"/><text>未定位</text>
-        </view>
+        <view wx:elif="{{mapId!=='native-gcj02-v1'}}" class="guideStatus" role="status">
+        <map-icon kind="layers" size="16" tone="muted"/><text>{{modelMode?'3D 校园':artMode?'像素地图':'实时地图'}}</text>
+      </view>
       </view>
       <view wx:if="{{locationOn || locationError || locDenied}}" class="gpsInfo" role="status">
         <view wx:if="{{locationOn}}" class="gpsTopRow">
-          <text class="venueReference">{{simulated?'模拟定位 · 仅本机':'实时定位 · 仅本机'}}</text>
+          <text class="venueReference">{{simulated?'模拟定位':'仅本机'}}</text>
           <text class="gpsMain">{{locationText}}</text>
+        <button wx:if="{{coordinateText}}" class="coordLink" aria-expanded="{{showCoords}}" hover-class="sdvPressed" bindtap="toggleCoordinates">{{showCoords?'收起':'坐标'}}<map-icon kind="{{showCoords?'chevronUp':'chevronDown'}}" size="14"/></button>
         </view>
-        <text wx:if="{{coordinateText}}" class="gpsCoordinates">{{coordinateText}}</text>
+        <text wx:if="{{coordinateText && showCoords}}" class="gpsCoordinates">{{coordinateText}}</text>
         <text wx:if="{{locationError}}" class="gpsMessage">{{locationError}}</text>
         <button wx:if="{{locDenied}}" class="sdvBtn bridgeButton bridgeCream venuePermBtn" hover-class="sdvPressed" bindtap="openPermSettings">开启定位设置</button>
       </view>
       <view class="venueFrame">
-        <campus-model wx:if="{{modelMode}}" class="campusModel" image-id="{{mapId}}" geo-data="{{geoData}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+locationError}}" bindready="onArtReady" bindmanualcamera="markManualCamera" bindfallback="useArtMap" />
-        <venue-art wx:elif="{{artMode}}" class="venueArt" style="--venue-dock-display:none;--venue-attr-size:10px" image-id="{{mapId}}" src="{{venueSource}}" geo-data="{{geoData}}" osm-reference="{{locationOn}}" auto-tour="{{!locationOn}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+locationError}}" bind:ready="onArtReady" bindmanualcamera="markManualCamera" />
+        <campus-model wx:if="{{modelMode}}" class="campusModel" image-id="{{mapId}}" geo-data="{{geoData}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+showCoords+'-'+locationError}}" bindready="onArtReady" bindmanualcamera="markManualCamera" bindfallback="useArtMap" />
+        <venue-art wx:elif="{{artMode}}" class="venueArt" style="--venue-dock-display:none;--venue-attr-size:10px" image-id="{{mapId}}" src="{{venueSource}}" geo-data="{{geoData}}" osm-reference="{{locationOn}}" auto-tour="{{!locationOn}}" layout-key="{{layoutKey+'-'+locationOn+'-'+hasPosition+'-'+showCoords+'-'+locationError}}" bind:ready="onArtReady" bindmanualcamera="markManualCamera" />
         <map wx:else id="guideMap" class="guideNativeMap" latitude="{{latitude}}" longitude="{{longitude}}" scale="{{mapScale}}" markers="{{markers}}" show-location="{{false}}" enable-rotate="{{false}}" bindregionchange="onNativeRegion" />
 
         <view class="guideTools {{!artMode && !modelMode?'nativeTools':''}}">

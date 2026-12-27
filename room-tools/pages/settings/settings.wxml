@@ -1,5 +1,5 @@
 <template name="rangeControl">
-  <view class="ruleRange">
+  <view class="ruleRange" id="rule-{{cfg.field}}">
     <view class="rangeTop">
       <image class="rangeIcon" src="{{cfg.icon}}" mode="aspectFit" aria-hidden="true" />
       <text class="settingTitle">{{cfg.title}}</text>
@@ -11,7 +11,7 @@
       </view>
     </view>
     <view wx:if="{{bad && !drag}}" class="numberIssue" role="alert">
-      <text>请输入 {{cfg.min}}–{{cfg.max}} 的整数</text>
+      <text>请输入 {{cfg.min}}–{{cfg.max}} {{cfg.unit}}的整数</text>
       <button class="textDetail" data-field="{{cfg.field}}" bindtap="restoreNumber" disabled="{{locked}}">恢复 {{value}}</button>
     </view>
     <view class="rangeLine">
@@ -26,7 +26,7 @@
       </view>
       <button class="nudge" hover-class="nudgePressed" data-field="{{cfg.field}}" data-direction="1" disabled="{{locked || value>=cfg.max}}" bindtap="stepRule" aria-label="增加{{cfg.title}} {{cfg.step}}{{cfg.unit}}"><map-icon kind="plus" size="18" /></button>
     </view>
-    <view class="rangeEnds" aria-hidden="true"><text>{{cfg.min}} {{cfg.unit}}</text><text>{{cfg.max}} {{cfg.unit}}</text></view>
+    <view wx:if="{{drag && drag.field===cfg.field}}" class="rangeEnds" aria-hidden="true"><text>{{cfg.min}}</text><text>{{cfg.max}}</text></view>
   </view>
 </template>
 
@@ -45,7 +45,7 @@
   <view class="journalFrame">
     <view class="journalPaper">
       <view class="journalPins" aria-hidden="true"></view>
-      <scroll-view class="settingsScroll" scroll-y="{{true}}" show-scrollbar="{{false}}">
+      <scroll-view class="settingsScroll" scroll-into-view="{{invalidAnchor}}" scroll-y="{{true}}" show-scrollbar="{{false}}">
       <view class="settingsPanel">
       <text wx:if="{{supplyLocked}}" class="sdvNotice settingsBanner settingsLockBanner" role="status">活动进行中，本场规则已锁定</text>
       <text wx:elif="{{loaded && !canEditRules && !error}}" class="sdvNotice settingsBanner" role="status">本场规则 · 仅房主可修改</text>
@@ -53,12 +53,13 @@
       <view wx:if="{{error && !(dirty && canEditRules)}}" class="settingsErrorBox" role="alert"><text class="sdvError settingsError">{{error}}</text><button class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="load" disabled="{{loading||saving}}">重新读取</button></view>
 
       <view wx:if="{{loaded && !canEditRules && !error}}" class="settingsCard ruleSummary">
-        <view><map-icon kind="clock" size="18" /><text>躲藏 {{hidingSeconds}} 秒 · 追逐 {{chaseMinutes}} 分钟</text></view>
+        <view class="summaryTime"><map-icon kind="clock" size="20" /><text>对局时长</text>{{roundTime}}</view>
+<view class="phaseOrder"><text>躲藏<text class="phaseValue">{{hidingSeconds}} 秒</text></text><map-icon kind="chevronRight" size="16"/><text>追逐<text class="phaseValue">{{chaseMinutes}} 分钟</text></text></view>
         <text wx:if="{{legacyMinutes}}" class="settingSub">沿用旧时长，新设置可选 3–60 分钟。</text>
-        <view><map-icon kind="eye" size="18" /><text>猫看 {{catVisionM}} 米 · 鼠看 {{mouseVisionM}} 米</text></view>
+        <view class="sightPair" aria-label="视野范围"><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit"/><text>猫队视野<text class="phaseValue">{{catVisionM}} 米</text></text><image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit"/><text>鼠队视野<text class="phaseValue">{{mouseVisionM}} 米</text></text></view>
         <view><map-icon kind="team" size="18" /><text>队内视野 · {{visionShareLabel}}</text></view>
         <view wx:if="{{supplySetup}}"><map-icon kind="bag" size="18" /><text>{{supplySetup.enabled?'道具开启 · 进圈停稳 10 秒领取':'本局不使用道具'}}</text></view>
-        <view><map-icon kind="door" size="18" /><text>{{allowLateJoin?'允许中途加入':'开局后不再接受新成员'}}</text></view>
+        <view><map-icon kind="door" size="18" /><text>{{allowLateJoin?'开局后经房主同意可加入':'开局后不再接受新成员'}}</text></view>
         <view><map-icon kind="flag" size="18" /><text>{{capturedSpectate?'被抓后可观战全场':'被抓后不显示敌方位置'}}</text></view>
         <view><map-icon kind="route" size="18" /><text>行动轨迹保留 7 天</text></view>
       </view>
@@ -67,7 +68,7 @@
         <view class="settingsCardHead">
           <map-icon kind="clock" size="19" tone="amber" />
           <text class="sectionTitle">对局时长</text>
-          <text class="ruleState {{dirty?'pending':''}}">{{dirty?'规则待保存':'点数字可修改'}}</text>
+          <text class="ruleState" aria-live="polite">{{drag?previewTime:roundTime}}</text>
         </view>
         <template is="rangeControl" data="{{cfg:ranges.hidingSeconds,bad:invalidNumbers.hidingSeconds,value:hidingSeconds,drag:drag,locked:!canEditRules || saving || loading}}" />
         <view wx:if="{{legacyMinutes}}" class="legacyChase">
@@ -84,14 +85,15 @@
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
         <view class="settingsCardHead">
           <image class="rangeIcon" src="/room-tools/assets/settings-icon-eye.svg" mode="aspectFit" aria-hidden="true" />
-          <text class="sectionTitle">视野范围与共享</text>
+          <text class="sectionTitle">视野</text>
+<text class="ruleState">{{visionShareLabel}}</text>
         </view>
         <template is="rangeControl" data="{{cfg:ranges.catVisionM,bad:invalidNumbers.catVisionM,value:catVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
         <template is="rangeControl" data="{{cfg:ranges.mouseVisionM,bad:invalidNumbers.mouseVisionM,value:mouseVisionM,drag:drag,locked:!canEditRules || saving || loading}}" />
         <view class="switchRow shareMaster">
           <text class="settingTitle">队内共享</text>
           <button class="textDetail" hover-class="switchPressed" bindtap="toggleShareDetails" aria-expanded="{{shareExpanded}}" aria-label="分队调整，{{visionShareLabel}}">
-            <text>{{shareExpanded?'收起':catTeamShare!==mouseTeamShare?visionShareLabel:'分队调整'}}</text>
+            <text>{{shareExpanded?'收起':'分队调整'}}</text>
             <map-icon kind="{{shareExpanded?'chevronUp':'chevronDown'}}" size="13" />
           </button>
           <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleBothTeams" aria-role="switch" aria-checked="{{catTeamShare && mouseTeamShare}}" aria-label="队内共享，{{visionShareLabel}}，{{catTeamShare && mouseTeamShare?'全部关闭':'全部开启'}}">
@@ -99,7 +101,7 @@
           </button>
         </view>
         <view wx:if="{{shareExpanded}}" class="teamOptions">
-          <text class="settingSub">开启后，队友发现的对手会同步到本队地图。</text>
+          <text class="settingSub">队友发现对手，全队都能看到。</text>
           <view class="switchRow">
             <view class="switchText"><text class="settingTitle">猫队共享视野</text></view>
             <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" data-team="cat" bindtap="toggleShare" aria-role="switch" aria-checked="{{catTeamShare}}" aria-label="猫队共享视野">
@@ -134,13 +136,13 @@
       <view class="settingsCard">
         <view class="settingsDivider" aria-hidden="true"><view class="dividerLine" /><image class="dividerArt" src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /><view class="dividerLine" /></view>
         <view class="switchRow">
-          <view class="switchText"><text class="settingTitle">被抓后观战全场</text><text class="settingSub">关闭后只看本人和已被抓的队友，避免报点。</text></view>
+          <view class="switchText"><text class="settingTitle">被抓后观战全场</text><text class="settingSub">关闭后只看自己和出局队友。</text></view>
           <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleCapturedSpectate" aria-role="switch" aria-checked="{{capturedSpectate}}" aria-label="被抓后观战全场">
             <template is="knob" data="{{on:capturedSpectate}}" />
           </button>
         </view>
         <view class="switchRow">
-          <view class="switchText"><text class="settingTitle">允许中途加入</text><text class="settingSub">开启后，新成员需房主同意才能参赛。</text></view>
+          <view class="switchText"><text class="settingTitle">允许中途加入</text><text class="settingSub">开局后须经房主同意。</text></view>
           <button class="ruleSwitch" hover-class="switchPressed" disabled="{{!canEditRules || saving || loading}}" bindtap="toggleAllowLateJoin" aria-role="switch" aria-checked="{{allowLateJoin}}" aria-label="允许中途加入">
             <template is="knob" data="{{on:allowLateJoin}}" />
           </button>
@@ -160,10 +162,10 @@
   </view>
 
   <view wx:if="{{loaded}}" class="settingsActions">
-    <text wx:if="{{canEditRules && dirty && error}}" class="sdvError settingsError" role="alert">{{error}}</text>
+    <text wx:if="{{canEditRules && dirty && error && !invalidField}}" class="sdvError settingsError" role="alert">{{error}}</text>
     <button class="sdvBtn bridgeButton {{canEditRules && dirty?'':'bridgeCream'}}" hover-class="sdvPressed" bindtap="save" disabled="{{saving || loading || !!drag}}" loading="{{saving}}">
-      <map-icon kind="{{canEditRules && dirty?'check':'chevronLeft'}}" size="16" tone="{{canEditRules && dirty?'light':'ink'}}" />
-      <text>{{canEditRules && dirty?'保存并返回':supplyLocked?'返回对局':'返回房间'}}</text>
+      <map-icon wx:if="{{!invalidField}}" kind="{{canEditRules && dirty?'check':'chevronLeft'}}" size="16" tone="{{canEditRules && dirty?'light':'ink'}}" />
+      <text>{{canEditRules && invalidField?'检查'+invalidField:canEditRules && dirty?'保存并返回':supplyLocked?'返回对局':'返回房间'}}</text>
     </button>
   </view>
 

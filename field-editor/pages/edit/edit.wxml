@@ -15,7 +15,7 @@
         </button>
         <view class="guideStatus {{readonly || canSave?'ready':''}}">
           <map-icon wx:if="{{canSave && !readonly}}" kind="check" size="16" tone="leaf"/>
-          <text>{{readonly?'只读查看':canSave?'已就绪':'编辑中'}}</text>
+          <text>{{readonly?'仅查看':canSave && points.length>=3?areaText:points.length?points.length+' 个顶点':'待选范围'}}</text>
         </view>
       </view>
       <view wx:if="{{needSetting && !readonly}}" class="locationAccess">
@@ -31,12 +31,12 @@
       <scroll-view wx:if="{{!readonly || error || locationHint || devPreview}}" scroll-y class="fieldPanel">
         <view class="fieldPanelContent">
           <text wx:if="{{devPreview}}" class="sdvNotice demoNote">预览模式 · 不读取GPS</text>
-          <text wx:if="{{locationHint}}" class="sdvNotice fieldMsg" role="status">{{locationHint}}</text>
+          <text wx:if="{{locationHint && !initialLocating && !needSetting && !error && !validation && selected<0}}" class="fieldMsg" role="status">{{locationHint}}</text>
 
           <view wx:if="{{!readonly}}" class="modeTabs">
             <button id="boundaryMode" class="fieldMode {{mode==='boundary'?'chosen':''}}" hover-class="sdvPressed" data-mode="boundary" bindtap="setMode" disabled="{{!editable || busy}}">
               <map-icon kind="route" size="17" tone="leaf" />
-              <text>框选范围</text>
+              <text>框选范围{{canSave && points.length?' · '+points.length:''}}</text>
             </button>
             <button id="meetingMode" class="fieldMode {{mode==='meeting'?'chosen':''}}" hover-class="sdvPressed" data-mode="meeting" bindtap="setMode" disabled="{{!editable || busy}}">
               <map-icon kind="flag" size="17" tone="amber" />
@@ -53,23 +53,26 @@
               <map-icon kind="trash" size="17" tone="ink" />
               <text>清空</text>
             </button>
-            <button class="editorTool" hover-class="sdvPressed" bindtap="locate" disabled="{{busy || !editable}}" aria-label="定位">
+            <button class="editorTool" hover-class="sdvPressed" bindtap="locate" disabled="{{busy || !editable}}" aria-label="{{mode==='meeting'?'用当前位置设为集合点':'地图回到我的位置'}}">
               <map-icon kind="locate" size="17" tone="ink" />
-              <text>定位</text>
+              <text>{{mode==='meeting'?'用我位置':'定位'}}</text>
             </button>
           </view>
 
-          <button wx:if="{{!readonly && selected>=0}}" class="sdvBtn sdvBtnRed sdvBtnSm" hover-class="sdvPressed" bindtap="remove" disabled="{{busy || !editable}}">
-            <map-icon kind="trash" size="14" tone="light" />
-            <text>删除顶点 {{selected+1}}</text>
+          <view wx:if="{{!readonly && selected>=0}}" class="vertexBar">
+          <text>点地图移动顶点 {{selected+1}}</text>
+          <button class="editorTool removeVertex" hover-class="sdvPressed" bindtap="remove" disabled="{{busy || !editable}}">
+            <map-icon kind="trash" size="16" tone="danger" />
+            <text>删除顶点</text>
           </button>
+          </view>
 
           <view wx:if="{{error}}" class="sdvError sdvErrorRow fieldError" bindtap="clearError" role="alert">
             <text class="errorText">{{error}}</text>
             <view class="errorClose" aria-hidden="true"><map-icon kind="close" size="14" tone="ink" /></view>
           </view>
-          <view wx:if="{{!readonly && validation}}" class="{{(points.length<3 || !meeting)?'sdvNotice':'sdvError'}} fieldError" role="status">
-            <text class="errorText">{{validation}}</text>
+          <view wx:if="{{!readonly && !error && !loading && editable && !canSave}}" class="fieldMsg {{points.length>=3 && meeting?'fieldWarning':''}}" role="status">
+            <text class="errorText">{{!mapCompatible && roomId?saveHint:mode==='meeting' && !meeting?'在地图上点选集合点':points.length<3?(points.length?'沿边界再点 '+(3-points.length)+' 个位置':'沿场地边界依次点选至少 3 个位置'):!meeting?'点「集合点」选位置，或直接取中心点':validation}}</text>
           </view>
           <button wx:if="{{!readonly && !editable && !loading}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="loadRoom">重试</button>
         </view>
@@ -84,11 +87,11 @@
       </button>
     </view>
     <view wx:else class="fieldFooterRow {{points.length>=3 && (!meeting || mode==='meeting' || validation==='集合点需要在活动范围内')?'hasAutoMeeting':''}}">
-      <button wx:if="{{points.length>=3 && (!meeting || mode==='meeting' || validation==='集合点需要在活动范围内')}}" class="sdvBtn bridgeButton bridgeCream sdvBtnSm" hover-class="sdvPressed" bindtap="autoMeeting" disabled="{{busy || !editable}}">
+      <button wx:if="{{points.length>=3 && (!meeting || mode==='meeting' || validation==='集合点需要在活动范围内')}}" class="sdvBtn bridgeButton {{canSave?'bridgeCream':''}} sdvBtnSm" hover-class="sdvPressed" bindtap="autoMeeting" disabled="{{busy || !editable}}">
         <map-icon kind="pin" size="14" tone="light" />
         <text>取中心点</text>
       </button>
-      <button class="sdvBtn bridgeButton fieldSave" hover-class="sdvPressed" bindtap="save" disabled="{{!canSave || busy}}" loading="{{busy}}">
+      <button class="sdvBtn bridgeButton fieldSave {{!canSave?'bridgeCream':''}}" hover-class="sdvPressed" bindtap="save" disabled="{{!canSave || busy}}" loading="{{busy}}">
         <map-icon kind="check" size="16" tone="light" />
         <text>保存并返回</text>
       </button>

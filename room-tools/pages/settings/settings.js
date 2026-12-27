@@ -7,6 +7,14 @@ const ranges={
  catVisionM:{field:'catVisionM',title:'猫队视野',unit:'米',min:50,max:1000,step:50,icon:'/assets/sdv-v1/team-cat.png'},
  mouseVisionM:{field:'mouseVisionM',title:'鼠队视野',unit:'米',min:50,max:1000,step:50,icon:'/assets/sdv-v1/team-mouse.png'}
 };
+// Planned time uses both phases, excluding pauses or later extensions.
+function plannedTime(state,patch={}){
+ const {hidingSeconds,chaseMinutes,invalidNumbers}={...state,...patch};
+ if(invalidNumbers?.hidingSeconds||invalidNumbers?.chaseMinutes)return '';
+ const total=hidingSeconds+chaseMinutes*60;
+ if(!Number.isInteger(total)||total<=0)return '';
+ return Math.floor(total/60)+' 分钟'+(total%60?' '+total%60+' 秒':'');
+}
 function rangeFor(e){
  const key=e.currentTarget?.dataset?.field;
  return Object.prototype.hasOwnProperty.call(ranges,key)?ranges[key]:null;
@@ -83,8 +91,8 @@ Page({
    this.setData({
     supplySetup:s.supplySetup?{enabled:!!s.supplySetup.enabled}:null,supplyChecked:!!s.supplySetup?.enabled,
     canManageSupply:!!s.supplySetup&&canEditRules,supplyLocked:!!live,
-    ...values,legacyMinutes:legacyChase(chaseMinutes),vision,clueBufferM,visionShareLabel:shareLabel(values.catTeamShare,values.mouseTeamShare),
-    loaded:true,editable:!vision&&supported&&canEditRules,canEditRules,dirty,invalidNumbers,
+    ...values,roundTime:plannedTime({...values,invalidNumbers}),legacyMinutes:legacyChase(chaseMinutes),vision,clueBufferM,visionShareLabel:shareLabel(values.catTeamShare,values.mouseTeamShare),
+    loaded:true,editable:!vision&&supported&&canEditRules,canEditRules,dirty,invalidNumbers,invalidField:'',
     notice:lost?'已切换至只读，当前显示房间生效的规则':'',
     error:dirty&&changed?'其他设备也修改了这些规则，请核对后再次保存':''
    });
@@ -105,7 +113,7 @@ Page({
   if(!this.active||!this.data.canEditRules||this.data.saving||this.data.loading||this.returning)return;
   const dirty=Object.keys(this.changes(patch)).length>0||Object.keys(patch.invalidNumbers||this.data.invalidNumbers).length>0;
   this.body=null;
-  this.setData({...patch,dirty,notice:'',error:'',drag:null});
+  this.setData({...patch,roundTime:plannedTime(this.data,patch),dirty,notice:'',error:'',drag:null,invalidAnchor:'',invalidField:''});
   this.syncUnloadAlert(dirty);
  },
  // The thumb moves in convenient steps. A typed number is exact down to 1 m/sec/min.
@@ -152,7 +160,7 @@ Page({
   const field=cfg.field;
   if(field==='chaseMinutes'&&legacyChase(this.data.chaseMinutes))return;
   if(preview){
-   if(this.data.drag?.field!==field||this.data.drag.value!==value)this.setData({drag:{field,value}});
+   if(this.data.drag?.field!==field||this.data.drag.value!==value)this.setData({drag:{field,value},previewTime:plannedTime(this.data,{[field]:value})});
   }else if(value===this.data[field]&&!this.data.invalidNumbers[field])this.cancelDrag();
   else this.writeNumber(field,value);
  },
@@ -225,7 +233,8 @@ Page({
   const bad=Object.keys(this.data.invalidNumbers)[0];
   if(bad){
    const cfg=ranges[bad];
-   this.setData({error:cfg.title+'请输入 '+cfg.min+'–'+cfg.max+' '+cfg.unit+'的整数'});
+   this.setData({invalidField:cfg.title,invalidAnchor:'rule-'+bad,error:cfg.title+'请输入 '+cfg.min+'–'+cfg.max+' '+cfg.unit+'的整数'},
+    ()=>{if(this.active)this.setData({invalidAnchor:''});});
    return;
   }
   if(!this.data.dirty){this.navigateBackNow();return;}
