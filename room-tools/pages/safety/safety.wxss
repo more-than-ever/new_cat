@@ -26,15 +26,17 @@
 .way text{position:relative;z-index:1;text-wrap:balance}
 .sdvNight .way image{filter:brightness(.86) saturate(.86)}
 .sdvNight .way{color:#163a10}
-.seekHelp{gap:9px;border-bottom:2px dashed var(--paper-line);padding:4px 4px 8px;margin-bottom:10px;
-  font-size:calc(17px * var(--font-scale,1));line-height:1.4;font-weight:bold}
-.seekHelp text{display:inline-block;white-space:nowrap}
-.seekHelp text+text{margin-left:6px}
-.seekHelp image{width:61px;height:37px;flex:none}
+.seekHelp{gap:8px;border-bottom:2px dashed var(--paper-line);padding:8px 0 10px;margin-bottom:8px;font-size:calc(14px * var(--font-scale,1));line-height:1.6}
+.helpPaths{min-width:0}
+.helpPaths view{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
+.helpPaths text:first-child{font-weight:700;color:var(--paper-leaf)}
+.helpPaths view+view{margin-top:3px}
+.seekHelp image{width:45px;height:31px;flex:none}
 @media(max-width:355px){
   .way{padding-left:42%;padding-right:6%;font-size:min(5.9vw,calc(17px * var(--font-scale,1)))}
   .noticeTitle{font-size:calc(20px * var(--font-scale,1))}
-  .seekHelp{font-size:calc(15px * var(--font-scale,1))}
+  .seekHelp{font-size:min(4.8vw,calc(14px * var(--font-scale,1)))}
+  .seekHelp image{width:36px}
 }
 
 .binding,.garden{position:absolute;z-index:3;pointer-events:none}

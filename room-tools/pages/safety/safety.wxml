@@ -31,7 +31,10 @@
         </view>
         <view class="seekHelp">
           <image src="/room-tools/assets/journal/help.png" mode="aspectFit" aria-hidden="true" />
-          <view><text>战况 → 设置</text><text> → SOS 求助</text></view>
+          <view class="helpPaths">
+            <view><text>成员求助</text><text>战况 → 设置 → SOS</text></view>
+            <view><text>暂停全场</text><text>地图右侧 → 暂停</text></view>
+          </view>
         </view>
         <safety-copy night="{{nightMode}}" journal="{{true}}" artwork="{{artwork}}" />
         <view class="journalPins journalPinsEnd"></view>

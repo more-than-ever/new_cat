@@ -40,9 +40,10 @@
         <view class="timeRail" aria-hidden="true"><view class="remaining" style="width:{{remainingPct}}%"></view></view>
       </view>
       <view class="levelRow">
-        <text class="levelLabel">等级</text>
-        <view class="levels">
-          <button wx:for="{{levels}}" wx:key="*this" class="levelBtn {{level===item?'active':''}}" hover-class="sdvPressed" data-level="{{item}}" bindtap="setLevel" aria-label="{{item}}级" aria-pressed="{{level===item}}">{{item}} 级</button>
+        <view class="levels" aria-label="选择演示等级">
+          <button wx:for="{{levels}}" wx:key="*this" class="levelBtn {{level===item?'active':''}}" hover-class="sdvPressed" data-level="{{item}}" bindtap="setLevel" aria-label="{{item}}级{{locked?'':'，使用需 '+(item+1)+' 个道具点'}}" aria-pressed="{{level===item}}">
+            <text>{{item}} 级</text><text wx:if="{{!locked}}" class="cost">{{item+1}} 点</text>
+          </button>
         </view>
         <text wx:if="{{kind==='cloak'}}" class="viewLabel">{{opponent?'猫方视角':'本人视角'}}</text>
       </view>

@@ -79,3 +79,13 @@ test('the guide only reveals coordinates on request and forgets that choice when
   assert.equal(page.data.showCoords, false);
   assert.equal(page.data.coordinateText, '');
 });
+test('guide uses the same pins and sharing badges as the live mouse perspective', () => {
+  const board = require('../utils/board-pieces');
+  const sample = board.legend({myRole:'mouse', vision:{mouseTeamShare:true}}, false);
+  assert.deepEqual(board.guideKey, sample);
+  for (const mark of sample) assert.ok(fs.existsSync(path.join(__dirname, '..', mark.icon)), mark.icon);
+  const privateView = board.legend({myRole:'cat', vision:{catTeamShare:false}}, false);
+  assert.ok(privateView.every(mark => mark.badge !== '↗'));
+  assert.ok(sample.some(mark => mark.badge === '↗'));
+  assert.match(fs.readFileSync(path.join(__dirname, '../pages/map/map.wxml'), 'utf8'), /map-key="{{mapKey}}"/);
+});

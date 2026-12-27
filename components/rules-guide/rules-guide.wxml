@@ -20,33 +20,34 @@
         <view class="words"><text class="title">碰面 · 先停稳</text><text>鼠亮码，猫扫码，核验成功计数。</text></view>
       </view>
       <view class="verdict"><trail-icon kind="win" size="22" /><view><text>{{target>0?'抓到 '+target+' 只':'抓满目标'}}猫队赢，</text><text>超时则鼠队赢。</text></view></view>
+      <text class="fineRule">{{target>0?'以地图上的实时目标为准':'默认目标为鼠人数的六成，向上取整'}}。取消不计胜负。</text>
     </scroll-view>
     <scroll-view wx:if="{{section==='vision'}}" class="chapterPage" scroll-y>
-      <view class="legendLine">
-        <image src="/assets/board-pieces/fix.png" mode="aspectFit" aria-hidden="true" /><text>你的位置</text>
-        <image src="/assets/map-markers-v3/track-cat.png" mode="aspectFit" aria-hidden="true" /><text>猫</text>
-        <image src="/assets/map-markers-v3/track-mouse.png" mode="aspectFit" aria-hidden="true" /><text>鼠</text>
-      </view>
       <view class="viewRadii">
         <text>{{inRoom?'本场':'默认'}}视野</text>
         <view><image src="/assets/sdv-v1/team-cat.png" mode="aspectFit" aria-hidden="true"/><text>猫 {{catVision}} 米</text></view>
         <view><image src="/assets/sdv-v1/team-mouse.png" mode="aspectFit" aria-hidden="true"/><text>鼠 {{mouseVision}} 米</text></view>
       </view>
-      <text>躲藏时，猫看不到鼠，鼠能看到靠近的猫。追逐时，亮区是视野，橙圈只提示大致范围。</text>
-      <text class="title">叹号是对手，斜箭头是队友发现</text>
-      <text>开启同队共享后，队友发现的对手也会出现在你的地图上。问号表示信号弱，可能是上次位置。</text>
-      <text class="title">红边亮了，附近有猫</text>
-      <text>可见的猫距你 100 米内，地图边缘会亮红。50 米内可自动放大。点图钉看详情，点准星回到自己。</text>
+      <text>躲藏时猫看不到鼠，鼠能看到近处的猫。亮区是视野，橙圈只表示大致位置。</text>
+      <text class="title">{{mapKey.length?'本场标记':'标记示例 · 鼠队开启共享'}}</text>
+      <view class="legendLine">
+        <view wx:for="{{mapKey.length?mapKey:example}}" wx:key="name" class="pinKey">
+          <view><image src="{{item.icon}}" mode="aspectFit" aria-hidden="true"/><text wx:if="{{item.badge}}">{{item.badge}}</text></view>
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+      <text>↗ 是队友发现的对手。? 可能是上次位置。点图钉看详情，点准星回到自己。</text>
+      <text class="title">鼠队看到红边时</text>
+      <text>100 米内有可见的猫，50 米内可自动放大。</text>
     </scroll-view>
     <scroll-view wx:if="{{section==='supply'}}" class="chapterPage" scroll-y>
-      <text class="title">进补给圈，连续停稳 10 秒</text>
-      <text>本场开启道具时，背包留空、备足 2 点即可领取。同一轮只领一次。遇到封路，告诉房主重投。</text>
-      <view class="itemLine"><map-icon kind="boot" size="24" tone="amber" /><text>猫用静步靴，暂时从鼠的地图和预警中消失。</text></view>
-      <view class="itemLine"><map-icon kind="cloak" size="24" tone="leaf" /><text>鼠用隐身斗篷，暂时从猫的地图消失。两种道具都不影响扫码。</text></view>
-      <text class="title">怎么使用道具点？</text>
-      <text>每人开局有 6 点，与战绩积分分开。一、二、三级分别花 2、3、4 点，等级越高持续越久。</text>
-      <text class="title">怎么算赢？</text>
-      <text>默认抓满鼠人数的六成就赢，小数向上取整。6 只鼠要抓 4 只。实际以「已抓 / 目标」为准，取消不计胜负。</text>
+      <text class="title">进圈站稳 10 秒</text>
+      <text>启用道具后，空背包、至少 2 点才能领。每轮补给限领一次。路不通可请房主重投。</text>
+      <view class="itemLine"><image src="/assets/item-tokens/quiet.png" mode="aspectFit"/><text>猫穿静步靴，鼠暂时看不到猫，也不会收到它的靠近预警。</text></view>
+      <view class="itemLine"><image src="/assets/item-tokens/cloak.png" mode="aspectFit"/><text>鼠披隐身斗篷，暂时从猫的地图消失。</text></view>
+      <text class="title">隐身和静步时，扫码仍有效</text>
+      <text>开局 6 个道具点，和积分分开。使用时扣点，等级越高，持续越久。</text>
+      <view class="pointKey"><text wx:for="{{[1,2,3]}}" wx:key="*this">{{item}} 级 · {{item+1}} 点</text></view>
     </scroll-view>
     <scroll-view wx:if="{{section==='safety'}}" class="chapterPage" scroll-y><safety-copy night="{{night}}" /></scroll-view>
   </view>

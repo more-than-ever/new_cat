@@ -234,4 +234,6 @@ function guidePoint(fix,name) {
     tag:'我',name,description:'本人位置',layer:90,heading:null}};
 }
 
-module.exports={scene,legend,rememberPins,stalePin,isEnemy,sprite,geometry,layout,native,card,guidePoint,screenHeading,metres,distance,bearing};
+// The guide uses a labelled example before a player's side is assigned.
+const guideKey=legend({myRole:'mouse',vision:{teamShare:true}});
+module.exports={scene,legend,guideKey,rememberPins,stalePin,isEnemy,sprite,geometry,layout,native,card,guidePoint,screenHeading,metres,distance,bearing};

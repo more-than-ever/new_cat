@@ -9,10 +9,10 @@
     <view class="journalPaper">
       <view class="journalPins"></view>
       <view class="filters">
-        <picker range="{{mapNames}}" value="{{mapIndex}}" bindchange="changeMap">
+        <picker aria-label="模拟场地" range="{{mapNames}}" value="{{mapIndex}}" bindchange="changeMap">
           <view class="choice"><text>{{mapNames[mapIndex]}}</text><map-icon kind="chevronDown" size="15" tone="amber" /></view>
         </picker>
-        <picker range="{{layoutNames}}" value="{{layoutIndex}}" bindchange="changeLayout">
+        <picker aria-label="玩家分布" range="{{layoutNames}}" value="{{layoutIndex}}" bindchange="changeLayout">
           <view class="choice"><text>{{label}}</text><map-icon kind="chevronDown" size="15" tone="amber" /></view>
         </picker>
       </view>
@@ -48,19 +48,19 @@
         <button bindtap="toggleRoads" aria-pressed="{{showRoads}}">{{showRoads?'隐藏路网':'显示路网'}}</button>
       </view>
       <view wx:if="{{hasSite}}" class="summary">
-        <view class="row"><text class="wave">第 {{wave+1}} / {{waveCount}} 轮</text><text class="site">候选 {{siteId}} / {{siteCount}}</text></view>
-        <view class="metrics">
-          <view><text class="num">{{nearest}} m</text><text>最近玩家到圈心</text></view>
-          <view><text class="num">{{edge}} m</text><text>到圈边的直线距离</text></view>
+        <view class="row"><text class="wave">第 {{wave+1}} / {{waveCount}} 轮</text><text class="site">落点 {{siteId}} · 共 {{siteCount}} 处</text></view>
+        <view wx:if="{{nearest!=null && edge!=null}}" class="metrics">
+          <view><text class="num">{{edge}} 米</text><text>最近玩家距圈边 · 直线</text></view>
+          <view><text class="num">{{nearest}} 米</text><text>距圈心</text></view>
         </view>
-        <button class="next sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="next"><text class="playMark" aria-hidden="true"></text>{{wave+1===waveCount?'重新演练':'查看下一次投放'}}</button>
+        <button class="next sdvBtn bridgeButton" hover-class="sdvPressed" bindtap="next"><text class="playMark" aria-hidden="true"></text>{{wave+1===waveCount?'从头模拟':'下一轮投放'}}</button>
       </view>
       <view wx:else class="summary">
         <text class="wave">这一范围没有可投放点</text>
-        <text class="note">仍可正常追逐。要试用道具，请换到有公共主路人行道的区域。</text>
+        <text class="note">换个场地试试，优先选有公共人行道的区域。仍可正常追逐。</text>
       </view>
       <view class="subRow">
-        <button bindtap="toggleNotes" aria-expanded="{{showNotes}}">模拟预览，不影响真实房间 <map-icon kind="{{showNotes?'chevronUp':'chevronDown'}}" tone="amber" size="12"/></button>
+        <button bindtap="toggleNotes" aria-expanded="{{showNotes}}">模拟说明 · 不影响房间 <map-icon kind="{{showNotes?'chevronUp':'chevronDown'}}" tone="amber" size="12"/></button>
         <button class="switchBase" bindtap="toggleBase">{{nativeMap?'像素地图':'原生地图'}}</button>
       </view>
       <view wx:if="{{showNotes}}" class="foot">

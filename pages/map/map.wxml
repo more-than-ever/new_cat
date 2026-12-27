@@ -594,7 +594,7 @@ bindconfirm="onConfirmModal"
 bindcancel="closeConfirmModal"
 bindclose="closeConfirmModal"
 />
-<rules-guide id="rulesGuide" wx:if="{{guideOpen}}" night="{{nightMode}}" font-scale="{{fontScale}}" in-room="{{true}}" target="{{match.target}}" hiding-seconds="{{(match.hidingMs || 60000) / 1000}}" chase-minutes="{{chaseMinutes || 6}}" cat-vision="{{match.vision.catM || 300}}" mouse-vision="{{match.vision.mouseM || 200}}" bindclose="closeGuide" />
+<rules-guide id="rulesGuide" wx:if="{{guideOpen}}" night="{{nightMode}}" font-scale="{{fontScale}}" in-room="{{true}}" map-key="{{mapKey}}" target="{{match.target}}" hiding-seconds="{{(match.hidingMs || 60000) / 1000}}" chase-minutes="{{chaseMinutes || 6}}" cat-vision="{{match.vision.catM || 300}}" mouse-vision="{{match.vision.mouseM || 200}}" bindclose="closeGuide" />
 <capture-moment wx:for="{{captureMoments}}" wx:key="key" scene="{{item}}" night="{{nightMode}}" font-scale="{{fontScale}}" />
 <sdv-modal wx:if="{{readingSafety}}" id="mapSafetyNotice" visible="{{true}}" title="户外安全与用户隐私须知" showCancel="{{false}}" confirmText="关闭" fontScale="{{fontScale}}" bindconfirm="closeSafetyNotice" bindclose="closeSafetyNotice">
   <safety-copy night="{{nightMode}}" />
