@@ -99,7 +99,7 @@
 .cardAmount::before,.cardAmount::after{content:"";display:inline-block;width:6px;height:6px;background:#ed961e;margin:0 19px;vertical-align:.65em;transform:rotate(45deg)}
 .cardJournal .giftNote{font-size:calc(17px * var(--font-scale));font-weight:700;margin-top:2px}
 .giftNote{color:var(--paper-ink);font-size:calc(15px * var(--font-scale))}
-.cardBeta{align-self:center;padding:2px 12px;color:var(--paper-leaf);font-size:calc(15px * var(--font-scale));font-weight:bold;background:#90b24221}
+.cardBeta{color:var(--paper-leaf);font-size:calc(15px * var(--font-scale));font-weight:bold}
 .cardFan{position:relative;width:236px;height:156px;align-self:center;margin:1px auto 3px}
 .cardInside,.cardPocket{position:absolute;bottom:0;left:32px;width:172px;height:100px;box-sizing:border-box}
 .cardInside{background:#aa5324;border:3px solid #542718;border-bottom:0;bottom:3px;height:94px}
@@ -155,11 +155,10 @@
 .planPeople{color:var(--paper-leaf);font-size:calc(15px * var(--font-scale))}
 .planCards{font-size:calc(21px * var(--font-scale));line-height:1.25}
 .planGap{font-size:calc(12px * var(--font-scale));font-weight:400;color:var(--paper-amber)}
-.cardJournal .allowanceBody .sdvBtn.replayCard{display:flex;align-items:center;justify-content:center;gap:10px;width:70%!important;min-height:51px;margin:0 auto;font-size:calc(20px * var(--font-scale));padding:4px 10px}
+.cardJournal .allowanceBody .quiet.replayCard{display:flex;align-items:center;justify-content:center;align-self:center;gap:8px;min-height:48px;background:var(--paper);color:var(--paper-ink);padding:4px 14px;clip-path:var(--bridge-cut)}
 .replayMail{width:26px;height:20px}
 .cardJournal .allowanceBody>.section{margin:0 8px;background:var(--paper);padding:12px}
 @media(max-width:350px){
   .cardJournal .cardTitle .heading{font-size:calc(16px * var(--font-scale))}
   .planPeople{font-size:calc(13px * var(--font-scale))}
-  .cardJournal .allowanceBody .sdvBtn.replayCard{width:84%!important}
 }

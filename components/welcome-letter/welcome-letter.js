@@ -8,7 +8,7 @@ Component({
       else this.reset();
     }}
   },
-  data:{shown:false,packing:false},
+  data:{shown:false,packing:false,replay:false},
   lifetimes:{
     ready(){
       this.readyForMail=true;
@@ -33,7 +33,7 @@ Component({
     },
     reset(){
       this.clearTimers();
-      if(this.data.shown) this.setData({shown:false,packing:false});
+      if(this.data.shown) this.setData({shown:false,packing:false,replay:false});
     },
     schedule(){
       if(!this.readyForMail || !this.data.enabled || this.hiddenPage || this.data.shown) return;
@@ -43,10 +43,10 @@ Component({
         if(this.data.enabled && !this.hiddenPage && this.readyForMail && welcome.take()) this.play();
       },360);
     },
-    play(){
+    play(replay=false){
       if(!this.readyForMail || !this.data.enabled || this.hiddenPage || this.data.shown) return;
       this.clearTimers();
-      this.setData({shown:true,packing:false});
+      this.setData({shown:true,packing:false,replay:replay===true});
       this.pack=setTimeout(()=>this.collect(),HOLD_MS);
     },
     collect(){

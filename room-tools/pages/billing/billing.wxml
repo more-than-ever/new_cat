@@ -17,7 +17,7 @@
           <view class="{{historyOnly && beta?'journalPaper':''}} section ticketBook {{cards.uses && cards.uses.length?'withUses':''}}">
             <view wx:if="{{historyOnly && beta}}" class="journalPins" aria-hidden="true"></view>
             <view class="row cardTitle">
-              <view class="heading"><map-icon kind="bag" size="20" tone="amber"/>{{historyOnly?'可用房间卡':'我的房间卡'}}</view>
+              <view class="heading"><map-icon kind="bag" size="20" tone="amber"/>{{historyOnly?'当前可用':'我的房间卡'}}</view>
               <button class="quiet" bindtap="refresh" disabled="{{busy}}" aria-label="刷新房间卡余额">刷新</button>
             </view>
             <view class="cardAmount" aria-label="可用 {{cards.remaining}} 张房间卡">
@@ -33,15 +33,15 @@
               <image class="cardPocket" mode="aspectFit" src="/assets/letter/pocket.svg"/>
               <image class="cardSeal" mode="aspectFit" src="/assets/letter/seal.svg"/>
             </view>
-            <text class="giftNote">{{cards.remaining?'首次登录赠 3 张':'首登赠送的 3 张已用完'}}</text>
-            <text wx:if="{{beta}}" class="cardBeta">公测免费，暂不扣卡</text>
+            <text wx:if="{{!cards.remaining}}" class="giftNote">首赠的 3 张卡已用完</text>
+            <text wx:if="{{beta}}" class="cardBeta">公测期间开房不扣卡</text>
             <view wx:if="{{historyOnly}}" class="cardRules">
-              <view class="cardRuleTitle"><view></view><text>用卡开房均含 2 小时</text><view></view></view>
+              <view class="cardRuleTitle"><view></view><text>每间房含 2 小时</text><view></view></view>
               <view class="cardPlans">
                 <view wx:for="{{cards.plans}}" wx:key="capacity" class="cardPlan">
                   <text class="planPeople">{{item.capacity}} 人房</text>
                   <text class="planCards">{{item.cards}} 张</text>
-                  <text wx:if="{{item.cards>cards.remaining && cards.remaining}}" class="planGap">差 {{item.cards-cards.remaining}} 张</text>
+                  <text wx:if="{{!beta && item.cards>cards.remaining && cards.remaining}}" class="planGap">差 {{item.cards-cards.remaining}} 张</text>
                 </view>
               </view>
               <text class="detail">扩容只补差额，剩余时间不变</text>
@@ -55,7 +55,7 @@
             <view wx:if="{{historyOnly && beta}}" class="journalPins journalPinsEnd" aria-hidden="true"></view>
           </view>
         </view>
-        <button wx:if="{{!live}}" class="{{historyOnly && beta?'sdvBtn bridgeButton bridgeCream replayCard':'quiet'}}" hover-class="sdvPressed" bindtap="replayGift" disabled="{{busy}}">
+        <button wx:if="{{!live}}" class="{{historyOnly && beta?'quiet replayCard':'quiet'}}" hover-class="sdvPressed" bindtap="replayGift" disabled="{{busy}}">
           <image wx:if="{{historyOnly && beta}}" class="replayMail" mode="aspectFit" src="/assets/letter/pocket.svg"/>重播欢迎信
         </button>
       </block>

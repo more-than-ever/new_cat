@@ -36,12 +36,17 @@ test('gift defers while blocked, survives navigation and opens once on the corre
   assert.equal(c.data.shown,false);
   storage.v2UserId='host';enable(true);tick(360);
   assert.equal(c.data.shown,true);
+  assert.equal(c.data.replay,false);
   tick(4800);assert.equal(c.data.packing,true);
   tick(500);assert.equal(c.data.shown,false);
   welcome.notify('host',3);enable(true);tick(360);
   assert.equal(c.data.shown,false);
-  c.play();assert.equal(c.data.shown,true);
+  c.play();assert.equal(c.data.shown,true);assert.equal(c.data.replay,false);
+  c.collect();tick(500);
+  c.play(true);assert.equal(c.data.shown,true);
+  assert.equal(c.data.replay,true);assert.equal(welcome.take(),false);
   c.collect();c.collect();tick(500);
+  assert.equal(c.data.replay,false);
   assert.equal(c.data.shown,false);
   assert.equal(welcome.take(),false);
   component.lifetimes.detached.call(c);

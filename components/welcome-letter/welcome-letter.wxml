@@ -1,11 +1,9 @@
-<view wx:if="{{shown}}" class="wlVeil {{packing?'wlPacking':''}}" catchtap="collect" catchtouchmove="noop" role="dialog" aria-label="首次登录礼，3 张房间卡已到账。轻触收好。">
+<view wx:if="{{shown}}" class="wlVeil {{packing?'wlPacking':''}}" catchtap="collect" catchtouchmove="noop" role="dialog" aria-label="{{replay?'首次赠礼回顾，不会重复发卡。':'首次登录礼，3 张房间卡已到账。轻触收好。'}}">
   <view class="wlPanel">
     <view class="wlHeading">
-      <view class="wlKicker"><view class="wlDash"/>初次见面礼<view class="wlDash"/></view>
-      <view class="wlTitle">送你 <text class="wlNumber">3</text> 张房间卡</view>
+      <view class="wlTitle">{{replay?'首赠':'送你'}} <text class="wlNumber">3</text> 张房间卡</view>
     </view>
     <view class="wlStage" aria-hidden="true">
-      <view class="wlGlow"/>
       <view class="wlParcel">
         <view class="wlFlight">
           <image class="wlLid wlLidUp" src="/assets/letter/lining.svg" mode="aspectFit"/>
@@ -30,8 +28,8 @@
       <view class="wlStar wlOne"></view><view class="wlStar wlTwo"></view><view class="wlStar wlThree"></view><view class="wlStar wlFour"></view>
     </view>
     <view class="wlFoot">
-      <text class="wlHint">已放入卡包 · 每个账号仅赠一次</text>
-      <button class="wlCollect" hover-class="wlPressed" aria-label="收好房间卡" catchtap="collect"><map-icon kind="bag" size="22" tone="amber"/>收好啦</button>
+      <text class="wlHint">{{replay?'首次赠礼回顾 · 不会重复发卡':'已放入卡包 · 每个账号仅赠一次'}}</text>
+      <button class="wlCollect" hover-class="wlPressed" aria-label="{{replay?'关闭回顾':'收好房间卡'}}" catchtap="collect"><map-icon kind="bag" size="22" tone="amber"/>{{replay?'看完了':'收好啦'}}</button>
     </view>
   </view>
 </view>

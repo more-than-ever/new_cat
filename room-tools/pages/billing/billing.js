@@ -141,7 +141,7 @@ Page({
     return this.data.pending ? this.checkOrder(this.data.pending.orderId) : this.reload();
   },
   replayGift() {
-    if (this.data.cards && !this.data.busy && !this.data.live && this.sameViewer()) this.selectComponent('#giftLetter')?.play();
+    if (this.data.cards && !this.data.busy && !this.data.live && this.sameViewer()) this.selectComponent('#giftLetter')?.play(true);
   },
   adjust(e) {
     if (this.data.busy || this.data.loading || this.data.confirmOpen || !this.data.extend) return;
