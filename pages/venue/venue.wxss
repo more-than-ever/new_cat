@@ -3,7 +3,8 @@
 .mapJournal.venueScreen{padding-bottom:max(6px,var(--safe-bottom,0px),env(safe-area-inset-bottom))}
 .gpsInfo{flex:none;padding:5px 11px 7px;display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed var(--paper-line);line-height:1.35;font-size:calc(13px * var(--font-scale))}
 .gpsTopRow{display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap}
-.gpsMain{flex:1;min-width:0;font-weight:700}
+.gpsMain{flex:1 1 84px;min-width:0;font-weight:700}
+.gpsOff{color:var(--paper-muted)}
 .gpsTopRow .coordLink{display:flex;align-items:center;gap:3px;flex:none;padding:0;min-height:44px;width:auto;margin:0;color:var(--paper-leaf);background:none;font-size:inherit}
 .coordLink::after{border:none}
 .venueReference{color:var(--paper-leaf)}

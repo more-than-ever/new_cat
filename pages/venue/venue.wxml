@@ -17,12 +17,13 @@
           <map-icon kind="close" size="15" tone="danger"/><text>停止定位</text>
         </button>
         <view wx:elif="{{mapId!=='native-gcj02-v1'}}" class="guideStatus" role="status">
-        <map-icon kind="layers" size="16" tone="muted"/><text>{{modelMode?'3D 校园':artMode?'像素地图':'实时地图'}}</text>
+          <map-icon kind="layers" size="16" tone="muted"/><text>{{modelMode?'3D 校园':artMode?'像素地图':'实时地图'}}</text>
+        </view>
       </view>
-      </view>
-      <view wx:if="{{locationOn || locationError || locDenied}}" class="gpsInfo" role="status">
+      <view class="gpsInfo" role="status">
+        <text wx:if="{{!locationOn && !locationError}}" class="gpsOff">场地导览 · 定位未开启</text>
         <view wx:if="{{locationOn}}" class="gpsTopRow">
-          <text class="venueReference">{{simulated?'模拟定位':'仅本机'}}</text>
+          <text class="venueReference">{{simulated?'模拟定位 · 仅本机':'实时定位 · 仅本机'}}</text>
           <text class="gpsMain">{{locationText}}</text>
         <button wx:if="{{coordinateText}}" class="coordLink" aria-expanded="{{showCoords}}" hover-class="sdvPressed" bindtap="toggleCoordinates">{{showCoords?'收起':'坐标'}}<map-icon kind="{{showCoords?'chevronUp':'chevronDown'}}" size="14"/></button>
         </view>

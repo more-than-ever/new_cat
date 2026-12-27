@@ -37,7 +37,7 @@ Page({
   },
   displayPosition(p){
     this.position=p;const projected=this.data.modelMode?modelMap.project(p,this.data.mapId):osm.project(p,'gcj02',this.data.mapId),first=!this.data.hasPosition,simulated=!!p.simulated;
-    const notice=!osm.available(this.data.mapId)?'此地图的定位参考尚未启用，可切换实时地图':catalog.contains(this.data.mapId,p)?'位置超出底图范围，可切换实时地图':'当前位置远离所选场地，请核对场地或切换实时地图';
+    const notice=!osm.available(this.data.mapId)?'此地图的定位参考尚未启用，可切换实时地图':catalog.contains(this.data.mapId,p)?'位置超出图片参考范围，可切换实时地图':'当前位置远离所选场地，请核对场地或切换实时地图';
     const centerRequested=this.awaitingLocate||(first&&!this.cameraTouched);this.awaitingLocate=false;
     const point=mapMarkers.board.guidePoint(p,simulated?'模拟本人':'本人');
     const markers=mapMarkers.board.native([point],this.data.mapScale,Date.now()).markers;
