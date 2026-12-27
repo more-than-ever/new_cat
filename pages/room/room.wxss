@@ -63,8 +63,8 @@
 .teamSuggestLabel{font-size:calc(20rpx * var(--font-scale,1));line-height:1.25;color:#7c522b;}
 .teamSuggestRange{font-size:calc(22rpx * var(--font-scale,1));line-height:1.25;color:#3b1d0b;}
 .teamSuggestBtns{display:flex;align-items:center;gap:10px;max-width:100%;flex-wrap:wrap}
-.teamFillBtn,.teamTestBtn{min-height:34px;padding:3px 5px;font-size:calc(12px * var(--font-scale,1));white-space:nowrap}
-.roomScreen .createBody .teamSuggestBtns .sdvBtn{border:0;border-image:none;background:transparent;color:var(--sheet-nut);text-decoration:underline;min-height:36px}
+.teamFillBtn,.teamTestBtn{min-height:40px;padding:3px 5px;font-size:calc(12px * var(--font-scale,1));white-space:nowrap}
+.roomScreen .createBody .teamSuggestBtns .sdvBtn{border:0;border-image:none;background:transparent;color:var(--sheet-nut);text-decoration:underline;min-height:40px}
 .targetControlRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8rpx;padding:8rpx 0 0;background:transparent;border:0;border-top:1px solid #d3b98b;border-radius:0;box-shadow:none;}
 .targetControlInfo{flex:1 1 92px;min-width:0;display:flex;flex-direction:column;gap:2rpx;}
 .targetControlLabel{font-size:calc(14px * var(--font-scale,1));line-height:1.3;color:var(--sheet-ink)}
@@ -91,7 +91,7 @@
 .venueMapPreviewFrame{width:100%;height:156rpx;margin-top:4rpx;border:2px solid #7b3c14;background:#fff2d4;box-shadow:inset 0 2px 0 #fff9e8;overflow:hidden;box-sizing:border-box}
 .venueMapPreviewFrame .venueGuideImage,.venueMapPreviewFrame .createVenueMap{display:block;width:100%;height:100%;min-height:0;max-height:none;flex:none}
 .codeRow{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
-.roomCode{flex:1 0 auto;font-size:calc(18px * var(--font-scale,1));line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sheet-ink)}
+.roomCode{display:flex;align-items:center;min-height:40px;flex:1 0 auto;font-size:calc(18px * var(--font-scale,1));line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sheet-ink)}
 .codeIconGroup{display:flex;align-items:center;gap:4px;flex:none}
 .codeIconGroup .sdvIconBtnSm{width:40px!important;min-width:40px;height:40px;min-height:40px}
 .codeShareBtn{width:auto!important;flex:none;min-height:40px;padding:0 8px;font-size:calc(14px * var(--font-scale,1));gap:4px}
@@ -326,7 +326,7 @@
 .journalLobby .codeIconGroup{gap:2px;margin-left:auto}
 .journalLobby .readyBody .codeIconGroup .sdvIconBtnSm{box-shadow:inset 1px 0 var(--paper-line);border-radius:0}
 .journalLobby .codeShareBtn.bridgeButton{padding:0 17px 2px;margin-left:4px;min-height:43px;font-size:calc(16px * var(--font-scale));font-weight:700}
-.journalLobby .readyMapHeader{padding:6px 0;min-height:30px}
+.journalLobby .readyMapHeader{padding:6px 0;min-height:40px}
 .journalLobby .readyMapMetaWrap{justify-content:space-between}
 .journalLobby .readyMapAction{color:var(--paper-leaf);font-weight:700}
 .journalLobby .readyMapFrame{margin-bottom:3px;clip-path:var(--bridge-cut)}
@@ -392,7 +392,7 @@
 .journalCreate .venueThumb{height:34px;width:55px;flex:none;clip-path:var(--bridge-cut)}
 .journalCreate .stepCard .venueDropValue{font-size:calc(17px * var(--font-scale));font-weight:600;white-space:normal;overflow-wrap:anywhere}
 .journalCreate .stepCard .venueDropArrow{color:var(--paper-ink)}
-.journalCreate .hostModeInfo{justify-content:flex-start;min-height:34px}
+.journalCreate .hostModeInfo{justify-content:flex-start}
 .journalCreate .hostModeGrid{display:flex;flex-direction:column;gap:1px}
 .journalCreate .hostModeGrid .hostModeOption{
  box-sizing:border-box;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;

@@ -230,7 +230,7 @@
 <view wx:elif="{{artMode && (omittedArtRegions || omittedArtBoundary)}}" class="sdvNotice mapStatus">
 <text class="statusTitle">{{omittedArtBoundary?'边界超出，请切实时图':'请切实时图'}}</text>
 </view>
-<view wx:elif="{{sight || geoData.regions.length}}" class="sdvPaperCard mapStatus" data-tab="team" bindtap="openDrawer">
+<view wx:elif="{{sight || geoData.regions.length}}" class="sdvPaperCard mapStatus mapIntelLink" role="button" aria-label="{{sight || '橙圈仅为范围线索'}}，查看成员" data-tab="team" bindtap="openDrawer">
 <text class="statusTitle">{{sight || '橙圈仅为范围线索'}} ›</text>
 </view>
 </view>

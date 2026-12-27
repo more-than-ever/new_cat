@@ -4,6 +4,7 @@
 .pawn-self .pieceImage{animation:none}
 .pawn-weak .pieceImage,.pawn-out .pieceImage,.pawn-flag .pieceImage{animation:none}
 .pieceTouch::before{content:"";position:absolute;inset:-3px}
+.pieceTouch.pawn-flag::before{inset:-6px}
 .pawn-far .pieceImage{opacity:.8}
 .pawn-stale .pieceImage{opacity:.55;filter:grayscale(1)}
 .pieceCount{position:absolute;box-sizing:border-box;top:0;right:-3px;padding:0 4px;border:1.5px solid #3a2415;color:#fff0ce;background:#573722;text-align:center;white-space:nowrap;font-family:CatMouseFusionUI,ParkReplicaUI,SpringChars,"PingFang SC",sans-serif;font-size:10px;font-weight:400;line-height:13px;border-radius:0}

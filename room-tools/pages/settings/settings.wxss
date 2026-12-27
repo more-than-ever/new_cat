@@ -56,7 +56,7 @@
 .rangeIcon{flex:none;width:22px;height:22px;image-rendering:pixelated}
 .rangeValue{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--setting-accent);font-size:calc(13px * var(--font-scale,1));line-height:1.25}
 .rangeNumber{
-  display:block;box-sizing:border-box;width:calc(59px * var(--font-scale));min-height:38px;line-height:1.2;
+  display:block;box-sizing:border-box;width:calc(59px * var(--font-scale));min-height:40px;line-height:1.2;
   text-align:center;border:0;border-bottom:2px solid var(--setting-accent);margin:0;padding:0;outline:0;
   color:inherit;font-weight:700;background:transparent;border-radius:0;font-family:inherit
 }
