@@ -37,7 +37,7 @@
 .trackLegendMuted,.listCue{margin-left:auto;color:var(--paper-muted);font-size:calc(12px * var(--font-scale));font-weight:400}
 .trackSummaryHead{min-height:38px;padding:0 3px}
 .trackSummaryHead .sdvIconTitle{flex-wrap:wrap}
-.trackSummaryHead .sdvBadge{font-size:calc(15px * var(--font-scale))}
+.trackSummaryHead .rosterCount{color:var(--paper-muted);font-size:calc(15px * var(--font-scale))}
 .trackList{display:block;width:100%;min-height:0}
 .trackListMany{height:clamp(144px,18.2vh,220px)}
 .trackPlayer{min-height:46px;padding:7px 4px;border-top:1px solid var(--paper-line);column-gap:9px}

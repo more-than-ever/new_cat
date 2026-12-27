@@ -25,9 +25,9 @@
             <map-icon kind="route" size="18" tone="leaf" />
             <text class="tracksTitle">{{scope==='all'?'全员轨迹':'我的轨迹'}}</text>
           </view>
-          <view wx:if="{{loaded && settlementLabel}}" class="journalState">
+          <view wx:if="{{loaded && (localRoute || settlementLabel==='已取消 · 已归档')}}" class="journalState">
             <map-icon wx:if="{{localRoute}}" kind="check" size="16" tone="leaf" />
-            <text>{{localRoute?(settlementLabel==='已取消 · 已归档'?'已取消 · 已缓存':'已缓存'):settlementLabel}}</text>
+            <text>{{settlementLabel==='已取消 · 已归档'?(localRoute?'已取消 · 本机缓存':'已取消'):'本机缓存'}}</text>
           </view>
         </view>
         <view wx:if="{{loaded && (pointCount || canSwitch)}}" class="scopeLine">
@@ -45,7 +45,7 @@
         <view class="trackActions {{canPoster?'':'trackActionsSingle'}}">
           <button wx:if="{{loaded && canPoster}}" class="sdvBtn sdvBtnAmber sdvBtnSm bridgeButton" hover-class="sdvPressed" bindtap="openPoster" disabled="{{loading || exporting}}">
             <map-icon kind="image" size="15" tone="light" />
-            <text>分享海报</text>
+            <text>个人海报</text>
           </button>
           <button class="sdvBtn sdvBtnPaper sdvBtnSm bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="openExportSheet" disabled="{{loading || !loaded || !pointCount || exporting}}">
             <map-icon kind="download" size="17" tone="leaf" />
@@ -78,12 +78,12 @@
     </view>
 
     <view wx:if="{{loaded && playerCount && (pointCount || scope==='all')}}" class="sdvPaperCard trackSummary">
-      <view class="trackSummaryHead">
+      <view wx:if="{{scope==='all'}}" class="trackSummaryHead">
         <view class="sdvIconTitle">
           <map-icon kind="team" size="16" tone="leaf" />
           <text>成员轨迹</text><text wx:if="{{playerCount>3}}" class="listCue">上下滑动</text>
         </view>
-        <text class="sdvBadge sdvBadgeAmber">{{playerCount}} 人</text>
+        <text class="rosterCount">{{playerCount}} 人</text>
       </view>
       <scroll-view scroll-y="{{playerCount>3}}" class="trackList {{playerCount>3?'trackListMany':''}}" aria-label="成员轨迹列表">
         <view wx:for="{{players}}" wx:key="id" class="trackPlayer">

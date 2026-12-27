@@ -55,11 +55,11 @@
 </view>
 <view wx:if="{{uiState!=='cancelled'}}" class="resultPersonal">
 <text>{{isReferee?'场外裁判':match.myRole==='cat'?'我 · 猫队':match.myRole==='mouse'?'我 · 鼠队':'场外观战'}}</text>
-<text wx:if="{{!isReferee && uiState!=='cancelled' && (match.myRole==='mouse' || match.myRole==='cat')}}" class="resultPersonalTone">{{match.myStatus==='left'?'已退出':((match.myRole==='cat' && uiState==='catWin') || (match.myRole==='mouse' && uiState==='mouseWin'))?'本队获胜':'本队惜败'}}</text>
+<text wx:if="{{!isReferee && match.myStatus==='left'}}" class="resultPersonalTone">已退出</text>
 </view>
 </view>
 <text wx:if="{{resultWhy && !(lastCaptureText && match.reason==='capture_target')}}" class="resultWhy">{{resultWhy}}</text>
-<text wx:if="{{lastCaptureText}}" class="lastCapture" role="status">{{lastCaptureText}}</text>
+<text wx:if="{{lastCaptureText}}" class="lastCapture" role="status" aria-label="{{lastCaptureText}}">{{lastCaptureLabel}}</text>
 <view class="resultStats">
 <view class="resultMetric"><text class="statLabel">已抓 / 目标</text><text class="statValue">{{match.captured}} / {{match.target}}</text></view>
 <view wx:if="{{totalParticipants}}" class="resultMetric"><text class="statLabel">参赛人数</text><text class="statValue">{{totalParticipants}}</text></view>
@@ -104,7 +104,7 @@
   <view class="reportBottomRow">
     <button wx:if="{{!devPreview && !isReferee && (match.myRole==='cat' || match.myRole==='mouse')}}" class="sdvBtn bridgeButton bridgeCream reportShare" open-type="share"><pixel-glyph kind="share" size="16" tone="amber" />分享战报</button>
     <pixel-action class="pixelControl" wx:if="{{canReplay}}" skin="/assets/pixel-v1/button-catwin-replay.png" label="{{owner?'回房间准备下一场':'返回房间等下一场'}}" tone="orange" font-scale="{{fontScale}}" bindaction="replay" />
-    <text wx:else class="waitingHost">{{offline?'重连后可开始下一场':'等待组织者发起下一场'}}</text>
+    <text wx:else class="waitingHost">{{offline?'重连后可返回房间':'等待房主返回准备区'}}</text>
   </view>
 </view>
 </block>

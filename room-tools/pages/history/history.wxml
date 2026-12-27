@@ -8,42 +8,26 @@
   <view class="journalFrame">
     <view class="journalPaper">
       <view class="journalPins" aria-hidden="true"></view>
-      <view class="historyStatsCard">
-        <view class="historyStatsHead">
-          <view class="sdvIconTitle">
-            <map-icon kind="clock" size="18" tone="leaf" />
-            <text>近期活动概览</text>
-          </view>
-          <button wx:if="{{totalCount>0}}" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline linkAction" hover-class="sdvPressed" bindtap="promptClear">清空</button>
-        </view>
+      <view wx:if="{{totalCount}}" class="historyStatsHead">
         <view class="historyStatGrid">
-          <view class="historyStatBox">
-            <text class="historyStatNum">{{totalCount}}</text>
-            <text class="historyStatLabel">总场次</text>
-          </view>
-          <view class="historyStatBox">
-            <text class="historyStatNum">{{winCount}}</text>
-            <text class="historyStatLabel">胜场</text>
-          </view>
-          <view class="historyStatBox">
-            <text class="historyStatNum">{{captureSum}}</text>
-            <text class="historyStatLabel">累计核验</text>
-          </view>
+          <view><text class="historyStatNum">{{totalCount}}</text> 场</view>
+          <view><text class="historyStatNum">{{winCount}}</text> 胜</view>
+          <view>累计核验 <text class="historyStatNum">{{captureSum}}</text> 次</view>
         </view>
+        <button aria-label="清空本机战绩" class="sdvBtn sdvBtnPaper sdvBtnSm sdvBtnInline linkAction" hover-class="sdvPressed" bindtap="promptClear">清空</button>
       </view>
-
-      <navigator wx:if="{{pointsEnabled}}" class="walletLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing"><image class="walletTicket" src="/assets/letter/golden-pass.svg" mode="aspectFit" aria-hidden="true" />{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}} ›</navigator>
-      <navigator wx:elif="{{hasOrders}}" class="walletLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?legacy=1">我的房间订单 ›</navigator>
       <button wx:if="{{canRecover}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="recoverLegacy" disabled="{{recovering}}" loading="{{recovering}}">核验并找回本机旧记录</button>
       <text wx:if="{{recoveryNote}}" class="sdvNotice" role="status">{{recoveryNote}}</text>
       <view wx:if="{{totalCount===0}}" class="historyEmpty">
         <image class="historyEmptyArt" src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true" />
-        <text class="historyEmptyTitle">暂无已归档活动</text>
-        <text class="historyEmptyCopy">活动结束后自动归档，7 天内可查看轨迹或生成个人海报。</text>
+        <text class="historyEmptyTitle">还没有活动记录</text>
+        <text class="historyEmptyCopy">活动结束后，回来查看战绩。轨迹保留 7 天，期间可以生成个人海报。</text>
         <button class="sdvBtn sdvBtnSm bridgeButton historyBackBtn" hover-class="sdvPressed" bindtap="goHome">返回首页</button>
       </view>
 
-      <view wx:else class="historyList">
+      <navigator wx:if="{{pointsEnabled}}" class="walletLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing"><image class="walletTicket" src="/assets/letter/golden-pass.svg" mode="aspectFit" aria-hidden="true" />{{roomCards!=null?'房间卡 · '+roomCards+' 张':'我的行迹点'}} ›</navigator>
+      <navigator wx:elif="{{hasOrders}}" class="walletLink" hover-class="sdvPressed" url="/room-tools/pages/billing/billing?legacy=1">我的房间订单 ›</navigator>
+      <view wx:if="{{totalCount}}" class="historyList">
         <view class="diaryRule" aria-hidden="true"><image src="/room-tools/assets/settings-paw-divider.svg" mode="aspectFit" /></view>
         <button wx:for="{{records}}" wx:key="matchId" class="historyItem {{item.trackValid?'':'historyPast'}}" hover-class="historyPressed"
           disabled="{{!item.trackValid}}" data-id="{{item.matchId}}" data-scope="{{item.canTrackSelf?'self':'all'}}" bindtap="openTracks"
@@ -58,7 +42,7 @@
           <view class="historyResult {{item.outcome==='cat_win'?'resultCat':item.outcome==='mouse_win'?'resultMouse':'resultNeutral'}}"><text>{{item.outcomeLabel}}</text><map-icon wx:if="{{item.trackValid}}" kind="chevronRight" size="16" /></view>
         </button>
       </view>
-      <image wx:if="{{totalCount}}" class="journalPhoto" mode="widthFix" src="/room-tools/assets/spring-journal.jpg" aria-hidden="true" />
+      <image class="journalPhoto" mode="widthFix" src="/room-tools/assets/spring-journal.jpg" aria-hidden="true" />
       <view class="journalPins journalPinsEnd" aria-hidden="true"></view>
     </view>
   </view>

@@ -17,7 +17,7 @@
 .sheetFlow{position:relative;display:flex;align-items:center;flex-direction:column;padding:calc(var(--hang) - var(--nav-height,64px)) 0 10px;box-sizing:border-box}
 .sheetFlow.albumHelp{
   --hang:calc(var(--nav-height,64px) + 35px);
-  --print-h:calc(var(--vh,100vh) - var(--hang) - var(--safe) - 218px)
+  --print-h:calc(var(--vh,100vh) - var(--hang) - var(--safe) - 160px)
 }
 .clothesline{display:block;position:absolute;top:calc(var(--hang) - var(--nav-height,64px) - 27px);width:100%;height:28px;pointer-events:none}
 .shareScreen .posterCard{
@@ -42,6 +42,7 @@
 .photoInfo::after{border:0}
 .shareEmpty{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:clamp(215px,48vh,520px);gap:12px;padding:14px;text-align:center}
 .shareEmptyArt{width:128px;height:90px;image-rendering:pixelated}
+.shareEmpty .shareError{background:transparent;padding:0}
 .shareEmptyTitle{font-size:calc(18px * var(--font-scale,1));color:var(--paper-ink)}
 .shareLoadingDots{display:flex;justify-content:center;gap:6px}
 .shareLoadingDots>view{width:8px;height:8px;background:var(--paper-leaf);animation:printing 1.05s ease-in-out infinite}
@@ -51,7 +52,7 @@
 @media(prefers-reduced-motion:reduce){.shareLoadingDots>view{animation:none}}
 
 .shareScreen .shareDock{position:relative;flex:none;padding:4px 4.5vw max(10px,var(--safe));background:transparent}
-.shareDock .shareFeedback,.shareDock .shareError,.shareDock .permLinkBtn{display:block;margin:0 0 6px;max-height:18vh;overflow-y:auto}
+.shareDock .shareFeedback,.shareDock .shareError{display:block;margin:0 0 6px;max-height:18vh;overflow-y:auto}
 .shareScreen .shareFeedback,.shareScreen .shareError{background:var(--paper);overflow-wrap:anywhere;line-height:1.4;padding:6px 9px}
 .shareActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .shareScreen .sdvBtn.bridgeButton{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;min-height:46px;min-width:0;margin:0;padding:5px 3px 8px;font-size:calc(17px * var(--font-scale,1));line-height:1.3}

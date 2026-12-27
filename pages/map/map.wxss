@@ -59,7 +59,7 @@
 .terminalWrap .resultMapHeader .sdvIconTitle{font-size:calc(16px * var(--font-scale))}
 .terminalWrap .resultStats .statLabel{font-size:calc(13px * var(--font-scale))}
 .terminalWrap .resultStats .statValue{font-weight:700;font-size:calc(24px * var(--font-scale))}
-.terminalWrap .lastCapture{font-size:calc(14px * var(--font-scale));color:var(--paper-leaf);text-align:center;background:var(--paper-sunk);padding:3px;line-height:1.35}
+.terminalWrap .lastCapture{font-size:calc(14px * var(--font-scale));color:var(--paper-leaf);padding:3px 0;line-height:1.35}
 .terminalWrap .resultWhy{font-size:calc(14px * var(--font-scale));color:var(--paper-muted)}
 
 .terminalWrap .resultArtMedia .resultHero{display:block;width:100%}
@@ -72,7 +72,7 @@
 .resultScene-catWin .resultHeroTitle{color:#a64d0b}
 .resultScene-cancelled .resultHeroTitle{color:#5e3616}
 .resultPersonal,.resultWhy{font-size:calc(13px * var(--font-scale));line-height:1.4}
-.resultWhy{display:block;margin-top:-3px}
+.resultWhy{display:block;padding:2px 0}
 .narrowCanvas .resultHeroTitle{font-size:calc(20px * var(--font-scale))}
 .narrowCanvas .resultTitleRow{gap:5px}
 .narrowCanvas .terminalWrap .resultStats .statLabel{font-size:calc(11.5px * var(--font-scale))}

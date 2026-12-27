@@ -1,1 +1,5 @@
-.redirect{padding:60rpx;text-align:center}
+@import "../../../utils/pixel-theme.wxss";
+.redirect{min-height:100vh;padding:12vh 10vw;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;justify-content:center;align-items:center;text-align:center;background:#fff6df;color:#49321d;line-height:1.55}
+.redirectArt{display:block;width:136px;image-rendering:pixelated}
+.redirectLink{display:flex;align-items:center;min-height:44px;color:#31692c}
+@media(prefers-color-scheme:dark){.redirect{background:#33251d;color:#fff1d4}.redirectLink{color:#beeba2}}

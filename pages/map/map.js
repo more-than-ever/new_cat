@@ -426,7 +426,9 @@ Page({
     projected.effectEnded=!!this.effectEndedAt&&now-this.effectEndedAt<3000;
     if(done(m)){
       projected.captureMoments=[];projected.checkingCode=false;projected.captureRetry=false;
-      projected.lastCaptureText=proof.finalCapture(s);
+      const last=proof.finalCaptureSummary(s);
+      projected.lastCaptureText=last?.text||'';
+      projected.lastCaptureLabel=last?.label||'';
       projected.resultWhy=presentation.resultWhy(m);
       Object.assign(projected,presentation.trackAccess({...m,owner:s.owner,isReferee},s.serverTime));
       if(previous?.id!==m.id||!done(previous)){

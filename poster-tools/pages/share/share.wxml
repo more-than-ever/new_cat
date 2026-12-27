@@ -17,12 +17,13 @@
           <view wx:else class="shareEmpty">
             <image class="shareEmptyArt" src="/poster-tools/assets/poster-empty.svg" mode="aspectFit" aria-hidden="true" />
             <view wx:if="{{loading}}" class="shareLoadingDots" aria-hidden="true"><view></view><view></view><view></view></view>
-            <text class="shareEmptyTitle">{{loading?'正在合成海报…':'海报未就绪'}}</text>
+            <text wx:if="{{!error}}" class="shareEmptyTitle" role="status">{{loading?'正在合成海报…':'海报未就绪'}}</text>
             <text wx:if="{{error}}" class="sdvError shareError" role="alert">{{error}}</text>
-            <button wx:if="{{!loading}}" class="sdvBtn bridgeButton retry" hover-class="sdvPressed" bindtap="load">重试</button>
+            <navigator wx:if="{{!matchId && !loading}}" class="sdvBtn bridgeButton retry" open-type="redirect" url="/room-tools/pages/history/history">查看历史战绩</navigator>
+            <button wx:elif="{{!loading}}" class="sdvBtn bridgeButton retry" hover-class="sdvPressed" bindtap="load">重试</button>
           </view>
           <view wx:if="{{posterPath}}" class="signature">
-            <view class="photoHint" bindtap="previewImage" role="button"><text>点开看原图</text></view>
+            <view class="photoHint" bindtap="previewImage" role="button"><text>查看原图</text></view>
             <button class="photoInfo" bindtap="showInfo" aria-label="查看轨迹与海报说明">
               <map-icon kind="info" size="16" tone="ink" />
             </button>
@@ -32,12 +33,12 @@
     </view>
   </scroll-view>
 
-  <view class="shareDock">
+  <view wx:if="{{posterPath}}" class="shareDock">
     <text wx:if="{{feedback}}" class="sdvNotice shareFeedback" role="status">{{feedback}}</text>
-    <text wx:if="{{error && posterPath}}" class="sdvError shareError" role="alert">{{error}}</text>
-    <button wx:if="{{needAlbumSetting}}" class="sdvBtn bridgeButton bridgeCream permLinkBtn" hover-class="sdvPressed" bindtap="openAlbumSetting">去开启相册权限</button>
+    <text wx:if="{{error}}" class="sdvError shareError" role="alert">{{error}}</text>
     <view class="shareActions">
-      <button class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="saveImage" disabled="{{!posterPath || loading || saving}}" loading="{{saving && action==='save'}}">
+      <button wx:if="{{needAlbumSetting}}" class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="openAlbumSetting" aria-label="去微信设置，开启相册写入权限">相册设置</button>
+      <button wx:else class="sdvBtn bridgeButton bridgeCream" hover-class="sdvPressed" bindtap="saveImage" disabled="{{!posterPath || loading || saving}}" loading="{{saving && action==='save'}}">
         <map-icon kind="download" size="19" tone="leaf" />
         <text>保存相册</text>
       </button>

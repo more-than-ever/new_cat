@@ -20,23 +20,25 @@ function confirmedScene(previous, snapshot) {
 
 // A referee ruling or a changed target may also close a round. Only credit
 // a scan when the server reports a CAPTURE immediately before its RESULT.
-function finalCapture({match:m,events=[],roster=[],viewerId}){
-  if(m.phase!=='FINISHED'||m.outcome!=='cat_win'||m.reason!=='capture_target'||!(m.captured>=m.target))return '';
+function finalCaptureSummary({match:m,events=[],roster=[],viewerId}){
+  if(m.phase!=='FINISHED'||m.outcome!=='cat_win'||m.reason!=='capture_target'||!(m.captured>=m.target))return null;
   const result=events.find(e=>e.kind==='RESULT'&&(!m.eventSeq||e.seq===m.eventSeq));
-  if(!result||result.payload?.reason!=='capture_target'||result.payload?.outcome!=='cat_win')return '';
+  if(!result||result.payload?.reason!=='capture_target'||result.payload?.outcome!=='cat_win')return null;
   const seq=result.seq-1;
   const e=events.find(e=>e.kind==='CAPTURE'&&e.seq===seq);
   const p=e?.payload;
-  if(!p?.catId||!p.mouseId||p.captured!=null&&p.captured!==m.captured)return '';
+  if(!p?.catId||!p.mouseId||p.captured!=null&&p.captured!==m.captured)return null;
   const name=(id,role)=>id===viewerId?'你':roster.find(r=>r.id===id)?.nickname||role;
-  return '最后核验 · '+name(p.catId,'猫队')+' 抓到 '+name(p.mouseId,'鼠队')+' · '+m.captured+'/'+m.target;
+  const label='最后核验 · '+name(p.catId,'猫队')+' 抓到 '+name(p.mouseId,'鼠队');
+  return {label,text:label+' · '+m.captured+'/'+m.target};
 }
 
 // Shared token image lifecycle for the standalone code view and map sheet.
 // The server issues the proof; views only persist and display its PNG.
 function create(api, wx) {
   return {
-    confirmedScene,finalCapture,
+    confirmedScene,finalCaptureSummary,
+    finalCapture(s){return finalCaptureSummary(s)?.text||'';},
     removeImage(path) { if(path)try{wx.getFileSystemManager().unlinkSync(path);}catch{} },
     async refresh() {
       if(this.refreshing || !this.active)return;

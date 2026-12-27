@@ -1,1 +1,6 @@
-<view class="redirect">{{error || '正在打开轨迹海报…'}}<button wx:if="{{error && !missing}}" bindtap="open">重试</button></view>
+<view class="redirect" role="status">
+  <image class="redirectArt" src="/assets/sdv-v1/demo-cat-mouse.png" mode="widthFix" aria-hidden="true" />
+  <text>{{error || '正在打开个人轨迹海报…'}}</text>
+  <button wx:if="{{error && !missing}}" class="sdvBtn bridgeButton" bindtap="open">重试</button>
+  <navigator wx:if="{{error}}" class="redirectLink" open-type="redirect" url="/room-tools/pages/history/history">查看历史战绩 ›</navigator>
+</view>

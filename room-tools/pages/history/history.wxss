@@ -7,16 +7,13 @@
 .screen.paperPage.historyScreen.sdvNight.sdvDeepNight{background-color:#244044;background-image:var(--sdv-grass)}
 .sdvNight.historyScreen .nativeNav .navBack{background:transparent;border:0;border-image:none;box-shadow:none}
 .historyScreen .journalPaper{--gutter:clamp(10px,3vw,20px);padding:6px var(--gutter) 0}
-.historyStatsCard{padding:0 0 14px;display:flex;flex-direction:column;gap:8px}
 .historyStatsHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.historyStatsHead .sdvIconTitle{font-weight:700;font-size:calc(19px * var(--font-scale,1))}
 .historyScreen .historyStatsHead button{padding:0 2px;width:auto!important;min-width:44px;min-height:44px;font-size:calc(14px * var(--font-scale,1))}
-.historyStatGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.historyStatBox{text-align:center}
-.historyStatBox+.historyStatBox{border-left:1px solid var(--paper-line)}
-.historyStatNum{display:block;font-weight:700;text-shadow:1px 0 currentColor;font-size:calc(35px * var(--font-scale,1));line-height:1.15;font-variant-numeric:tabular-nums;color:var(--paper-leaf);overflow-wrap:anywhere}
-.historyStatLabel,.historyMeta,.historyExpiredTip{display:block;font-size:calc(13px * var(--font-scale,1));line-height:1.45;color:var(--paper-muted)}
-.historyStatLabel,.historyMeta{margin-top:4px}
+.historyStatGrid{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 15px;font-size:calc(14px * var(--font-scale));line-height:1.5}
+.historyStatNum{font-size:calc(23px * var(--font-scale));font-weight:700;color:var(--paper-leaf);font-variant-numeric:tabular-nums}
+.historyStatGrid view:first-child .historyStatNum{font-size:calc(31px * var(--font-scale))}
+.historyMeta,.historyExpiredTip{display:block;font-size:calc(13px * var(--font-scale,1));line-height:1.45;color:var(--paper-muted)}
+.historyMeta{margin-top:4px}
 .walletLink{
   display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
   background:var(--paper-sunk);color:var(--paper-ink);font-size:calc(16px * var(--font-scale))
@@ -47,7 +44,7 @@
 .sdvNight .journalPhoto{filter:brightness(.75) saturate(.85)}
 .historyEmpty{padding:32px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .historyEmptyArt{width:150px;height:auto!important;image-rendering:pixelated}
-.historyEmptyTitle{font-size:calc(18px * var(--font-scale,1))}
+.historyEmptyTitle{font-weight:700;font-size:calc(18px * var(--font-scale,1))}
 .historyEmptyCopy{color:var(--paper-muted);font-size:calc(15px * var(--font-scale,1));line-height:1.6}
 .historyBackBtn{max-width:260px;min-height:44px}
 .fontLarge .historyList .historyItem{gap:6px}
