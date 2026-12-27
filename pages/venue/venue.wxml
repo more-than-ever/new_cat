@@ -23,9 +23,11 @@
       <view class="gpsInfo" role="status">
         <text wx:if="{{!locationOn && !locationError}}" class="gpsOff">场地导览 · 定位未开启</text>
         <view wx:if="{{locationOn}}" class="gpsTopRow">
-          <text class="venueReference">{{simulated?'模拟定位 · 仅本机':'实时定位 · 仅本机'}}</text>
-          <text class="gpsMain">{{locationText}}</text>
-        <button wx:if="{{coordinateText}}" class="coordLink" aria-expanded="{{showCoords}}" hover-class="sdvPressed" bindtap="toggleCoordinates">{{showCoords?'收起':'坐标'}}<map-icon kind="{{showCoords?'chevronUp':'chevronDown'}}" size="14"/></button>
+          <view class="gpsSummary">
+            <text class="venueReference">{{simulated?'模拟定位 · 仅本机':'实时定位 · 仅本机'}}</text>
+            <text class="gpsMain">{{locationText}}</text>
+          </view>
+          <button wx:if="{{coordinateText}}" class="coordLink" aria-expanded="{{showCoords}}" hover-class="sdvPressed" bindtap="toggleCoordinates">{{showCoords?'收起':'坐标'}}<map-icon kind="{{showCoords?'chevronUp':'chevronDown'}}" size="14"/></button>
         </view>
         <text wx:if="{{coordinateText && showCoords}}" class="gpsCoordinates">{{coordinateText}}</text>
         <text wx:if="{{locationError}}" class="gpsMessage">{{locationError}}</text>

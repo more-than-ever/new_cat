@@ -89,3 +89,19 @@ test('guide uses the same pins and sharing badges as the live mouse perspective'
   assert.ok(sample.some(mark => mark.badge === '↗'));
   assert.match(fs.readFileSync(path.join(__dirname, '../pages/map/map.wxml'), 'utf8'), /map-key="{{mapKey}}"/);
 });
+test('the fixed bag owns the timer without overwriting player labels or stealth on the map', () => {
+  const items = require('../utils/item-effects');
+  const pin = () => ({groups: [{piece: {kind: 'self'}}], markers: [{id: 1, label: {content: '我'}, rotate: 60}]});
+  const session = {until: 12200, kind: 'cloak', pips: [1], trail: []};
+  const effect = items.frame(session, 200, {timerInDock: true});
+  const [cloaked] = items.native(pin(), effect);
+  assert.equal(effect.seconds, 12);
+  assert.equal(cloaked.label.content, '我');
+  assert.match(cloaked.iconPath, /fix-cloak\.png$/);
+  const [quiet] = items.native(pin(), items.frame({...session, kind: 'quiet'}, 1200, {timerInDock: true}));
+  assert.equal(quiet.label.content, '我');
+  assert.ok(quiet.alpha > 0 && quiet.alpha < 1);
+  assert.equal(quiet.rotate, 60);
+  assert.equal(items.frame(session, 12200, {timerInDock: true}), null);
+  assert.equal(items.native(pin(), items.frame(session, 200))[0].label.content, '我 · 12s');
+});

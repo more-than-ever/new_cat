@@ -219,7 +219,7 @@
 <text class="statusTitle">{{hasSelf?'位置信息无法更新 · 显示上次位置':'位置信息无法更新 · 等待定位'}}</text>
 </view>
 <view wx:elif="{{geoData.itemEffect}}" class="sdvPaperCard mapStatus">
-<text class="statusTitle">{{supply.kind==='cloak'?'隐身':'静步'}} {{geoData.itemEffect.seconds}} 秒 · {{supply.kind==='cloak'?'仍可被抓':'可扫码'}}</text>
+<text class="statusTitle">{{geoData.itemEffect.kind==='cloak'?'隐身中 · 仍可被抓':'静步中 · 可扫码'}}</text>
 </view>
 <view wx:elif="{{effectEnded && supply}}" class="sdvPaperCard mapStatus" role="status">
 <text class="statusTitle">{{supply.kind==='quiet'?'静步':'隐身'}}结束 · 恢复常规视野</text>

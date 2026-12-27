@@ -62,9 +62,9 @@ function sync(supply, match, mine, previous, now, distance) {
   else session.trail=[];
   return session;
 }
-function frame(session,now) {
+function frame(session,now,{timerInDock=false}={}) {
   if (!session || session.until<=now) return null;
-  return {kind:session.kind,seconds:Math.ceil((session.until-now)/1000),pips:session.pips,
+  return {kind:session.kind,timerInDock,seconds:Math.ceil((session.until-now)/1000),pips:session.pips,
     trail:session.trail.filter(p=>now-p.at<trailLife).map(p=>({lat:p.lat,lng:p.lng,alpha:Math.round(75*(1-(now-p.at)/trailLife))/100}))};
 }
 function projectTrail(effect,project) {
@@ -78,10 +78,13 @@ function native(nativePieces,effect) {
   if (!effect) return markers;
   const i=nativePieces.groups.findIndex(g=>g.piece.kind==='self');
   if (i<0) return markers;
-  const m=markers[i], content=(m.label?m.label.content+' · ':'')+effect.seconds+'s';
+  const m=markers[i];
   markers[i]={...m,alpha:effect.kind==='quiet'?.53:1,
-    ...(effect.kind==='cloak'?{iconPath:'/assets/board-pieces/fix-cloak.png',rotate:0}:{}),
-    label:{color:'#3A2415',bgColor:'#FFF3D0',...m.label,content,anchorX:7,anchorY:5,padding:2,fontSize:10}};
+    ...(effect.kind==='cloak'?{iconPath:'/assets/board-pieces/fix-cloak.png',rotate:0}:{})};
+  if(!effect.timerInDock){
+    const content=(m.label?m.label.content+' · ':'')+effect.seconds+'s';
+    markers[i].label={color:'#3A2415',bgColor:'#FFF3D0',...m.label,content,anchorX:7,anchorY:5,padding:2,fontSize:10};
+  }
   return markers.concat(effect.trail.map((p,j)=>({id:8101+j,latitude:p.lat,longitude:p.lng,
     iconPath:image('paw'),width:13,height:13,alpha:p.alpha,anchor:{x:.5,y:.5},zIndex:12})));
 }

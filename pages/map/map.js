@@ -88,7 +88,7 @@ Page({
     return mapMarkers.items.native(this.nativePieces,effect);
   },
   animateNativePieces(now){
-    const effect=mapMarkers.items.frame(this.itemSession,now),previous=this.data.geoData?.itemEffect;
+    const effect=mapMarkers.items.frame(this.itemSession,now,{timerInDock:true}),previous=this.data.geoData?.itemEffect;
     const patch={};
     if(previous&&!effect&&this.data.supply){
       this.effectEndedAt=now;
@@ -389,7 +389,7 @@ Page({
     this.zoneExpiresAt=zone?now+zone.remainingMs:0;
     const supply=isReferee?null:this.dataSupply(s.supply&&{...s.supply,zone},m);
     this.itemSession=mapMarkers.items.sync(supply,m,mine,this.itemSession,now,mapMarkers.board.distance);
-    const itemEffect=mapMarkers.items.frame(this.itemSession,now);
+    const itemEffect=mapMarkers.items.frame(this.itemSession,now,{timerInDock:true});
     const markers=this.nativePiecesAt(geoPoints,this.nativePieceScale,now,itemEffect);
     const accuracyLines=board.accuracyRing.length?[{points:board.accuracyRing.concat(board.accuracyRing[0]).map(p=>({latitude:p.lat,longitude:p.lng})),color:'#80501FFF',width:2,dottedLine:true}]:[];
     const selected=this.data.pieceCard;

@@ -4,7 +4,7 @@
       <view class="pieceTouch pawn-{{pin.piece.kind}} pawn-{{pin.piece.state}} {{pin.piece.lastKnown?'pawn-stale':''}} {{pin.piece.far?'pawn-far':''}}" style="left:{{pin.left}}px;top:{{pin.top}}px;width:{{pin.width}}px;height:{{pin.height}}px;--pawn-delay:{{pin.id%5*90}}ms" data-id="{{pin.id}}" catchtap="onBoardPick" aria-role="button" aria-label="{{pin.piece.name}}，{{pin.piece.description}}，查看点位">
         <view wx:if="{{pin.piece.state==='seen'}}" class="pieceFlash" aria-hidden="true"></view>
         <image class="pieceImage {{pin.piece.kind==='self' && effect && effect.kind==='quiet'?'itemQuiet':''}}" src="{{pin.piece.kind==='self' && effect && effect.kind==='cloak'?'/assets/board-pieces/fix-cloak.png':pin.sprite}}" style="{{pin.piece.kind==='self' && pin.rotation && (!effect || effect.kind!=='cloak')?'transform:rotate('+pin.rotation+'deg)':''}}" mode="aspectFit" aria-hidden="true"/>
-        <text wx:if="{{pin.piece.kind==='self' && effect && effect.seconds>0}}" class="itemSeconds" aria-label="道具剩余{{effect.seconds}}秒">{{effect.seconds}}s</text>
+        <text wx:if="{{pin.piece.kind==='self' && effect && !effect.timerInDock && effect.seconds>0}}" class="itemSeconds" aria-label="道具剩余{{effect.seconds}}秒">{{effect.seconds}}s</text>
         <text wx:if="{{pin.badge}}" class="pieceCount {{pin.hasEnemy?'withEnemy':''}}">{{pin.badge}}</text>
       </view>
     </view>
