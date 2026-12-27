@@ -4,6 +4,7 @@
     "ignore": [
       {"type":"file","value":"assets/sdv-v1/create-banner.png"},
       {"type":"file","value":"room-tools/assets/settings-scene-pixel-transparent-v1.png"},
+      {"type":"file","value":"room-tools/assets/settings-scene-v2.svg"},
       {"type":"prefix","value":"assets/board-pieces/cat"},
       {"type":"prefix","value":"assets/board-pieces/mouse"},
       {"type":"file","value":"assets/sdv-v1/hud-cat.svg"},
