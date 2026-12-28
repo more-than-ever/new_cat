@@ -228,24 +228,8 @@
 .roomScreen.sdvNight .createBody .hostModeDesc,.roomScreen.sdvNight .createBody .venueHint,.roomScreen.sdvNight .ruleMetricLabel{color:var(--sheet-hint)}
 .roomScreen.sdvNight .inviteCard .roomCode{color:var(--sheet-ink)}
 /* Keep a single column in large type or on phones where badges leave no room for names. */
-@media(max-width:370px){
-  .readyMapTitleWrap{flex-basis:100%}
-  .readyMapMetaWrap{flex:1;justify-content:space-between}
-  .createBody,.readyBody{padding:6px 8px}
-  .createBody .stepCard{padding:10px}
-  .roomActions .pixelControl{min-width:0}
-  .teamFieldHead{font-size:12px}
-  .teamInputs{gap:6px}
-  .roomCode{font-size:calc(16px * var(--font-scale,1))}
-  .codeIconGroup{gap:2px}
-  .ruleMetricBody{gap:2px}
-}
-@media(max-height:700px){
-  .readyMapFrame{height:82px}
-  .createBody,.readyBody{padding-top:6px}
-  .roomFooterBar{padding-top:10px}
-  .rosterScroll{max-height:250px}
-}
+@media(max-width:370px){.readyMapTitleWrap{flex-basis:100%}.readyMapMetaWrap{flex:1;justify-content:space-between}.createBody,.readyBody{padding:6px 8px}.createBody .stepCard{padding:10px}.roomActions .pixelControl{min-width:0}.teamFieldHead{font-size:12px}.teamInputs{gap:6px}.roomCode{font-size:calc(16px * var(--font-scale,1))}.codeIconGroup{gap:2px}.ruleMetricBody{gap:2px}}
+@media(max-height:700px){.readyMapFrame{height:82px}.createBody,.readyBody{padding-top:6px}.roomFooterBar{padding-top:10px}.rosterScroll{max-height:250px}}
 .fontLarge .readyMapTitleWrap{flex-basis:100%}
 .fontLarge .readyMapMetaWrap{flex:1;justify-content:space-between}
 .fontLarge .rosterGrid{grid-template-columns:1fr}
@@ -279,11 +263,7 @@
 .ruleUpdated{animation:ruleUpdated 300ms ease-out}
 @keyframes ruleUpdated{0%,45%{outline:3px solid #e9a22a;outline-offset:-4px;filter:brightness(1.18)}100%{outline:3px solid transparent;outline-offset:-4px;filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.ruleUpdated{animation-duration:1ms}}
-.roomAllowance {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-  min-height:44px; padding:8px 10px; border-top:1px dashed var(--sheet-rule); color:var(--sheet-ink);
-  font-size:calc(14px * var(--font-scale,1)); line-height:1.5;
-}
+.roomAllowance{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:44px;padding:8px 10px;border-top:1px dashed var(--sheet-rule);color:var(--sheet-ink);font-size:calc(14px * var(--font-scale,1));line-height:1.5}
 
 .roomScreen .roomBodyScroll{background:var(--paper)}
 .roomScreen .lobbySheet.sdvWoodCard{border:0;box-shadow:none}
@@ -302,118 +282,58 @@
 @media(prefers-reduced-motion:reduce){.roomScreen .createBody .stepCard{animation:none}}
 
 /* One field journal. The invitation stays first and the controls stay outside its scroll. */
-.sdvScreen.roomScreen.journalLobby,.sdvScreen.roomScreen.journalLobby.sdvNight.sdvDeepNight{
- padding-top:0;background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px;color:var(--paper-ink)
-}
+.sdvScreen.roomScreen.journalLobby,.sdvScreen.roomScreen.journalLobby.sdvNight.sdvDeepNight{padding-top:0;background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px;color:var(--paper-ink)}
 .sdvScreen.roomScreen.journalLobby.sdvNight,.sdvScreen.roomScreen.journalLobby.sdvNight.sdvDeepNight{background-color:#33474b;background-blend-mode:multiply}
-.journalLobby .journalSky{margin-bottom:-6px}
-.journalLobby .readyContent{overflow:visible}
+.journalLobby .journalSky{margin-bottom:-6px}.journalLobby .readyContent{overflow:visible}
 .journalLobby.sdvNight .nativeNav .navBack{background:transparent;border:0;border-image:none;box-shadow:none}
-.journalLobby .roomBodyScroll,.journalLobby .readyBody{background:transparent}
-.journalLobby .readyBody{padding-top:1px;gap:0}
-.journalLobby .journalFrame{margin-top:0;min-height:0;flex:1}
-.journalLobby .lobbySheet{padding:0}
-.sdvScreen.roomScreen.journalLobby .journalPaper{
- flex:1;display:flex;flex-direction:column;min-height:0;
- padding:4px clamp(8px,2.6vw,15px) 5px;border:2px solid var(--bridge-walnut);
- box-shadow:none
-}
-.journalLobby .readyBody .inviteCard{padding:1px 0 12px;gap:0;border-bottom:1px dashed var(--paper-line)}
+.journalLobby .roomBodyScroll,.journalLobby .readyBody{background:transparent}.journalLobby .readyBody{padding-top:1px;gap:0}
+.journalLobby .journalFrame{margin-top:0;min-height:0;flex:1}.journalLobby .lobbySheet{padding:0}
+.sdvScreen.roomScreen.journalLobby .journalPaper{flex:1;display:flex;flex-direction:column;min-height:0;padding:4px clamp(8px,2.6vw,15px) 5px;border:2px solid var(--bridge-walnut);box-shadow:none}
+.journalLobby .readyBody .inviteCard{padding:1px 0 8px;gap:0;border-bottom:1px dashed var(--paper-line)}
 .journalLobby .inviteTopRow .sdvIconTitle,.journalLobby .rosterHeading .sdvIconTitle,.journalLobby .readyMapName{font-weight:700}
 .journalLobby .inviteBadgeGroup{display:flex;align-items:center;gap:4px}
-.journalLobby .rosterJump{color:var(--paper-leaf);font-size:calc(14px * var(--font-scale));min-height:40px;padding:0 0 0 5px}
-.journalLobby .inviteCard .roomCode.shortCode{color:var(--paper-amber);font-weight:700;font-size:clamp(35px,11vw,48px);letter-spacing:3px;line-height:1.1}
-.journalLobby .codeIconGroup{gap:2px;margin-left:auto}
-.journalLobby .readyBody .codeIconGroup .sdvIconBtnSm{box-shadow:inset 1px 0 var(--paper-line);border-radius:0}
-.journalLobby .codeShareBtn.bridgeButton{padding:0 17px 2px;margin-left:4px;min-height:43px;font-size:calc(16px * var(--font-scale));font-weight:700}
-.journalLobby .readyMapHeader{padding:6px 0;min-height:40px}
-.journalLobby .readyMapMetaWrap{justify-content:space-between}
-.journalLobby .readyMapAction{color:var(--paper-leaf);font-weight:700}
-.journalLobby .readyMapFrame{margin-bottom:3px;clip-path:var(--bridge-cut)}
-.journalLobby .readyBody .ruleSummaryCard{padding:0 0 7px;border-top:0}
-.journalLobby .readyBody .ruleSummaryCard #roomRules{justify-content:flex-start;padding:0;min-height:44px;font-size:calc(16px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
-.journalLobby .ruleMetricsGrid{padding:0 0 5px}
-.journalLobby .lobbySheet .rosterCard{border-top:1px solid var(--paper-line);padding-top:6px}
-.journalLobby .readyTally{margin-left:6px;font-size:calc(13px * var(--font-scale));color:var(--paper-leaf)}
-.journalLobby .rosterHeading{padding-bottom:6px}
-.journalLobby .rosterGrid .playerCard{border-top:0;min-height:50px}
+.journalLobby .rosterJump{color:var(--paper-leaf);font-size:calc(14px * var(--font-scale));min-height:32px;padding:2px 8px}
+.journalLobby .inviteCard .roomCode.shortCode{color:var(--paper-amber);font-weight:700;font-size:clamp(34px,10.5vw,44px);letter-spacing:3px;line-height:1.08}
+.journalLobby .codeIconGroup{gap:6px;margin-left:auto}
+.journalLobby .codeShareBtn.bridgeButton{padding:0 17px 2px;margin-left:4px;min-height:42px;font-size:calc(16px * var(--font-scale));font-weight:700}
+.journalLobby .readyMapHeader{padding:5px 0;min-height:36px}.journalLobby .readyMapMetaWrap{justify-content:flex-end;gap:8px}.journalLobby .readyMapAction{color:var(--paper-ink);font-weight:700;padding:2px 8px;min-height:30px;flex:none}
+.journalLobby .readyMapFrame{height:84px;margin-bottom:2px;clip-path:var(--bridge-cut)}
+.journalLobby .readyBody .ruleSummaryCard{padding:6px 0 8px;border-top:0;gap:6px}
+.journalLobby .readyBody .ruleSummaryCard #roomRules{justify-content:center;gap:6px;padding:4px 10px;min-height:36px;font-size:calc(15px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
+.journalLobby .ruleMetricsGrid{padding:0;gap:6px}.journalLobby .lobbySheet .rosterCard{border-top:1px solid var(--paper-line);padding-top:5px}
+.journalLobby .readyTally{margin-left:6px;font-size:calc(13px * var(--font-scale));color:var(--paper-leaf)}.journalLobby .rosterHeading{padding-bottom:4px}
+.journalLobby .rosterGrid .playerCard{border-top:0;min-height:46px;padding:4px 2px}.journalLobby .rosterGrid .playerCard+.playerCard{border-top:1px solid var(--paper-line)}
 .journalLobby .rolesToggle{border-block:1px dashed var(--paper-line)}
-.journalLobby .roomDangerBar{border-top:1px solid var(--paper-line);margin:2px 0 0;background:var(--paper)}
+.journalLobby .roomDangerBar{border-top:1px solid var(--paper-line);margin:2px 0 0;background:var(--paper);padding:8px 0 4px;gap:10px}
 .journalLobby .roomFooterBar.sdvStickyBar{padding:7px 12px calc(7px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));border:none;background:transparent}
 .journalLobby .roomFooterBar .stickyHint{padding:4px 10px;margin-bottom:6px;background:var(--paper);color:var(--paper-ink);clip-path:var(--bridge-cut)}
-.journalLobby .roomActionsHostReady .pixelControl:last-child{flex-basis:40%}
-.journalLobby.fontLarge .roomActions .pixelControl:last-child{flex-basis:auto}
-.journalLobby .sendMiniCode{width:100%;min-height:42px}
-.journalLobby .inviteQrImg{background:#fff}
-@media(max-width:350px){
- .journalLobby .codeShareBtn.bridgeButton{padding:0 9px 2px;font-size:15px}
- .journalLobby .readyBody .codeIconGroup .sdvIconBtnSm{width:40px!important;min-width:40px}
- .journalLobby .inviteBadgeGroup{gap:0}
- .journalLobby .readyTally{margin-left:1px}
-}
-
-/* Create: three decisions, with the team editor under the summary. */
-.journalCreate .createBody{gap:0}
-.journalCreate .createBody .stepCard{margin:0;padding:clamp(10px,1.9vh,18px) 0;gap:clamp(8px,1.3vh,13px)}
-.journalCreate .createBody .stepCard+.stepCard{border-top:1px solid var(--paper-line)}
-.journalCreate .createBody .peopleStep{padding-top:12px}
-.journalCreate .createBody .stepCard:not(.venueStepCard){padding-bottom:13px}
+.journalLobby .roomActionsHostReady .pixelControl:last-child{flex-basis:40%}.journalLobby.fontLarge .roomActions .pixelControl:last-child{flex-basis:auto}
+.journalLobby .sendMiniCode{width:100%;min-height:42px}.journalLobby .inviteQrImg{background:#fff}
+@media(max-width:350px){.journalLobby .codeShareBtn.bridgeButton{padding:0 9px 2px;font-size:15px}.journalLobby .readyBody .codeIconGroup .sdvIconBtnSm{width:40px!important;min-width:40px}.journalLobby .inviteBadgeGroup{gap:0}.journalLobby .readyTally{margin-left:1px}}
+.journalCreate .journalFrame{flex:1;min-height:0;margin-top:0}.journalCreate .createContent{justify-content:space-between}
+.journalCreate .createBody{min-height:100%;gap:0}.journalCreate .createBody .stepCard{margin:0;padding:14px 0;gap:10px}.journalCreate .createBody .stepCard+.stepCard{border-top:1px solid var(--paper-line)}.journalCreate .createBody .peopleStep{padding-top:10px}.journalCreate .createBody .hostModeCard{padding-bottom:10px}
 .fieldHeading,.totalLine,.totalStepper,.splitSummary,.splitCount,.splitEdit,.totalStep,.hostModeInfo{display:flex;align-items:center}
-.journalCreate .fieldHeading{gap:8px;font-size:calc(clamp(18px,5.7vw,23px) * var(--font-scale));font-weight:700;line-height:1.4;color:var(--paper-ink)}
-.journalCreate .totalLine{justify-content:space-between;gap:6px}
-.teamRatio{width:56%}.teamEnds{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.splitBar{height:5px;display:flex;gap:2px;margin-top:5px}
-.splitBar view{background:#c55918}
-.splitBar view+view{background:#518045}
-.sdvNight .splitBar view{background:#ffa854}
-.sdvNight .splitBar view+view{background:#abd66c}
-.totalStepper{min-width:0;flex:1 1 0;max-width:210px;justify-content:space-between;gap:3px}
-.journalCreate .totalStepper .totalStep{
- flex:none;justify-content:center;min-width:44px;width:44px;height:44px;padding:0 0 3px;
- margin:0;line-height:1;clip-path:var(--bridge-cut);color:#512915;font-weight:700;font-size:26px;
- background:#ffcf54;border:2px solid var(--bridge-edge);border-radius:0;
- box-shadow:inset 0 -3px #c2711a
-}
-.totalStep[disabled]{opacity:.5}
-.journalCreate .totalEntry,.journalCreate .totalEntry input{min-width:0;flex:1;height:48px}
-.journalCreate .peopleStep .totalEntry input{border:0;box-shadow:none;background:none;caret-color:var(--paper-amber);font-size:25px}
-.journalCreate .peopleStep .totalEntry input.editing{background:var(--paper-sunk);color:var(--paper-ink)}
-.journalCreate .totalEntry .teamValue{color:var(--paper-ink);font-size:clamp(26px,8.8vw,36px);font-weight:700;line-height:48px}
-.peopleUnit{font-size:21px;margin-left:5px}
+.journalCreate .fieldHeading{gap:7px;font-size:calc(17px * var(--font-scale));font-weight:700;line-height:1.35;color:var(--paper-ink)}.journalCreate .totalLine{justify-content:space-between;gap:8px}
+.teamRatio{width:56%}.teamEnds{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.splitBar{height:5px;display:flex;gap:2px;margin-top:5px}.splitBar view{background:#c55918}.splitBar view+view{background:#518045}.sdvNight .splitBar view{background:#ffa854}.sdvNight .splitBar view+view{background:#abd66c}
+.totalStepper{min-width:0;flex:0 0 176px;justify-content:space-between;gap:6px}
+.journalCreate .totalStepper .totalStep{flex:none;justify-content:center;min-width:38px;width:38px;height:38px;padding:0 0 2px;margin:0;line-height:1;clip-path:none;font-weight:700;font-size:22px;border-radius:0}
+.totalStep[disabled]{opacity:.5}.journalCreate .totalEntry,.journalCreate .totalEntry input{min-width:0;flex:1;height:38px}.journalCreate .totalEntry{background:var(--paper-sunk);border:2px solid var(--paper-line);box-shadow:inset 0 2px rgba(90,48,16,.12)}.journalCreate .peopleStep .totalEntry input{border:0;box-shadow:none;background:none;caret-color:var(--paper-amber);font-size:20px}.journalCreate .peopleStep .totalEntry input.editing{background:var(--paper-sunk);color:var(--paper-ink)}.journalCreate .totalEntry .teamValue{color:var(--paper-ink);font-size:22px;font-weight:700;line-height:34px}.peopleUnit{font-size:15px;margin-left:3px}
 .journalCreate .splitSummary,.journalCreate .hostModeInfo{width:100%;text-align:left;box-shadow:none;line-height:1.35;min-height:40px;padding:0;margin:0;background:none;border:0;border-radius:0;color:var(--paper-ink)}
-.journalCreate .splitSummary{justify-content:space-between;font-size:calc(17px * var(--font-scale));font-weight:600;gap:4px;flex-wrap:wrap}
+.journalCreate .splitSummary{justify-content:space-between;font-size:calc(15px * var(--font-scale));font-weight:600;gap:4px;flex-wrap:wrap;padding:7px 10px}
 .journalCreate .splitSummary::after,.journalCreate .hostModeInfo::after,.journalCreate .totalStep::after{border:0}
-.splitEdit{justify-content:center;border-left:1px solid var(--paper-line);width:38px;height:27px}
-.splitCount{gap:5px}
-.splitCount image,.hostIcon{width:30px;height:30px;flex:none;image-rendering:pixelated}
-.journalCreate .peopleStep .teamInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.journalCreate .peopleStep .teamFieldHead{min-height:25px}
-.journalCreate .stepCard .venueDropInner{padding:6px 10px;border:1px solid var(--paper-line);background:var(--paper-sunk);min-height:54px;gap:9px;box-shadow:none}
-.journalCreate .venueThumb{height:34px;width:55px;flex:none;clip-path:var(--bridge-cut)}
-.journalCreate .stepCard .venueDropValue{font-size:calc(17px * var(--font-scale));font-weight:600;white-space:normal;overflow-wrap:anywhere}
-.journalCreate .stepCard .venueDropArrow{color:var(--paper-ink)}
-.journalCreate .hostModeInfo{justify-content:flex-start}
-.journalCreate .hostModeGrid{display:flex;flex-direction:column;gap:1px}
-.journalCreate .hostModeGrid .hostModeOption{
- box-sizing:border-box;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;
- min-height:50px;padding:6px 9px;border-radius:0;clip-path:var(--bridge-cut);box-shadow:none
-}
-.journalCreate .hostModeGrid .hostModeActive{background:var(--paper-sunk)}
-.modeText{display:flex;gap:2px;flex-direction:column;flex:1;min-width:0}
-.journalCreate .modeText .hostModeTitle{font-size:calc(19px * var(--font-scale));font-weight:600}
-.modeRadio{width:21px;height:21px;flex:none;background:var(--paper);box-sizing:border-box;border:2px solid var(--paper-rim);border-radius:50%}
-.modeRadio.modeChosen{box-shadow:inset 0 0 0 3px var(--paper);background:var(--paper-leaf)}
-.journalCreate .createBody .createHeroCard{margin:auto -9px -5px;flex:none}
-.journalCreate .hostModeCard .hostModeGrid .hostModeOption{min-height:clamp(46px,6.5vh,56px)}
-.journalCreate .createBody .createHeroImg{clip-path:var(--bridge-cut)}
-.journalCreate.sdvNight .createHeroImg{filter:brightness(.8)}
-.journalCreate .createContent .roomFooterBar .nativeAction{font-size:calc(19px * var(--font-scale));min-height:50px}
-@media(max-width:355px){
- .journalCreate .splitSummary{font-size:14px}
- .journalCreate .splitCount{gap:3px}
- .journalCreate .splitCount image{width:22px;height:22px}
- .journalCreate .splitEdit{width:28px}
- .journalCreate .totalLine .fieldHeading{gap:4px;font-size:18px;white-space:nowrap}
- .journalCreate .peopleUnit{font-size:18px;margin-left:2px}
- .journalCreate .venueThumb{width:38px}
-}
+.splitEdit{justify-content:center;border-left:2px solid var(--paper-line);width:32px;height:24px}.splitCount{gap:5px}.splitCount image,.hostIcon{width:24px;height:24px;flex:none;image-rendering:pixelated}
+.journalCreate .peopleStep .teamInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.journalCreate .peopleStep .teamFieldHead{min-height:25px}
+.journalCreate .stepCard .venueDropInner{padding:6px 10px;min-height:48px;gap:9px}.journalCreate.sdvNight .stepCard .venueDropInner{box-shadow:none}
+.journalCreate .venueThumb{height:30px;width:48px;flex:none;border:1.5px solid var(--pt-bc)}.journalCreate .stepCard .venueDropValue{font-size:calc(15px * var(--font-scale));font-weight:700;white-space:normal;overflow-wrap:anywhere}.journalCreate .stepCard .venueDropArrow{color:var(--paper-ink)}
+.journalCreate .hostModeInfo{justify-content:flex-start}.journalCreate .hostModeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.journalCreate .hostModeGrid .hostModeOption{box-sizing:border-box;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;min-height:54px;padding:7px 8px;border-radius:0;clip-path:none}
+.modeText{display:flex;gap:2px;flex-direction:column;flex:1;min-width:0}.journalCreate .modeText .hostModeTitle{font-size:calc(15px * var(--font-scale));font-weight:700}.journalCreate .modeText .hostModeDesc{font-size:calc(11px * var(--font-scale));line-height:1.25;color:var(--paper-muted)}
+.journalCreate .modeRadio{width:18px;height:18px;flex:none;border-radius:0;border:2px solid var(--pt-bc);background:var(--paper);box-sizing:border-box;box-shadow:inset 0 2px rgba(90,48,16,.14)}.journalCreate .modeRadio.modeChosen{background:var(--paper-leaf);border-color:#1f4717;box-shadow:inset 0 0 0 3px var(--paper)}
+.journalCreate .createBody .createHeroCard{margin:auto 0 4px;flex:none;border:2px solid var(--pt-bc);clip-path:var(--bridge-cut);background:var(--paper-sunk)}.journalCreate .createBody .createHeroImg{display:block;width:100%;height:auto}.journalCreate.sdvNight .createHeroImg{filter:brightness(.8)}.journalCreate .createContent .roomFooterBar .nativeAction{font-size:calc(18px * var(--font-scale));min-height:48px}
+@media(max-width:355px){.journalCreate .splitSummary{font-size:14px}.journalCreate .splitCount{gap:3px}.journalCreate .splitCount image{width:20px;height:20px}.journalCreate .splitEdit{width:28px}.journalCreate .totalLine .fieldHeading{gap:4px;font-size:16px;white-space:nowrap}.journalCreate .peopleUnit{font-size:14px;margin-left:2px}.journalCreate .venueThumb{width:38px}.journalCreate .hostModeGrid{grid-template-columns:1fr}}
+.journalCreate .totalStepper .totalStep,.journalCreate .stepCard .venueDropInner,.journalCreate .splitSummary,.journalCreate .venueRangeBtn,.journalCreate .createBody .teamSuggestBtns .sdvBtn,.journalCreate .hostModeGrid .hostModeOption,.journalLobby .readyBody .codeIconGroup .sdvIconBtnSm,.journalLobby .readyMapAction,.journalLobby .readyBody .ruleSummaryCard #roomRules,.journalLobby .ruleSummaryCard .ruleMetricTile,.journalLobby .rosterJump,.journalLobby .readyBody .roomDangerBtn{background:var(--pt-bg);border:2px solid var(--pt-bc);border-image:none;box-shadow:inset 0 2px var(--pt-hi),inset 0 -2px var(--pt-lo);color:var(--paper-ink)}
+.journalCreate .venueRangeBtn,.journalCreate .createBody .teamSuggestBtns .sdvBtn{text-decoration:none;padding:3px 10px}
+.journalCreate .hostModeGrid .hostModeOption{border-color:var(--paper-line)}.journalCreate .hostModeGrid .hostModePlayerActive{background:#e9f1ca;border-color:var(--paper-leaf);box-shadow:inset 0 2px #f7fce8,inset 0 -2px #b6cf8f}.journalCreate .hostModeGrid .hostModeRefActive{background:#fae0ad;border-color:var(--paper-amber);box-shadow:inset 0 2px #fff5db,inset 0 -2px #dfa656}.journalCreate.sdvNight .hostModeGrid .hostModePlayerActive,.journalCreate.sdvNight .hostModeGrid .hostModeRefActive{background:var(--paper-sunk);box-shadow:none}
+.journalLobby .ruleSummaryCard .ruleMetricTile{padding:5px 6px}.journalLobby .ruleSummaryCard .ruleMetricTile+.ruleMetricTile{border-left:2px solid var(--pt-bc)}.journalLobby .ruleSummaryCard .ruleMetricBody{gap:3px}.journalLobby .ruleSummaryCard .ruleMetricVal{font-size:calc(12.5px * var(--font-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journalLobby .teamRoleBadge{padding:2px 6px;border:1.5px solid var(--pt-bc);background:var(--paper-sunk)}.journalLobby .roleBadgeCat{background:#ffdba3;border-color:#a64d0b}.journalLobby .roleBadgeMouse{background:#d4ebba;border-color:#2c6122}.journalLobby.sdvNight .roleBadgeCat{background:#5c3818;border-color:#c98a3c}.journalLobby.sdvNight .roleBadgeMouse{background:#284a24;border-color:#64a858}
+.journalLobby .readyBody .roomDangerBtn{flex:1 1 0;min-height:38px;padding:4px 10px}

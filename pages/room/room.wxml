@@ -125,7 +125,7 @@
 <image class="hostIcon" mode="aspectFit" src="/assets/sdv-v1/team-cat.png" aria-hidden="true" />
 <view class="modeText">
 <text class="hostModeTitle">一起参赛</text>
-<text wx:if="{{hostExpanded}}" class="hostModeDesc">手机按队伍视野 · 占 1 个名额</text>
+<text class="hostModeDesc">队伍视野</text>
 </view>
 <view class="modeRadio {{hostMode==='player'?'modeChosen':''}}" aria-hidden="true"></view>
 </view>
@@ -133,7 +133,7 @@
 <image class="hostIcon" mode="aspectFit" src="/assets/sdv-v1/field-whistle.svg" aria-hidden="true" />
 <view class="modeText">
 <text class="hostModeTitle">只当裁判</text>
-<text wx:if="{{hostExpanded}}" class="hostModeDesc">全场视野 · 不占名额</text>
+<text class="hostModeDesc">全场视野</text>
 </view>
 <view class="modeRadio {{hostMode==='referee'?'modeChosen':''}}" aria-hidden="true"></view>
 </view>
@@ -144,7 +144,7 @@
 <text class="errorText">{{error}}</text>
 <view class="errorClose" aria-hidden="true"><map-icon kind="close" size="14" tone="ink" /></view>
 </view>
-<view wx:if="{{!venue && !teamExpanded && !hostExpanded}}" class="createHeroCard" aria-hidden="true">
+<view wx:if="{{!teamExpanded && !hostExpanded}}" class="createHeroCard" aria-hidden="true">
 <image class="createHeroImg" src="/assets/sdv-v1/spring-plan.jpg" mode="widthFix" aria-label="木桥边，橘猫和小灰鼠一起查看集合点路线图" />
 </view>
 </view>

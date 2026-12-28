@@ -254,7 +254,7 @@
 </button>
 <button class="sdvBtn dockBtn {{(canScan || canShowCode || canResume)?'dockSecondary':'dockPrimary'}} sdvBtnPaper" hover-class="sdvPressed" data-tab="{{canEmergencyControl?'control':'team'}}" bindtap="openDrawer" aria-label="{{canEmergencyControl?'打开房主控场与战况':'查看成员、战况与设置'}}">
 <pixel-glyph kind="{{canEmergencyControl?'crown':'team'}}" size="18" tone="{{canEmergencyControl?'amber':'ink'}}" />
-<text>{{canEmergencyControl?(canResume?'控场/战况':'控场'):'战况'}}</text>
+<text>{{canEmergencyControl?(canResume?'控场/成员':'控场'):'成员'}}</text>
 </button>
 </view>
 <view wx:else class="refConsoleDock sdvWoodCard" aria-label="裁判控场台">
