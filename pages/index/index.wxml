@@ -60,7 +60,7 @@
           <button class="myRow appearanceRow" bindtap="toggleNightMode" aria-label="切换白天、傍晚、夜晚外观"><map-icon kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="21"/>外观<text class="rowData">{{themeMode==='night'?'夜晚':themeMode==='dusk'?'傍晚':'白天'}}</text><view class="rowArrow"></view></button>
           <button wx:if="{{devAvailable}}" class="myRow" bindtap="openDev"><map-icon kind="settings" size="21"/>界面调试台<view class="rowArrow"></view></button>
           <navigator id="homeSafety" class="homeSafetyLink" hover-class="springTap" url="/room-tools/pages/safety/safety">户外安全与用户隐私须知</navigator>
-          <text class="guideSourceCredit">v2.2.4</text>
+          <text class="guideSourceCredit">v2.3.1</text>
         </view>
         <view wx:elif="{{homePanel==='profile'}}" class="panelBody">
           <button class="portraitPick" open-type="chooseAvatar" bindchooseavatar="choosePortrait" disabled="{{loading}}" aria-label="选择微信头像，仅保存在本机">
