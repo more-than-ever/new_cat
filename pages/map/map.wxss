@@ -335,6 +335,8 @@ background-size:96px 96px;
   .mapPage .drawer .drawerContent{padding-left:10px;padding-right:10px}
   .mapPage .drawer .drawerTabs trail-icon{display:none}
   .mapPage .drawer .drawerHeaderTitle{font-size:17px}
+  .drawerSubActions>button.sdvBtn{flex-basis:auto;padding:4px}
+  .drawerActionStack .nativeAction{padding-left:6px;padding-right:6px}
 }
 
 
