@@ -1,7 +1,8 @@
 @import "../../utils/pixel-theme.wxss";
+@import "../../utils/bridge-relief.wxss";
 @import "../../utils/journal-pages.wxss";
 
-.calibrateScreen .journalGrass{min-height:calc(122px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)))}
+.calibrateScreen .journalGrass{min-height:calc(86px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)))}
 .calibrateScreen .calWrap,.calCard{display:flex;flex-direction:column;gap:11px}
 .calHead,.calPickBar,.calRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .calTitle{font-size:calc(18px * var(--font-scale,1));line-height:1.4;color:var(--paper-ink);overflow-wrap:anywhere}
@@ -19,10 +20,6 @@
 .calCoord{flex:1;min-width:0}
 .calRemoveBtn{flex:none}
 .calMsg{margin:0;overflow-wrap:anywhere}
-.calBase{font-size:calc(13px * var(--font-scale,1));color:var(--paper-muted)}
-.calibrateScreen .calSticky{display:flex;flex-direction:column;align-items:center;gap:6px}
-.calibrateScreen .calStickyRow.calBackOnly{grid-template-columns:1fr}
-.calPreview{text-align:center;line-height:1.45;color:var(--paper-muted);font-size:calc(13px * var(--font-scale,1))}
 .calibrateScreen .calStickyRow{width:100%;max-width:566px;grid-template-columns:1.4fr 1fr;margin-inline:auto}
 .fontLarge .calActions{grid-template-columns:1fr}
 @media(max-width:350px){.calibrateScreen .calWrap .sdvPill{font-size:calc(12px * var(--font-scale))}}

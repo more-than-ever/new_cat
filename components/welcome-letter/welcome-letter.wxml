@@ -1,9 +1,11 @@
 <view wx:if="{{shown}}" class="wlVeil {{packing?'wlPacking':''}}" catchtap="collect" catchtouchmove="noop" role="dialog" aria-label="{{replay?'首次赠礼回顾，不会重复发卡。':'首次登录礼，3 张房间卡已到账。轻触收好。'}}">
   <view class="wlPanel">
     <view class="wlHeading">
+      <view class="wlKicker"><view class="wlDash"/>{{replay?'赠礼回顾':'初次见面礼'}}<view class="wlDash"/></view>
       <view class="wlTitle">{{replay?'首赠':'送你'}} <text class="wlNumber">3</text> 张房间卡</view>
     </view>
     <view class="wlStage" aria-hidden="true">
+      <view class="wlGlow"/>
       <view class="wlParcel">
         <view class="wlFlight">
           <image class="wlLid wlLidUp" src="/assets/letter/lining.svg" mode="aspectFit"/>

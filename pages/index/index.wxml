@@ -14,7 +14,9 @@
       </view>
       <view class="springShade"></view>
       <view class="springMast" style="visibility:{{guideOpen?'hidden':'visible'}}" aria-label="猫鼠行迹">
+        <view class="springGlimmer"></view>
         <view class="springName"><text class="springGold">猫鼠</text>行迹</view>
+        <view class="springGlimmer after"></view>
       </view>
       <view class="startStack">
         <view wx:if="{{!homePanel && error}}" class="entryNotice" role="alert">{{error}}</view>
@@ -75,17 +77,18 @@
           </view>
           <button wx:else class="startBtn" bindtap="saveProfile" hover-class="springTap">完成</button>
         </view>
-        <view wx:else class="panelBody {{codePulse?'codeFilled':''}}">
+        <view wx:else class="panelBody {{homePanel==='join'?'joinPanel':'officialPanel'}} {{codePulse?'codeFilled':''}}">
           <view class="entryRow">
-            <text class="codeLabel">房间号</text>
-            <input class="entryInput codeInput" type="text" confirm-type="done" value="{{code}}" disabled="{{loading}}" adjust-position="{{false}}" bindkeyboardheightchange="panelKeyboard" focus="{{codeFocus}}" bindblur="codeBlur" maxlength="32" placeholder="4 位数字" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号，也可使用旧版 10 位码" />
+            <map-icon wx:if="{{homePanel==='join'}}" kind="code" size="22"/>
+            <text wx:else class="codeLabel">房间号</text>
+            <input class="entryInput codeInput" type="text" confirm-type="done" value="{{code}}" disabled="{{loading}}" adjust-position="{{false}}" bindkeyboardheightchange="panelKeyboard" focus="{{codeFocus}}" bindblur="codeBlur" maxlength="32" placeholder="{{homePanel==='join'?'输入 4 位房间号':'4 位数字'}}" placeholder-class="fieldPlaceholder" bindinput="codeInput" aria-label="4 位房间号，也可使用旧版 10 位码" />
             <button wx:if="{{code}}" class="entryTool" bindtap="clearCode" disabled="{{loading}}" aria-label="清空房间号"><map-icon kind="close" size="21"/></button>
             <button wx:else class="entryTool" bindtap="readClipboardCode" disabled="{{loading}}" aria-label="粘贴房间号"><map-icon kind="paste" size="24"/></button>
           </view>
           <text wx:if="{{error}}" class="panelMessage invalid" role="alert">{{error}}</text>
           <text wx:elif="{{inviteHint}}" class="panelMessage">{{inviteHint}}</text>
           <button wx:if="{{homePanel==='official'}}" class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || !codeValid}}" bindtap="officialCheckIn">裁判报到</button>
-          <button wx:else class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || (!!code && !codeValid)}}" bindtap="joinOrScan"><map-icon wx:if="{{!code && !devPreview}}" kind="scan" size="25" tone="light"/>{{devPreview && !code?'进入演练':joinLabel}}</button>
+          <button wx:else class="startBtn" hover-class="springTap" loading="{{loading}}" disabled="{{loading || (!!code && !codeValid)}}" bindtap="joinOrScan"><map-icon wx:if="{{!code && !devPreview}}" kind="scan" size="25"/>{{devPreview && !code?'进入演练':joinLabel}}</button>
         </view>
       </scroll-view>
     </view>

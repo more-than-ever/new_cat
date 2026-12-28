@@ -1,0 +1,19 @@
+/* 首页只给主按钮和入房面板上色，昵称与裁判报到沿用通用样式。 */
+.screen,.startStack,.joinPanel{--bridge-amber:#e76b0f}
+.screen.sdvNight,.sdvNight .startStack,.sdvNight .joinPanel{--bridge-amber:#a44e21}
+.journalPaper{
+  background:radial-gradient(ellipse at 50% 43%,var(--paper) 54%,var(--paper-sunk));
+  box-shadow:inset 0 3px var(--paper-glint),inset 0 -2px var(--paper-line)
+}
+.screen .sdvStickyBar,.sdvNight.sdvDeepNight .sdvStickyBar{box-shadow:0 -2px 0 #37200812}
+.startStack .startBtn,.joinPanel .startBtn,.screen .sdvBtn.bridgeButton{
+  background:linear-gradient(#ff931d,#ef720c 55%,#d85a0c);background-color:var(--bridge-amber);
+  text-shadow:0 2px #a03c06;
+  box-shadow:inset 0 3px #ffe07d,inset 0 -5px #923516,inset 0 -7px #ff9e20,inset 3px 0 #ffb541,inset -3px 0 #f69a1a,inset 0 0 0 5px #c65210
+}
+.startStack .createBtn,.screen .sdvBtn.bridgeButton.bridgeCream{
+  background:var(--bridge-honey);text-shadow:0 2px var(--bridge-glow);
+  box-shadow:inset 0 3px var(--bridge-glow),inset 0 -5px var(--bridge-base),inset 3px 0 #ffd48a,inset -3px 0 #efb769
+}
+.sdvNight .sdvBtn.bridgeButton:not(.bridgeCream),.sdvNight .startStack .startBtn,.sdvNight .joinPanel .startBtn{background-image:none}
+.sdvNight .sdvBtn.bridgeButton,.sdvNight .startStack .startBtn,.sdvNight .joinPanel .startBtn{text-shadow:0 1px #23161c}

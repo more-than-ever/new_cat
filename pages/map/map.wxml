@@ -254,7 +254,7 @@
 </button>
 <button class="sdvBtn dockBtn {{(canScan || canShowCode || canResume)?'dockSecondary':'dockPrimary'}} sdvBtnPaper" hover-class="sdvPressed" data-tab="{{canEmergencyControl?'control':'team'}}" bindtap="openDrawer" aria-label="{{canEmergencyControl?'打开房主控场与战况':'查看成员、战况与设置'}}">
 <pixel-glyph kind="{{canEmergencyControl?'crown':'team'}}" size="18" tone="{{canEmergencyControl?'amber':'ink'}}" />
-<text>{{canEmergencyControl?'控场':'战况'}}</text>
+<text>{{canEmergencyControl?(canResume?'控场/战况':'控场'):'战况'}}</text>
 </button>
 </view>
 <view wx:else class="refConsoleDock sdvWoodCard" aria-label="裁判控场台">
@@ -284,7 +284,7 @@
 <trail-icon wx:else kind="controlCat" size="29" />
 </block>
 <image wx:else class="drawerLogo" src="/assets/sdv-v1/drawer-title.png" mode="aspectFit" />
-<text class="drawerHeaderTitle"><block wx:if="{{hostPanel && drawerTab==='control'}}">{{isReferee?'裁判控场台':'房主控场台'}}</block><block wx:else>{{terminal?'本场复盘':'活动战况'}}</block></text>
+<text class="drawerHeaderTitle"><block wx:if="{{hostPanel && drawerTab==='control'}}"><text class="controlBrand">猫鼠行迹 · </text>{{isReferee?'裁判控场台':'房主控场台'}}</block><block wx:else>{{terminal?'本场复盘':'活动战况'}}</block></text>
 <button wx:if="{{hostPanel && drawerTab!=='control'}}" class="sheetCloseButton hostMenuButton" hover-class="sdvPressed" bindtap="openEmergencyControl" aria-label="房主控场台"><pixel-glyph kind="crown" size="16" tone="amber"/></button>
 <button class="sheetCloseButton drawerNightBtn" hover-class="sdvPressed" bindtap="toggleNightMode" aria-label="{{themeMode==='night'?'切换白天模式':themeMode==='dusk'?'切换夜晚模式':'切换傍晚模式'}}"><pixel-glyph kind="{{themeMode==='night'?'moon':themeMode==='dusk'?'dusk':'sun'}}" size="15" tone="{{themeMode==='night'?'sky':themeMode==='dusk'?'amber':'muted'}}" /></button>
 <view class="drawerClose">
@@ -324,14 +324,15 @@
   <text class="hostControlHint">{{pauseReasonText}}</text>
 </block>
 <button wx:else class="holdAction" hover-class="sdvPressed" data-preset="pause_hold" bindtap="promptBroadcast" disabled="{{loading || offline}}" aria-label="暂停全场，通知原地等待。可恢复，不结算胜负">
-  <trail-icon kind="pause" size="48" />
-<view class="holdTitle"><text class="holdLead">暂停全场</text><text class="holdExplain">通知原地等待，可恢复，不结算</text></view>
+  <view class="holdTitle">
+    <trail-icon kind="pause" size="82" />
+    <view><text class="holdLead">暂停全场</text><text class="holdExplain">可恢复，不结算</text></view>
+  </view>
+  <text class="holdLabel">通知原地等待</text>
 </button>
 <button class="sdvBtn sdvBtnPaper sdvBtnSm rosterShortcut" hover-class="sdvPressed" data-tab="team" bindtap="selectDrawerTab" aria-label="查看全部成员与裁决">
-  <text wx:if="{{sosList.length}}" class="sosTag">求助 {{sosList.length}}</text>
-<text wx:if="{{pending.length}}">待处理 {{pending.length}}</text>
-<text wx:elif="{{!sosList.length}}">猫 {{catTeamSize}} 人 · 鼠 {{mouseTeamSize}} 人</text>
-  <text class="rosterNext">成员与裁决 ›</text>
+  <text class="{{sosList.length?'sosTag':''}}">求助 {{sosList.length}} · 待处理 {{pending.length}}</text>
+  <text class="rosterNext">查看成员 ›</text>
 </button>
 <button wx:for="{{pending}}" wx:key="id" class="sdvBtn sdvBtnPaper sdvBtnSm pendingMember" hover-class="sdvPressed"
  data-id="{{item.id}}" data-role="{{item.role}}" data-nickname="{{item.nickname}}" data-status="{{item.status}}" data-sos="{{item.sosId}}" data-outside="{{item.isOutside}}"
@@ -354,7 +355,7 @@
       <trail-icon kind="time" size="56" /><text>加减时间</text>
     </button>
     <button class="hostTool" hover-class="sdvPressed" data-preset="last_2min" bindtap="promptBroadcast" disabled="{{loading || offline}}" aria-label="全场倒计时缩短到最后 2 分钟">
-      <trail-icon kind="sand" size="56" /><text>缩至2分</text>
+      <trail-icon kind="sand" size="56" /><text>最后2分</text>
     </button>
   </block>
 </view>
@@ -365,8 +366,8 @@
 </view>
 <view wx:if="{{match.phase==='CHASING' || (match.phase==='PAUSED' && (owner || match.resumePhase==='CHASING'))}}" class="sdvPaperCard hostControlCard">
 <text class="hostControlLabel">结束本场 · 确认后不可恢复</text>
-<button wx:if="{{match.phase==='CHASING' || (match.phase==='PAUSED' && match.resumePhase==='CHASING')}}" class="sdvBtn sdvBtnRed sdvBtnSm endLink" hover-class="sdvPressed" bindtap="promptFinishNow" disabled="{{loading || offline}}">立即结算 · 计胜负</button>
-<button wx:if="{{owner && match.phase==='PAUSED'}}" class="sdvBtn sdvBtnPaper sdvBtnSm endLink" hover-class="sdvPressed" bindtap="cancel" disabled="{{loading || offline}}">取消本场 · 不计胜负</button>
+<button wx:if="{{match.phase==='CHASING' || (match.phase==='PAUSED' && match.resumePhase==='CHASING')}}" class="sdvBtn sdvBtnRed sdvBtnSm" hover-class="sdvPressed" bindtap="promptFinishNow" disabled="{{loading || offline}}">立即结算 · 计胜负</button>
+<button wx:if="{{owner && match.phase==='PAUSED'}}" class="sdvBtn sdvBtnPaper sdvBtnSm" hover-class="sdvPressed" bindtap="cancel" disabled="{{loading || offline}}">取消本场 · 不计胜负</button>
 </view>
 </view>
 <view wx:if="{{drawerTab==='supply' && supply && !isReferee}}" class="supplyInventory">
@@ -448,7 +449,6 @@
 </view>
 </view>
 <view wx:if="{{drawerTab==='rules'}}" class="rulesGroup">
-<button wx:if="{{!owner && !isReferee && !terminal && !offline && !devPreview && match.myStatus && match.myStatus!=='left'}}" class="sdvBtn sdvBtnSm sosEntry" hover-class="sdvPressed" bindtap="sendOrganizerSos" disabled="{{!!match.mySos || loading}}">{{match.mySos?'已发出求助':'SOS 联系主持人'}}</button>
 <view class="sdvPaperCard rulesBox">
 <view class="ruleItem"><text class="bodyCopy">绿线内是活动范围，亮区表示视野。点左上角阵营看图例。{{supply?'青圈内停稳 10 秒领道具。':''}}</text></view>
 <view class="mapPreferences">
@@ -465,9 +465,9 @@
 <text wx:if="{{!devPreview && !isReferee}}" class="bodyCopy">{{trackingText}} {{trackingNotice}}</text>
 </view>
 <view class="drawerActionStack">
-<button id="mapRules" class="sdvBtn sdvBtnPaper sdvBtnSm infoRow" bindtap="openGuide"><map-icon kind="rules" size="17" tone="amber" />玩法规则<text>›</text></button>
-<button id="mapSafety" class="sdvBtn sdvBtnPaper sdvBtnSm infoRow" bindtap="openSafetyNotice"><map-icon kind="info" size="17" tone="leaf"/>户外安全与用户隐私须知<text>›</text></button>
-<button wx:if="{{!devPreview && !offline && !terminal && !backgroundReady && (match.myStatus==='active' || match.myStatus==='joining')}}" class="sdvBtn sdvBtnWood sdvBtnSm" bindtap="openLocationSettings">设置定位权限</button>
+<button id="mapRules" class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="openGuide"><map-icon kind="rules" size="17" tone="amber" />玩法规则</button>
+<button id="mapSafety" class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="openSafetyNotice">户外安全与用户隐私须知</button>
+<button wx:if="{{!devPreview && !offline && !terminal && !backgroundReady && (match.myStatus==='active' || match.myStatus==='joining')}}" class="sdvBtn sdvBtnWood sdvBtnSm" bindtap="openLocationSettings">开启后台定位 / 权限设置</button>
 <block wx:if="{{!offline && !terminal && (canResume || (!isReferee && match.myStatus==='active' && (match.phase==='CHASING' || match.phase==='HIDING')) || (owner && match.phase==='PAUSED'))}}">
 <text class="actionScope">影响全场 · 暂停可恢复，不结算胜负</text>
 <button wx:if="{{canResume}}" class="sdvBtn sdvBtnGreen" hover-class="sdvPressed" bindtap="resume" disabled="{{loading || offline}}">
@@ -482,12 +482,15 @@
 <pixel-action wx:if="{{terminal || !offline}}" class="pixelControl" skin="/assets/pixel-v1/button-drawer-leave.png" label="{{terminal?'回首页':'我退出本场'}}" tone="plain" dynamic="{{true}}" font-scale="{{fontScale}}" bindaction="leave" />
 <button wx:else class="sdvBtn sdvBtnPaper sdvBtnSm" bindtap="goHome">返回首页 · 未退出本场</button>
 </view>
-<view class="advancedRules" wx:if="{{match.announcement || match.score || match.scoringRule || match.myScore != null || (!terminal && !offline && !devPreview && !isReferee && match.myStatus==='active')}}">
+<view class="advancedRules" wx:if="{{match.announcement || match.score || match.scoringRule || match.myScore != null || (!terminal && !offline && !devPreview && !isReferee && (match.myStatus==='active' || (!owner && match.myStatus && match.myStatus!=='left')))}}">
 <text wx:if="{{match.announcement}}" class="bodyCopy">主持人广播 · {{match.announcement.text}}</text>
 <text wx:if="{{match.score}}" class="bodyCopy">猫队 {{match.score.cat}} 分 · 鼠队 {{match.score.mouse}} 分</text>
 <text wx:if="{{match.scoringRule}}" class="bodyCopy">规则第 {{match.scoringRule.revision}} 版 · 目标 {{match.scoringRule.target}} · 每次抓捕 {{match.scoringRule.capturePoints}} 分</text>
 <text wx:if="{{match.myScore != null}}" class="bodyCopy">我的积分 {{match.myScore}}</text>
+<view class="drawerSubActions" wx:if="{{(!terminal && !offline && !devPreview && !isReferee && (match.myStatus==='active' || (!owner && match.myStatus && match.myStatus!=='left')))}}">
 <button wx:if="{{!terminal && !offline && !devPreview && !isReferee && match.myStatus==='active'}}" class="sdvBtn sdvBtnSm sdvBtnPaper" hover-class="sdvPressed" bindtap="syncSteps">同步微信步数</button>
+<button wx:if="{{!owner && !isReferee && !terminal && !offline && !devPreview && match.myStatus && match.myStatus!=='left'}}" class="sdvBtn sdvBtnSm sdvBtnPaper" hover-class="sdvPressed" bindtap="sendOrganizerSos" disabled="{{!!match.mySos || loading}}">{{match.mySos?'已发出求助':'SOS 联系主持人'}}</button>
+</view>
 </view>
 </view>
 </view>

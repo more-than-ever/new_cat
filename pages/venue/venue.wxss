@@ -1,4 +1,5 @@
 @import "../../utils/pixel-theme.wxss";
+@import "../../utils/bridge-relief.wxss";
 @import "../../utils/map-journal.wxss";
 .mapJournal.venueScreen{padding-bottom:max(6px,var(--safe-bottom,0px),env(safe-area-inset-bottom))}
 .gpsInfo{flex:none;padding:5px 11px 7px;display:flex;flex-direction:column;gap:2px;border-bottom:1px dashed var(--paper-line);line-height:1.35;font-size:calc(13px * var(--font-scale))}
@@ -7,7 +8,6 @@
 .narrowCanvas .gpsSummary,.fontLarge .gpsSummary{display:block}
 .narrowCanvas .gpsSummary text,.fontLarge .gpsSummary text{display:block}
 .gpsMain{flex:1 1 84px;min-width:0;font-weight:700}
-.gpsOff{color:var(--paper-muted)}
 .gpsTopRow .coordLink{display:flex;align-items:center;gap:3px;flex:none;padding:0;min-height:44px;width:auto;margin:0;color:var(--paper-leaf);background:none;font-size:inherit}
 .coordLink::after{border:none}
 .venueReference{color:var(--paper-leaf)}
@@ -19,7 +19,7 @@
 .guideTools{position:absolute;right:9px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .guideTools.nativeTools{bottom:44px}
 .mapJournal .guideTools .guideIcon+.guideIcon:nth-last-child(2){margin-top:7px!important}
-.mapJournal .guideTools .sdvBtn.guideIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;width:49px!important;min-width:49px;min-height:50px;margin:0!important;padding:2px 0 4px!important}
+.mapJournal .guideTools .sdvBtn.guideIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-sizing:border-box;width:49px!important;min-width:49px;min-height:50px;margin:0!important;padding:2px 0 4px!important;filter:drop-shadow(0 2px 0 #35271669)}
 .mapJournal .guideTools .sdvBtn.guideIcon.active{background:var(--paper-tint);color:var(--paper-leaf)}
 .guideIcon[disabled]{opacity:.5}
 .guideLabel{display:block;font-size:calc(11px * var(--font-scale));line-height:1.15;color:inherit;white-space:nowrap}

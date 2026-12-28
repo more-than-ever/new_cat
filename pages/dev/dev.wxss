@@ -1,10 +1,10 @@
 @import "../../utils/pixel-theme.wxss";
+@import "../../utils/bridge-relief.wxss";
 @import "../../utils/journal-pages.wxss";
 
 .devWrap,.devIntro,.devToolsCard,.previewGroup{display:flex;flex-direction:column;gap:8px}
 .devWrap{gap:18px}
-.devNote{color:var(--paper-leaf);font-size:calc(15px * var(--font-scale));font-weight:700}
-.devIntro .previewItem{color:var(--paper-amber)}
+.devNote{color:var(--paper-muted);font-size:calc(14px * var(--font-scale));text-align:center}
 .devScreen .groupTitle{font-size:calc(17px * var(--font-scale));font-weight:700;color:var(--paper-ink)}
 .previewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
 .devScreen .previewItem{
@@ -13,6 +13,7 @@
   background:none;border:0;border-radius:0;border-bottom:1px dashed var(--paper-line);box-shadow:none
 }
 .previewItem::after{border:0}
+.entryNumber{flex:none;min-width:14px;font-size:calc(13px * var(--font-scale));color:var(--paper-leaf)}
 .entryTitle{flex:1;min-width:0;overflow-wrap:anywhere}
 .entryArrow{display:flex;flex:none}
 .devScreen .toolEntry{justify-content:space-between}

@@ -1,4 +1,5 @@
 @import "../../../utils/pixel-theme.wxss";
+@import "../../../utils/bridge-relief.wxss";
 
 .screen.paperPage.book{
   display:flex;flex-direction:column;min-height:var(--vh,100vh);
@@ -25,7 +26,7 @@
 .choice image{width:clamp(37px,12vw,48px);height:48px}
 .runner image{width:clamp(60px,19.7vw,86px);height:64px}
 .timerArt,.replayArt{width:25px;height:25px}
-.replayArt{margin-right:5px}
+.replayArt{filter:drop-shadow(0 1px 1px #234616);margin-right:5px}
 .book.fontLarge .choice text{display:flex;align-items:center;min-height:2.6em}
 .choice::after,.levelBtn::after{border:0}
 .bookContent .choice.selected{
@@ -37,8 +38,8 @@
 .titleRow,.levelRow{flex-wrap:wrap;gap:3px 8px}
 .itemName{font-size:calc(21px * var(--font-scale,1));font-weight:bold;color:var(--paper-amber)}
 .itemTeam,.itemDuration,.viewLabel{font-size:calc(13px * var(--font-scale,1));color:var(--paper-leaf)}
-.itemTeam{color:var(--paper-muted)}
-.itemTeam.locked{font-weight:bold;color:var(--paper-amber)}
+.itemTeam{padding:1px 5px;background:var(--paper-sunk);color:var(--paper-ink);box-shadow:inset 0 0 0 1px var(--paper-line);font-weight:bold}
+.itemTeam.locked{color:var(--paper-muted)}
 .itemDuration,.viewLabel{margin-left:auto}
 .hintText{display:block;margin-top:4px;line-height:1.4;font-size:calc(14px * var(--font-scale,1))}
 .stage{position:relative;width:100%;height:0;overflow:hidden;background:var(--paper-sunk);clip-path:var(--bridge-cut)}
@@ -53,12 +54,12 @@
 .timeRail{position:relative;flex:1;height:18px;background:var(--paper-sunk);border:2px solid var(--bridge-walnut);padding:2px}
 .timeRail::after{content:"";position:absolute;inset:2px;background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333% - 2px),var(--paper-sunk) calc(8.333% - 2px),var(--paper-sunk) 8.333%)}
 .remaining{height:100%;background:#ef9615;transition:width .28s linear}
-.levelRow{padding:6px 0 11px;gap:8px}
-.levels{flex:1;min-width:0;border-bottom:1px solid var(--paper-line)}
-.bookContent .levelBtn{display:flex;flex-direction:column;flex:1;align-items:center;justify-content:center;gap:1px;margin:0;padding:4px 1px;min-width:0;min-height:46px;background:none;font:inherit;font-weight:bold;color:var(--paper-ink);border:0;border-bottom:4px solid transparent;border-radius:0;line-height:1.25}
-.bookContent .levelBtn .cost{font-weight:400;font-size:calc(13px * var(--font-scale));color:var(--paper-muted)}
-.bookContent .levelBtn.active{color:var(--paper-leaf);border-bottom-color:currentColor;background:var(--paper-sunk)}
-.bookContent .levelBtn.active .cost{color:inherit}
+.levelRow{padding:9px 0 13px;gap:10px}
+.levelLabel{margin-left:7px;font-weight:bold}
+.levels{flex:1;gap:7px;max-width:255px}
+.bookContent .levelBtn{flex:1;min-width:44px;padding:2px 4px;font:inherit;background:var(--paper-sunk);clip-path:var(--bridge-cut);
+  color:var(--paper-ink);border:2px solid var(--paper-line);box-shadow:inset 0 -3px var(--paper-line);font-weight:bold}
+.bookContent .levelBtn.active{background:var(--bridge-amber);border-color:var(--bridge-walnut);color:#fff;box-shadow:inset 0 2px #ffcc7a,inset 0 -3px #943a09;text-shadow:0 1px #813b13}
 .actionsRow{gap:8px;flex-wrap:wrap}
 .book .sdvBtn.bridgeButton{flex:1;min-height:49px;margin:0;padding:6px 3px 8px;
   display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.35;font-size:calc(15px * var(--font-scale,1))}

@@ -2,6 +2,11 @@
   "description": "猫鼠行迹小程序 - 线下实景追逐活动",
   "packOptions": {
     "ignore": [
+      {"type":"file","value":"assets/home-tools/day.svg"},
+      {"type":"file","value":"assets/home-tools/dusk.svg"},
+      {"type":"file","value":"assets/home-tools/night.svg"},
+      {"type":"file","value":"assets/home-tools/history.svg"},
+      {"type":"file","value":"assets/home-tools/map.svg"},
       {"type":"file","value":"assets/sdv-v1/create-banner.png"},
       {"type":"file","value":"room-tools/assets/settings-scene-pixel-transparent-v1.png"},
       {"type":"file","value":"room-tools/assets/settings-scene-v2.svg"},

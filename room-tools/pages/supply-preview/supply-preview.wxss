@@ -1,4 +1,5 @@
 @import "../../../utils/pixel-theme.wxss";
+@import "../../../utils/bridge-relief.wxss";
 .screen.paperPage.rehearsal{
   min-height:100vh;padding-bottom:calc(12px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));
   background:#a8d469 var(--sdv-grass) repeat;background-size:96px 96px;
@@ -13,7 +14,7 @@
 .filters{margin-bottom:8px}
 .filters picker{min-width:120px;flex:1}
 .filters picker:first-child{flex-grow:1.23}
-.choice{font-size:calc(16px * var(--font-scale,1));padding:6px 8px;gap:4px;flex-wrap:nowrap;justify-content:space-between;color:var(--paper-ink);min-height:44px;border-bottom:2px solid var(--paper-rim)}
+.choice{font-size:calc(16px * var(--font-scale,1));padding:6px 8px;gap:4px;flex-wrap:nowrap;justify-content:space-between;background:var(--paper-sunk);color:var(--paper-amber);min-height:42px;border:1px solid var(--paper-line)}
 .choice text{min-width:0}
 .mapWindow{position:relative;width:calc(100% + 18px);margin-inline:-9px;height:0;padding-bottom:calc(92% + 16.56px);overflow:hidden;background:var(--paper-sunk)}
 .mapInner,.terrain,.roadPlot{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -45,11 +46,9 @@
 .summary{gap:12px}
 .row{justify-content:space-between}
 .wave{font-size:calc(17px * var(--font-scale,1));font-weight:bold}
-.metrics{gap:0;align-items:baseline;margin-top:6px}
+.metrics{gap:0}
 .metrics>view{flex:1;text-align:center;font-size:calc(13px * var(--font-scale,1))}
-.metrics>view:first-child{flex:1.65}
-.metrics>view+view{color:var(--paper-muted);border-left:1px dashed var(--paper-line)}
-.metrics>view+view .num{color:var(--paper-ink);font-size:calc(22px * var(--font-scale,1))}
+.metrics>view+view{border-left:1px solid var(--paper-line)}
 .num{color:var(--paper-amber);font-size:calc(34px * var(--font-scale,1));font-weight:bold}
 .note{font-size:calc(14px * var(--font-scale,1))}
 .site,.foot,.subRow{color:var(--paper-muted);font-size:calc(13px * var(--font-scale,1))}
