@@ -10,6 +10,7 @@
 <view class="springScene">
 <view class="springLand"><image class="homeDuo" src="/assets/sdv-v1/spring-bridge.jpg" mode="widthFix" aria-label="春日木桥上，橘猫和小灰鼠跑过溪流"/></view>
 <view class="springShade"></view>
+<view class="homeAmbience" aria-hidden="true"><view class="homeCloud"></view><view class="homeCloud c2"></view><view class="riverGlint"></view><view class="riverGlint g2"></view><view class="petal"></view><view class="petal p2"></view></view>
 <view class="springMast" style="visibility:{{guideOpen?'hidden':'visible'}}" aria-label="猫鼠行迹"><view class="springGlimmer"></view><view class="springName"><text class="springGold">猫鼠</text>行迹</view><view class="springGlimmer after"></view></view>
 <view class="startStack">
 <view wx:if="{{!homePanel && error}}" class="entryNotice" role="alert">{{error}}</view>
